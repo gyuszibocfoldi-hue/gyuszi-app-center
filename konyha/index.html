@@ -184,6 +184,14 @@
     .expiry-filter { display: flex; gap: 8px; align-items: center; padding: 6px 18px; min-height: 44px; font-size: .875rem; }
     .expiry-filter input { width: 18px; height: 18px; accent-color: var(--green); }
     .shopping-item .shopping-quantity { white-space: normal; }
+    .shared-tools {
+      padding: 2px 18px 12px; border-top: 1px solid var(--line); background: #f7faf6;
+    }
+    .shared-tools summary {
+      cursor: pointer; min-height: 44px; padding: 9px 0; color: var(--green); font-weight: 750;
+    }
+    .shared-tools form { margin-top: 10px; }
+    .shared-tools .button { text-decoration: none; }
 
     @media (max-width: 760px) {
       .layout { grid-template-columns: minmax(0, 1fr); }
@@ -249,6 +257,8 @@
         <div class="actions">
           <button class="button" type="button" id="save-today">A mai javaslatok mentése</button>
           <button class="button quiet" type="button" id="shop-today">Mai hiányzók a listára</button>
+          <button class="button quiet" type="button" id="send-today">Mai lista küldése</button>
+          <button class="button quiet" type="button" id="copy-shared-today" hidden>Mai hiányzók másolása</button>
           <a class="button text" href="#bevasarlas">Bevásárlólista</a>
         </div>
       </div>
@@ -307,7 +317,32 @@
       </section>
 
       <section class="panel section" id="bevasarlas" aria-labelledby="shopping-title">
-        <header class="panel-head"><h2 id="shopping-title">Bevásárlólista</h2></header>
+        <header class="panel-head">
+          <h2 id="shopping-title">Bevásárlólista</h2>
+          <button class="button quiet" type="button" id="send-local">Lista küldése</button>
+        </header>
+        <details class="shared-tools" id="shared-shopping">
+          <summary>Közös bevásárlólista</summary>
+          <p class="heading-detail">A meghívottak ugyanazt a Google Táblázatot szerkeszthetik. Másolás után a táblázat első üres sorába illeszd be a tételeket.</p>
+          <div class="actions" id="shared-tools-actions" hidden>
+            <a class="button" id="shared-open" target="_blank" rel="noopener noreferrer">Közös lista megnyitása</a>
+            <button class="button quiet" type="button" id="send-shared-link">Közös link küldése</button>
+            <button class="button quiet" type="button" id="copy-shared-local">Helyi tételek másolása</button>
+          </div>
+          <form id="shared-form">
+            <label class="field">A közös táblázat linkje
+              <input id="shared-url" type="url" placeholder="https://docs.google.com/spreadsheets/…" required>
+            </label>
+            <div class="actions">
+              <button class="button quiet" type="submit">Link mentése</button>
+              <button class="button text" type="button" id="shared-disconnect" hidden>Link törlése erről az eszközről</button>
+            </div>
+          </form>
+          <label class="field" id="shared-copy-area" hidden>Másolható tételek
+            <textarea id="shared-copy-text" readonly></textarea>
+          </label>
+          <p class="heading-detail" id="shared-message" role="status"></p>
+        </details>
         <form class="form-area shopping-form" id="shopping-form">
           <label class="field">Új tétel
             <input id="shopping-name" name="name" maxlength="80" placeholder="Pl. kenyér" required>
@@ -413,6 +448,7 @@
     'use strict';
 
     const storageKey = 'gyuszi-app-center.konyha.v1';
+    const sharedUrlKey = 'gyuszi-app-center.konyha.kozos-lista';
     const dayInMs = 86_400_000;
     const dateFormat = new Intl.DateTimeFormat('hu-HU', { month: 'short', day: 'numeric' });
     const weekdayFormat = new Intl.DateTimeFormat('hu-HU', { weekday: 'long' });
@@ -696,6 +732,7 @@
     let timerInterval = null;
     let statusTimeout;
     let state = loadState();
+    let sharedUrl = readSharedUrl();
 
     function dateAfter(days) {
       return dateOffset(dateString(new Date()), days);
@@ -907,6 +944,7 @@
         return remaining >= 0 && remaining <= 3;
       }).length;
       byId('shopping-count').textContent = state.shopping.filter(({ checked }) => !checked).length;
+      byId('send-local').disabled = state.shopping.every(({ checked }) => checked);
     }
 
     function render() {
@@ -1179,6 +1217,8 @@
       }).join(', ') || 'A megadott hozzávalókhoz nincs új tétel.';
       byId('save-today').hidden = !meals.some(({ suggestion }) => suggestion);
       byId('shop-today').disabled = missing.length === 0;
+      byId('send-today').disabled = missing.length === 0;
+      byId('copy-shared-today').disabled = missing.length === 0;
     }
 
     function renderWeek() {
@@ -1457,6 +1497,114 @@
       }
     });
 
+    function validSharedUrl(text) {
+      try {
+        const url = new URL(text.trim());
+        const match = /^\/spreadsheets\/d\/([A-Za-z0-9_-]+)(?:\/edit)?\/?$/.exec(url.pathname);
+        if (url.origin !== 'https://docs.google.com' || url.username || url.password || !match) return '';
+        const gid = new URLSearchParams(url.hash.slice(1)).get('gid') ?? url.searchParams.get('gid');
+        return 'https://docs.google.com/spreadsheets/d/' + match[1] + '/edit' + (/^\d+$/.test(gid) ? '#gid=' + gid : '');
+      } catch {
+        return '';
+      }
+    }
+
+    function readSharedUrl() {
+      try {
+        return validSharedUrl(localStorage.getItem(sharedUrlKey) ?? '');
+      } catch {
+        return '';
+      }
+    }
+
+    function setSharedView() {
+      byId('shared-url').value = sharedUrl;
+      byId('shared-tools-actions').hidden = !sharedUrl;
+      byId('shared-disconnect').hidden = !sharedUrl;
+      byId('copy-shared-today').hidden = !sharedUrl;
+      if (sharedUrl) {
+        byId('shared-open').href = sharedUrl;
+        byId('shared-shopping').open = true;
+      } else {
+        byId('shared-open').removeAttribute('href');
+      }
+    }
+
+    function storeSharedUrl(url) {
+      sharedUrl = url;
+      setSharedView();
+      try {
+        if (url) localStorage.setItem(sharedUrlKey, url);
+        else localStorage.removeItem(sharedUrlKey);
+        byId('shared-message').textContent = url ? 'A közös lista linkje elmentve ezen az eszközön.' : 'A link törölve erről az eszközről.';
+      } catch {
+        byId('shared-message').textContent = 'A link csak az oldal bezárásáig marad meg.';
+      }
+    }
+
+    function spreadsheetCell(value) {
+      const cell = String(value ?? '').replace(/[\t\r\n]+/g, ' ').trim();
+      return /^[=+@-]/.test(cell) ? "'" + cell : cell;
+    }
+
+    async function copyShopping(items) {
+      if (!items.length) {
+        announce('Nincs másolható tétel.');
+        return;
+      }
+      const text = items.map(({ name, quantity }) => [name, quantity].map(spreadsheetCell).join('\t')).join('\n');
+      await offerCopy(text, items.length + ' tétel a vágólapon. Illeszd be a közös táblázat első üres sorába.');
+    }
+
+    async function offerCopy(text, confirmation) {
+      try {
+        await navigator.clipboard.writeText(text);
+        announce(confirmation);
+      } catch {
+        byId('shared-shopping').open = true;
+        byId('shared-copy-area').hidden = false;
+        const field = byId('shared-copy-text');
+        field.value = text;
+        field.focus();
+        field.select();
+        byId('shared-message').textContent = 'A kijelölt szöveget kézzel is átmásolhatod.';
+      }
+    }
+
+    async function sendShopping(items, title) {
+      if (!items.length) return;
+      const rows = items.map(({ name, quantity }) => '• ' + name + (quantity ? ' – ' + quantity : ''));
+      const text = [title, '', ...rows].join('\n');
+      await shareOrCopy({ title, text }, text, 'A lista a vágólapon van. Illeszd be egy üzenetbe.');
+    }
+
+    async function shareOrCopy(data, fallback, confirmation) {
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share(data);
+          return;
+        } catch (error) {
+          if (error?.name === 'AbortError') return;
+        }
+      }
+      await offerCopy(fallback, confirmation);
+    }
+
+    byId('shared-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const url = validSharedUrl(byId('shared-url').value);
+      if (url) storeSharedUrl(url);
+      else byId('shared-message').textContent = 'Egy Google Táblázat szerkesztési linkjét illeszd be.';
+    });
+    byId('shared-disconnect').addEventListener('click', () => storeSharedUrl(''));
+    byId('copy-shared-local').addEventListener('click', () => copyShopping(state.shopping.filter(({ checked }) => !checked)));
+    byId('copy-shared-today').addEventListener('click', () => copyShopping(suppliesFor(suggestionsForToday()).missing));
+    byId('send-local').addEventListener('click', () => sendShopping(state.shopping.filter(({ checked }) => !checked), 'Bevásárlólista'));
+    byId('send-today').addEventListener('click', () => sendShopping(suppliesFor(suggestionsForToday()).missing, 'Mai bevásárlólista'));
+    byId('send-shared-link').addEventListener('click', () => {
+      if (sharedUrl) shareOrCopy({ title: 'Közös bevásárlólista', url: sharedUrl }, sharedUrl, 'A közös lista linkje a vágólapon van.');
+    });
+
     shoppingForm.addEventListener('submit', (event) => {
       event.preventDefault();
       const name = matchingName(shoppingName);
@@ -1489,6 +1637,7 @@
     });
 
     renderRecipes();
+    setSharedView();
     render();
   </script>
 </body>
