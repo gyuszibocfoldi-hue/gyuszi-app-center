@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183c32">
+  <meta name="description" content="Autóadatok, kilométeróra, tankolás, szerviz, költségek, biztosítás és kölcsönadások egy helyen.">
+  <title>Az én autóm · Gyuszi App Center</title>
+  <style>
+    :root {
+      color-scheme: light; font: 100%/1.5 system-ui, sans-serif;
+      --paper:#f4f6f1; --white:#fff; --ink:#21332d; --soft:#edf3ee; --muted:#52635a; --green:#245143;
+      --deep:#183c32; --line:#d5dfd6; --gold:#f3d594; --late:#8a3026;
+    }
+    *, *::before, *::after { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; color:var(--ink); background:var(--paper); }
+    a { color:inherit; text-underline-offset:.19em; }
+    h1,h2,h3,p { margin:0; }
+    h2 { font-size:1.28rem; line-height:1.25; }
+    h3 { font-size:1.04rem; }
+    button,input,select,textarea { font:inherit; }
+    button { cursor:pointer; }
+    :focus-visible { outline:3px solid #987326; outline-offset:3px; }
+    .wrap { width:min(1060px,calc(100% - 32px)); margin-inline:auto; }
+    .masthead { background:var(--deep); color:white; padding:15px 0 23px; }
+    .brand { display:inline-flex; min-height:44px; align-items:center; color:var(--gold); font-weight:750; font-size:.84rem; letter-spacing:.09em; }
+    h1 { margin:8px 0 4px; font:500 clamp(2.5rem,7vw,4.35rem)/1.07 Georgia,serif; letter-spacing:-.04em; }
+    .intro { color:#e4eee6; }
+    .nav { display:flex; flex-wrap:wrap; gap:0 15px; margin-top:9px; }
+    .nav a { display:inline-flex; align-items:center; min-height:44px; font-size:.94rem; font-weight:650; }
+    main { padding:16px 0 34px; }
+    .panel { padding:14px; border:1px solid var(--line); background:white; border-radius:14px; margin-bottom:12px; scroll-margin-top:12px; }
+    .panel-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:7px; margin-bottom:8px; }
+    .vehicle-tools { display:flex; flex-wrap:wrap; align-items:end; gap:8px; }
+    .vehicle-tools .field { flex:1 1 190px; }
+    .actions { display:flex; flex-wrap:wrap; gap:5px 7px; align-items:center; }
+    .button {
+      display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:0; max-width:100%;
+      padding:7px 11px; border:1px solid transparent; border-radius:8px; background:var(--green);
+      color:white; font-size:.92rem; font-weight:700; text-decoration:none; overflow-wrap:anywhere;
+    }
+    .button:hover { background:var(--deep); }
+    .button.secondary { color:var(--green); background:#fff; border-color:#b9cbbd; }
+    .button.secondary:hover { background:var(--soft); }
+    .button.text { background:transparent; color:inherit; text-decoration:underline; padding-inline:5px; }
+    .button.text:hover { background:var(--soft); }
+    .button.remove { color:var(--late); }
+    .sample { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 10px; padding:5px 12px; margin-bottom:12px; background:#fbf2da; color:#514021; border:1px solid #e3d6b7; border-radius:10px; font-size:.91rem; }
+    .sample .button:hover { background:#eee2c3; }
+    .summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin:0 0 12px; }
+    .summary div { border:1px solid var(--line); padding:9px; border-radius:10px; background:#fff; overflow-wrap:anywhere; }
+    .summary dt,.muted,.meta { color:var(--muted); font-size:.9rem; }
+    .summary dd { margin:2px 0 0; color:var(--deep); font-weight:750; font-size:1.1rem; }
+    .specs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 12px; margin:9px 0 0; }
+    .specs dd { margin:0; overflow-wrap:anywhere; }
+    .specs dt { font-size:.87rem; color:var(--muted); font-weight:650; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; }
+    .card-list { list-style:none; margin:0; padding:0; }
+    .card { padding:9px 0; border-top:1px solid var(--line); min-width:0; overflow-wrap:anywhere; }
+    .card:first-child { border-top:0; }
+    .card > .actions { margin-top:5px; }
+    .card .button { font-size:.86rem; padding-inline:7px; }
+    .card-top { display:flex; flex-wrap:wrap; align-items:start; justify-content:space-between; gap:3px 8px; }
+    .meta { display:flex; align-items:center; flex-wrap:wrap; gap:4px 9px; margin:3px 0; }
+    .pill { font-size:.85rem; padding:1px 6px; border-radius:5px; color:var(--deep); background:var(--soft); }
+    .pill.late { color:var(--late); background:#f9e5e2; }
+    .pill.soon { color:#6b3f15; background:#faeed3; }
+    .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .field { display:grid; gap:3px; min-width:0; font-size:.89rem; font-weight:650; }
+    .field.wide { grid-column:1 / -1; }
+    input, select, textarea { min-width:0; }
+    .field input:not([type=checkbox]), .field select, .field textarea {
+      width:100%; min-height:44px; padding:7px 9px; border:1px solid #aebeb1; border-radius:7px;
+      background:#fff; color:var(--ink); font-size:1rem; font-weight:400;
+    }
+    .field .inline { display:flex; gap:7px; align-items:center; min-height:44px; }
+    input[type=checkbox] { width:19px; height:19px; accent-color:var(--green); }
+    textarea { min-height:70px; resize:vertical; }
+    .filters { margin-bottom:7px; }
+    .status { position:fixed; z-index:3; right:12px; bottom:12px; width:min(420px,calc(100% - 24px)); color:#fff; background:var(--deep); padding:8px 12px; border-radius:8px; pointer-events:none; }
+    .status:empty { padding:0; }
+    .budget { display:grid; gap:7px; margin:7px 0 12px; }
+    .budget-line { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 8px; color:var(--muted); font-size:.88rem; }
+    .budget-line strong { color:var(--ink); }
+    meter { grid-column:1 / -1; width:100%; height:9px; accent-color:var(--green); }
+    .detail { background:var(--soft); border-radius:8px; padding:8px; margin-block:7px; }
+    .detail:empty { display:none; }
+    .privacy { margin-top:12px; color:var(--muted); font-size:.87rem; }
+    dialog { width:min(620px,calc(100% - 22px)); max-height:calc(100% - 22px); overflow:auto; padding:14px; border:1px solid var(--line); border-radius:14px; background:#fff; color:var(--ink); }
+    dialog::backdrop { background:#10251fbf; }
+    .dialog-actions { margin-top:12px; }
+    @media (max-width:740px) { .grid { grid-template-columns:minmax(0,1fr); } .specs { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:500px) { .wrap { width:calc(100% - 22px); } .summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:355px) { .fields { grid-template-columns:minmax(0,1fr); } }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="brand" href="../">GYUSZI APP CENTER</a>
+      <h1>Az én autóm</h1>
+      <p class="intro">Autóadatok, tankolás, szerviz, biztosítás és határidők.</p>
+      <nav class="nav" aria-label="Az autó menüje">
+        <a href="#naplo">Napló</a><a href="#karbantartas">Karbantartás</a><a href="#biztositas">Biztosítás</a>
+        <a href="#kolcsonadas">Kölcsönadás</a><a href="#birsagok">Bírságok</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <aside class="sample" id="sample-bar" hidden>
+      <p><strong>Mintaadatok.</strong> A dátumok, költségek, szervizközök és méretek példák.</p>
+      <button class="button text" type="button" id="clear-samples">Minták törlése</button>
+    </aside>
+    <section class="panel" aria-labelledby="vehicles-title">
+      <div class="panel-head"><h2 id="vehicles-title">Autó adatlapja</h2></div>
+      <div class="vehicle-tools">
+        <label class="field">Kiválasztott autó <select id="vehicle-select"></select></label>
+        <button class="button" type="button" id="add-vehicle">Autó hozzáadása</button>
+        <button class="button secondary" type="button" id="edit-vehicle">Autó adatai</button>
+      </div>
+      <dl class="specs" id="vehicle-specs"></dl>
+      <p class="muted" id="vehicle-empty" hidden>Adj hozzá autót a napló megkezdéséhez.</p>
+    </section>
+    <div id="vehicle-dashboard" hidden>
+      <dl class="summary" aria-label="Az autó áttekintése">
+        <div><dt>Kilométeróra</dt><dd id="current-km"></dd></div>
+        <div><dt>Ebben a hónapban</dt><dd id="month-cost"></dd></div>
+        <div><dt>Mért fogyasztás</dt><dd id="fuel-average"></dd></div>
+        <div><dt>Figyelendő határidők</dt><dd id="due-count"></dd></div>
+      </dl>
+      <section class="panel" id="hataridok" aria-labelledby="deadlines-title">
+        <div class="panel-head"><h2 id="deadlines-title">Határidők</h2><button class="button secondary" type="button" id="add-deadline">Új határidő</button></div>
+        <ul class="card-list" id="deadline-list"></ul>
+      </section>
+      <section class="panel" id="naplo" aria-labelledby="log-title">
+        <div class="panel-head">
+          <h2 id="log-title">Autónapló</h2>
+          <div class="actions">
+            <button type="button" class="button" id="add-entry">Új bejegyzés</button>
+            <button type="button" class="button secondary" id="add-odometer">Km-óra rögzítése</button>
+          </div>
+        </div>
+        <div class="fields filters">
+          <label class="field">Bejegyzés típusa
+            <select id="log-filter">
+              <option value="">Minden bejegyzés</option><option value="odo">Kilométeróra</option><option value="fuel">Tankolás</option>
+              <option value="service">Szerviz</option><option value="expense">Egyéb költség</option>
+            </select>
+          </label>
+          <label class="field">Időszak
+            <select id="period-filter"><option value="">Összes időszak</option><option value="month">Ez a hónap</option><option value="year">Ez az év</option></select>
+          </label>
+        </div>
+        <div id="cost-breakdown" class="budget" aria-label="Költségek bontása"></div>
+        <ul class="card-list" id="log-list"></ul>
+      </section>
+      <div class="grid">
+        <section class="panel" id="karbantartas" aria-labelledby="service-title">
+          <div class="panel-head"><h2 id="service-title">Karbantartási terv</h2><button class="button secondary" type="button" id="add-plan">Új karbantartás</button></div>
+          <ul class="card-list" id="plan-list"></ul>
+        </section>
+        <section class="panel" id="biztositas" aria-labelledby="insurance-title">
+          <div class="panel-head"><h2 id="insurance-title">Autóbiztosítás</h2><button class="button secondary" type="button" id="add-policy">Biztosítás hozzáadása</button></div>
+          <ul class="card-list" id="policy-list"></ul>
+        </section>
+      </div>
+      <section class="panel" id="kolcsonadas" aria-labelledby="loans-title">
+        <div class="panel-head"><h2 id="loans-title">Kölcsönadási napló</h2><button class="button secondary" type="button" id="add-loan">Új kölcsönadás</button></div>
+        <label class="field">Kinél volt az autó ezen az időponton?
+          <input type="datetime-local" id="loan-lookup">
+        </label>
+        <p class="detail" id="loan-result" aria-live="polite"></p>
+        <ul class="card-list" id="loan-list"></ul>
+      </section>
+      <section class="panel" id="birsagok" aria-labelledby="penalties-title">
+        <div class="panel-head"><h2 id="penalties-title">Bírságok és pontok</h2><button class="button secondary" type="button" id="add-penalty">Bírság vagy pont rögzítése</button></div>
+        <p class="muted" id="points-summary"></p>
+        <div class="actions"><a class="button text" href="https://www.magyarorszag.hu/szuf_ugyleiras?_n=tajekoztatas_kozuti_kozlekedesi_eloeleti_pontokrol&amp;id=f7866c9f-bc19-469f-8810-8c7cb7427ece" target="_blank" rel="noopener noreferrer">Hivatalos pontlekérdezés</a></div>
+        <ul class="card-list" id="penalty-list"></ul>
+      </section>
+    </div>
+    <p class="privacy">Az autó adatai és a bejegyzések ebben a böngészőben maradnak.</p>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="editor-form">
+      <div class="panel-head"><h2 id="editor-title"></h2><button class="button secondary" type="button" id="cancel-editor">Mégse</button></div>
+      <p class="muted" id="editor-note" hidden></p>
+      <div class="fields" id="editor-fields"></div>
+      <p class="detail" id="editor-extra" aria-live="polite"></p>
+      <p class="muted" id="editor-error" role="status"></p>
+      <div class="actions dialog-actions">
+        <button class="button" type="submit" id="save-editor">Mentés</button>
+        <button class="button text remove" type="button" id="delete-editor" hidden>Törlés</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+  'use strict';
+  const key = 'gyuszi-app-center.autom.v1';
+  const dayMs = 86_400_000;
+  const number = new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 2 });
+  const fullDate = new Intl.DateTimeFormat('hu-HU', { dateStyle:'long' });
+  const dateTime = new Intl.DateTimeFormat('hu-HU', { dateStyle:'long', timeStyle:'short' });
+  const labels = new Map([['odo','Kilométeróra'],['fuel','Tankolás'],['service','Szerviz'],['expense','Egyéb költség']]);
+  const serviceTypes = [
+    'Olaj- és szűrőcsere', 'Vezérléscsere', 'Téli gumicsere', 'Nyári gumicsere',
+    'Gumiállapot és guminyomás', 'Fagyálló ellenőrzése', 'Hűtőfolyadék cseréje',
+    'Fék ellenőrzése', 'Fékfolyadék cseréje', 'Váltóolajcsere', 'Akkumulátor ellenőrzése',
+    'Lég- és pollenszűrő', 'Egyéb karbantartás',
+  ];
+  const insuranceNames = new Map([['kgfb','Kötelező autóbiztosítás (KGFB)'],['casco','CASCO']]);
+  const frequencies = new Map([['monthly',['Havonta',1]],['quarterly',['Negyedévente',3]],['halfyearly',['Félévente',6]],['yearly',['Évente',12]]]);
+  const deadlineTypes = ['Műszaki vizsga','Autópálya-matrica','Gépjárműadó','Egyéb határidő'];
+  const expenseTypes = ['Biztosítás','Parkolás','Autópályadíj','Gépjárműadó','Bírság','Autómosás','Egyéb költség'];
+  const collections = { vehicle:'vehicles', entry:'entries', plan:'plans', deadline:'deadlines', policy:'policies', loan:'loans', penalty:'penalties' };
+  const byId = (id) => document.getElementById(id);
+  let state = loadState();
+  let editState = null;
+  let toastTimer;
+
+  function localDate(date) { return new Date(date + 'T12:00:00'); }
+  function pad(value) { return String(value).padStart(2,'0'); }
+  function dateString(date) { return date.getFullYear() + '-' + pad(date.getMonth()+1) + '-' + pad(date.getDate()); }
+  function today() { return dateString(new Date()); }
+  function nowMinute() { const n=new Date(); return dateString(n)+'T'+pad(n.getHours())+':'+pad(n.getMinutes()); }
+  function daysFrom(date, days) {
+    const d=localDate(date);
+    d.setDate(d.getDate()+days);
+    return dateString(d);
+  }
+  function daysLeft(date, current=today()) { return (Date.parse(date)-Date.parse(current))/dayMs; }
+  function addMonths(date, months, anchor=localDate(date).getDate()) {
+    const d=localDate(date);
+    const last=new Date(d.getFullYear(), d.getMonth()+months+1, 0, 12);
+    return dateString(new Date(last.getFullYear(),last.getMonth(),Math.min(last.getDate(),anchor),12));
+  }
+  function showDate(date) { return fullDate.format(localDate(date)); }
+  function showMinute(value) { return dateTime.format(new Date(value)); }
+  function money(sum) { return number.format(sum)+' Ft'; }
+  function kmText(km) { return km === null || km === undefined ? '—' : number.format(km)+' km'; }
+  function newId() { return globalThis.crypto?.randomUUID?.() ?? Date.now()+'-'+Math.random().toString(36).slice(2); }
+
+  function exampleState() {
+    const base=today();
+    const date=(n)=>daysFrom(base,n);
+    const car='minta-auto';
+    const sample={ vehicleId:car, sample:true };
+    const entries=[
+      ['fuel',-32,124200,'Tankolás',23900,{liters:39.5,full:true}],
+      ['fuel',-19,124640,'Tankolás',12950,{liters:21.3,full:false}],
+      ['fuel',-9,124975,'Tankolás',17500,{liters:28.7,full:true}],
+      ['fuel',-2,125435,'Tankolás',19800,{liters:31.7,full:true}],
+      ['service',-40,123700,'Olaj- és szűrőcsere',45000,{}],
+      ['service',-1,125450,'Téli gumicsere',18000,{}],
+      ['expense',-2,null,'Autóbiztosítás – mintabefizetés',26500,{}],
+      ['expense',0,125460,'Parkolás',950,{}],
+      ['odo',0,125460,'Kilométeróra-állás',null,{}],
+    ].map(([kind,offset,km,title,cost,extra],i)=>({ ...sample,id:'minta-n-'+i,kind,date:date(offset),km,title,cost,notes:'',...extra }));
+    const plans=[
+      ['Olaj- és szűrőcsere',-40,123700,12,12000],
+      ['Vezérléscsere',-530,100000,60,80000],
+      ['Téli gumicsere',-1,125450,12,null],
+      ['Nyári gumicsere',-230,111200,12,null],
+      ['Fagyálló ellenőrzése',-340,105000,12,null],
+      ['Fék ellenőrzése',-210,115900,null,10000],
+    ].map(([title,offset,lastKm,months,intervalKm],i)=>({ ...sample,id:'minta-sz-'+i,title,lastDate:date(offset),lastKm,months,intervalKm,notes:'' }));
+    return {
+      selected:car,
+      vehicles:[{ id:car,name:'Minta autó',plate:'',engine:'Minta benzines',sample:true,oil:'5W-30',
+        approval:'Kézikönyv szerinti előírás',oilLiters:4.2,summer:'205/55 R16 91V',winter:'195/65 R15 91H',
+        coolant:'Minta: gyári jóváhagyás alapján',pressure:'',notes:'' }],
+      entries, plans,
+      deadlines:[
+        { ...sample,id:'minta-h1',title:'Műszaki vizsga',date:date(25),km:null,done:false,notes:'' },
+        { ...sample,id:'minta-h2',title:'Autópálya-matrica',date:date(56),km:null,done:false,notes:'' },
+      ],
+      policies:[
+        { ...sample,id:'minta-b1',kind:'kgfb',provider:'Minta biztosító',amount:26500,frequency:'quarterly',
+          due:date(23),anniversary:date(112),anchor:localDate(date(23)).getDate(),notes:'' },
+        { ...sample,id:'minta-b2',kind:'casco',provider:'Minta biztosító',amount:14800,frequency:'monthly',
+          due:date(6),anniversary:date(166),anchor:localDate(date(6)).getDate(),notes:'' },
+      ],
+      loans:[
+        { ...sample,id:'minta-k1',borrower:'Minta családtag',start:date(-5)+'T08:30',planned:date(-4)+'T17:00',
+          returned:date(-4)+'T16:45',outKm:125120,inKm:125310,notes:'' },
+        { ...sample,id:'minta-k2',borrower:'Minta ismerős',start:date(8)+'T09:00',planned:date(8)+'T18:00',
+          returned:'',outKm:null,inKm:null,notes:'' },
+      ],
+      penalties:[
+        { ...sample,id:'minta-p1',title:'Minta parkolási pótdíj',incident:date(-4)+'T11:10',due:date(10),
+          amount:7500,points:0,mine:true,activePoints:true,paid:false,ref:'',notes:'' },
+        { ...sample,id:'minta-p2',title:'Minta előéleti pontbejegyzés',incident:date(-26)+'T13:40',due:'',
+          amount:null,points:2,mine:true,activePoints:true,paid:false,ref:'',notes:'' },
+      ],
+    };
+  }
+
+  function loadState() {
+    try {
+      const saved=JSON.parse(localStorage.getItem(key) ?? 'null');
+      if (saved&&Object.values(collections).every((name)=>Array.isArray(saved[name]))) return saved;
+    } catch {}
+    const samples=exampleState();
+    try { localStorage.setItem(key,JSON.stringify(samples)); } catch {}
+    return samples;
+  }
+
+  function currentVehicle() { return state.vehicles.find(({id})=>id===state.selected); }
+  function vehicleItems(name,vehicleId=state.selected) { return state[name].filter((entry)=>entry.vehicleId===vehicleId); }
+  function currentOdometer(vehicleId=state.selected) {
+    const readings=[];
+    const now=nowMinute();
+    for (const {km,date} of vehicleItems('entries',vehicleId)) {
+      if (date<=now.slice(0,10)&&Number.isFinite(km)) readings.push(km);
+    }
+    for (const loan of vehicleItems('loans',vehicleId)) {
+      if (loan.start<=now&&Number.isFinite(loan.outKm)) readings.push(loan.outKm);
+      if (loan.returned&&loan.returned<=now&&Number.isFinite(loan.inKm)) readings.push(loan.inKm);
+    }
+    return readings.length ? Math.max(...readings) : null;
+  }
+
+  function lastFuelAverage(entries) {
+    const sorted=entries.filter((entry)=>entry.kind==='fuel' && Number.isFinite(entry.km) && entry.liters>0)
+      .sort((a,b)=>a.km-b.km || a.date.localeCompare(b.date) || (a.created??'').localeCompare(b.created??''));
+    let anchor=null;
+    let liters=0;
+    let latest=null;
+    for (const entry of sorted) {
+      if (anchor!==null) liters+=entry.liters;
+      if (!entry.full) continue;
+      if (anchor!==null && entry.km>anchor) latest={ value:liters*100/(entry.km-anchor), km:entry.km-anchor, liters };
+      anchor=entry.km;
+      liters=0;
+    }
+    return latest;
+  }
+
+  function nextService(plan) {
+    const date=plan.months && plan.lastDate ? addMonths(plan.lastDate,plan.months) : '';
+    const km=plan.intervalKm && plan.lastKm!==null ? plan.lastKm+plan.intervalKm : null;
+    return { date,km };
+  }
+
+  function deadlineStatus(date, km, reading) {
+    const days=date ? daysLeft(date) : Infinity;
+    const distance=km!==null&&reading!==null ? km-reading : Infinity;
+    if (days<0||distance<0) return { text:'Késésben', level:'late' };
+    if (days===0||distance===0) return { text:'Esedékes', level:'soon' };
+    if (days<=30||distance<=500) return { text:'Hamarosan', level:'soon' };
+    return { text:'Tervezett', level:'' };
+  }
+
+  function loanMatches(loans,at,current=nowMinute()) {
+    if (!at) return [];
+    return loans.filter((loan)=>{
+      if (at<loan.start) return false;
+      if (loan.returned) return at<loan.returned;
+      return at<=current||at<loan.planned;
+    }).sort((a,b)=>a.start.localeCompare(b.start));
+  }
+
+  function pointTotal(penalties) {
+    return penalties.reduce((sum,item)=>sum+(item.mine&&item.activePoints ? item.points || 0 : 0),0);
+  }
+
+  function announce(message) {
+    clearTimeout(toastTimer);
+    byId('status').textContent=message;
+    toastTimer=setTimeout(()=>{byId('status').textContent='';},4400);
+  }
+
+  function commit(message) {
+    let ok=true;
+    try {localStorage.setItem(key,JSON.stringify(state));} catch {ok=false;}
+    render();
+    if (message) announce(ok ? message : 'A böngésző nem engedte a tartós mentést. Az adatok csak ezen a megnyitott oldalon látszanak.');
+  }
+  function el(tag,text='',className='') {
+    const node=document.createElement(tag);
+    node.textContent=text;
+    if(className)node.className=className;
+    return node;
+  }
+  function button(text,run,options={}) {
+    const node=el('button',text,'button '+(options.style||'text'));
+    node.type='button';
+    if(options.name)node.setAttribute('aria-label',options.name);
+    node.addEventListener('click',run);
+    return node;
+  }
+  function editButton(kind,item,title=item.title) {
+    return button('Szerkesztés',()=>openEditor(kind,item),{name:'Szerkesztés: '+title});
+  }
+  function pill(text,level='') { return el('span',text,'pill '+level); }
+  function details(text) { return el('p',text,'muted'); }
+  function joinParts(parts) { return parts.filter(Boolean).join(' · '); }
+
+  function card(title,metadata,body,actions) {
+    const li=el('li','','card');
+    const header=el('div','','card-top');
+    header.append(el('h3',title));
+    if(metadata)header.append(metadata);
+    li.append(header);
+    for (const line of body) if(line)li.append(details(line));
+    if(actions.length){const controls=el('div','','actions');controls.append(...actions);li.append(controls);}
+    return li;
+  }
+
+  function replaceList(id,items,empty) {
+    byId(id).replaceChildren(...(items.length ? items : [el('li',empty,'muted')]));
+  }
+
+  function renderVehicle() {
+    const selector=byId('vehicle-select');
+    selector.replaceChildren();
+    for (const vehicle of state.vehicles) {
+      const option=el('option',vehicle.name);
+      option.value=vehicle.id;
+      selector.append(option);
+    }
+    if(!currentVehicle())state.selected=state.vehicles[0]?.id ?? '';
+    selector.value=state.selected;
+    selector.disabled=!currentVehicle();
+    byId('edit-vehicle').disabled=!currentVehicle();
+    byId('vehicle-dashboard').hidden=!currentVehicle();
+    byId('vehicle-empty').hidden=Boolean(currentVehicle());
+    const anySample=Object.values(collections).some((name)=>state[name].some(({sample})=>sample));
+    byId('sample-bar').hidden=!anySample;
+    const vehicle=currentVehicle();
+    const specs=byId('vehicle-specs');
+    specs.replaceChildren();
+    if(!vehicle)return;
+    const rows=[
+      ['Rendszám',vehicle.plate],['Motor és üzemanyag',vehicle.engine],['Olaj viszkozitása',vehicle.oil],
+      ['Olaj gyári jóváhagyása',vehicle.approval],['Olajtöltet',vehicle.oilLiters?number.format(vehicle.oilLiters)+' liter':''],
+      ['Nyári gumi',vehicle.summer],['Téli gumi',vehicle.winter],['Guminyomás hidegen',vehicle.pressure],
+      ['Fagyálló vagy hűtőfolyadék',vehicle.coolant],['Megjegyzés',vehicle.notes],
+    ].filter(([,value])=>value);
+    for(const [label,value] of rows){
+      const group=el('div');group.append(el('dt',label),el('dd',value));specs.append(group);
+    }
+  }
+
+  function dueOverview(reading) {
+    const dates=vehicleItems('deadlines').filter(({done})=>!done).map(item=>({...item,source:'deadline',entry:item}));
+    for(const item of vehicleItems('plans')) {
+      const next=nextService(item);
+      if(deadlineStatus(next.date,next.km,reading).level)dates.push({...next,title:item.title,source:'plan',entry:item});
+    }
+    for(const item of vehicleItems('policies')) {
+      if(deadlineStatus(item.due,null,reading).level)dates.push({date:item.due,km:null,title:insuranceNames.get(item.kind)+' · díjfizetés',source:'policy',entry:item});
+      if(item.anniversary&&deadlineStatus(item.anniversary,null,reading).level)dates.push({date:item.anniversary,km:null,title:insuranceNames.get(item.kind)+' · évforduló',source:'policy',entry:item});
+    }
+    for(const item of vehicleItems('penalties')) {
+      if(!item.paid&&item.due&&deadlineStatus(item.due,null,reading).level)dates.push({date:item.due,km:null,title:item.title,source:'penalty',entry:item});
+    }
+    const rank={late:0,soon:1,'':2};
+    return dates.sort((a,b)=>rank[deadlineStatus(a.date,a.km,reading).level]-rank[deadlineStatus(b.date,b.km,reading).level]
+      || (a.date||'9999-12-31').localeCompare(b.date||'9999-12-31') || (a.km??Infinity)-(b.km??Infinity));
+  }
+
+  function renderOverview() {
+    const reading=currentOdometer();
+    const entries=vehicleItems('entries');
+    const month=today().slice(0,7);
+    const currentCost=entries.filter(({date})=>date.startsWith(month)).reduce((sum,{cost})=>sum+(cost||0),0);
+    const fuel=lastFuelAverage(entries);
+    const due=dueOverview(reading);
+    byId('current-km').textContent=kmText(reading);
+    byId('month-cost').textContent=money(currentCost);
+    byId('fuel-average').textContent=fuel ? number.format(fuel.value)+' l / 100 km' : 'Két telitank után';
+    byId('fuel-average').title=fuel ? number.format(fuel.liters)+' liter '+kmText(fuel.km)+' alatt, két telitankolás között.' : '';
+    byId('due-count').textContent=due.filter((entry)=>deadlineStatus(entry.date,entry.km,reading).level).length;
+    const rows=due.map(item=>{
+      const status=deadlineStatus(item.date,item.km,reading);
+      const controls=[editButton(item.source,item.entry,item.title)];
+      if(item.source==='deadline')controls.unshift(button('Elintéztem',()=>setDeadlineDone(item.entry)));
+      return card(item.title,pill(status.text,status.level),
+        [joinParts([item.date&&showDate(item.date),item.km!==null&&kmText(item.km)]),item.notes],controls);
+    });
+    for (const item of vehicleItems('deadlines').filter(({done})=>done)) {
+      rows.push(card(item.title,pill('Elintézve'),[item.date&&showDate(item.date)],[button('Újra aktuális',()=>setDeadlineDone(item)),editButton('deadline',item)]));
+    }
+    replaceList('deadline-list',rows,'Még nincs beállított határidő.');
+  }
+
+  function setDeadlineDone(item) {
+    item.done=!item.done;
+    if (item.sample) item.sample=false;
+    commit(item.done ? 'Határidő elintézve.' : 'Határidő újra aktív.');
+  }
+
+  function relevantEntries() {
+    const period=byId('period-filter').value;
+    const prefix=period==='month' ? today().slice(0,7) : period==='year' ? today().slice(0,4) : '';
+    return vehicleItems('entries').filter(({date})=>date.startsWith(prefix));
+  }
+
+  function renderBudget(entries) {
+    const totals=new Map([['fuel',0],['service',0],['expense',0]]);
+    for(const entry of entries) if(totals.has(entry.kind))totals.set(entry.kind,totals.get(entry.kind)+(entry.cost||0));
+    const whole=[...totals.values()].reduce((a,b)=>a+b,0);
+    const area=byId('cost-breakdown');
+    area.replaceChildren(el('p','Az időszak kiadása: '+money(whole),'muted'));
+    for(const [kind,cost] of totals){
+      if(!cost)continue;
+      const row=el('div','','budget-line');
+      const meter=el('meter');meter.max=whole;meter.value=cost;
+      meter.setAttribute('aria-label',labels.get(kind)+' aránya');
+      row.append(el('span',labels.get(kind)),el('strong',money(cost)),meter);
+      area.append(row);
+    }
+  }
+
+  function renderLog() {
+    const all=relevantEntries();
+    renderBudget(all);
+    const kind=byId('log-filter').value;
+    const rows=all.filter((item)=>!kind||item.kind===kind)
+      .sort((a,b)=>b.date.localeCompare(a.date)||(b.created??'').localeCompare(a.created??'')||(b.km??0)-(a.km??0));
+    replaceList('log-list',rows.map((entry)=>{
+      const summary=joinParts([
+        showDate(entry.date),entry.km!==null&&kmText(entry.km),
+        entry.kind==='fuel'&&number.format(entry.liters)+' liter',
+        entry.kind==='fuel'&&(entry.full?'Telitank':'Részleges tankolás'),
+        entry.kind==='fuel'&&entry.cost!==null&&number.format(entry.cost/entry.liters)+' Ft/l',
+        entry.cost!==null&&money(entry.cost),
+      ]);
+      return card(entry.title,pill(labels.get(entry.kind)),[summary,entry.notes],[editButton('entry',entry)]);
+    }),'Ebben az időszakban nincs ilyen bejegyzés.');
+  }
+
+  function renderPlans() {
+    const reading=currentOdometer();
+    replaceList('plan-list',vehicleItems('plans').map((item)=>{
+      const next=nextService(item);
+      const status=deadlineStatus(next.date,next.km,reading);
+      return card(item.title,pill(status.text,status.level),[
+        'Következő: '+joinParts([next.date&&showDate(next.date),next.km!==null&&kmText(next.km)]),
+        'Legutóbb: '+joinParts([item.lastDate&&showDate(item.lastDate),item.lastKm!==null&&kmText(item.lastKm)]),
+        item.notes,
+      ],[button('Elvégezve',()=>openEditor('done-plan',item),{style:'secondary',name:'Elvégezve: '+item.title}),editButton('plan',item)]);
+    }),'Itt tudod megadni a nagyobb szervizek dátumát és kilométerközét.');
+  }
+
+  function renderPolicies() {
+    replaceList('policy-list',vehicleItems('policies').map((item)=>{
+      const title=insuranceNames.get(item.kind);
+      const status=deadlineStatus(item.due,null,currentOdometer());
+      return card(title,pill(status.text,status.level),[
+        joinParts([item.provider,money(item.amount),frequencies.get(item.frequency)?.[0]]),
+        'Befizetési határidő: '+showDate(item.due),
+        item.anniversary&&'Évforduló: '+showDate(item.anniversary),
+        item.lastPayment&&'Utoljára befizetve: '+showDate(item.lastPayment),
+        item.notes,
+      ],[button('Befizettem',()=>openEditor('pay-policy',item),{style:'secondary',name:'Befizettem: '+title}),editButton('policy',item,title)]);
+    }),'A KGFB és a CASCO díját külön veheted fel.');
+  }
+
+  function loanHint(at) {
+    const items=loanMatches(vehicleItems('loans'),at);
+    if(!items.length)return 'A megadott időpontra nincs rögzített kölcsönadás.';
+    return items.map(({borrower,returned})=>borrower+(returned?'':' (visszavétel még nincs rögzítve)')).join(' · ');
+  }
+
+  function renderLoans() {
+    const lookup=byId('loan-lookup').value;
+    byId('loan-result').textContent=lookup ? loanHint(lookup) : '';
+    const now=nowMinute();
+    const rows=vehicleItems('loans').sort((a,b)=>b.start.localeCompare(a.start));
+    replaceList('loan-list',rows.map((loan)=>{
+      const status=loan.returned ? 'Visszavéve' : loan.start>now ? 'Tervezett' : loan.planned<now ? 'A tervezett idő lejárt' : 'Kölcsönadva';
+      const controls=[editButton('loan',loan,loan.borrower),button('Napló letöltése',()=>exportLoan(loan))];
+      if(!loan.returned&&loan.start<=now)controls.unshift(button('Visszavettem',()=>openEditor('return-loan',loan),{style:'secondary',name:'Visszavettem: '+loan.borrower}));
+      return card(loan.borrower,pill(status,!loan.returned&&loan.planned<now?'late':''),[
+        'Átadás: '+showMinute(loan.start),
+        'Tervezett visszaadás: '+showMinute(loan.planned),
+        loan.returned ? 'Tényleges visszavétel: '+showMinute(loan.returned) : 'Tényleges visszavétel még nincs rögzítve.',
+        joinParts([loan.outKm!==null&&'Átadáskor '+kmText(loan.outKm),loan.inKm!==null&&'Visszavételkor '+kmText(loan.inKm)]),
+        loan.notes,
+      ],controls);
+    }),'Nincs rögzített kölcsönadás.');
+  }
+
+  function renderPenalties() {
+    byId('points-summary').textContent='A saját naplódban aktívként jelölt pontok az összes autódra: '+pointTotal(state.penalties)+'.';
+    const rows=vehicleItems('penalties').sort((a,b)=>b.incident.localeCompare(a.incident));
+    replaceList('penalty-list',rows.map((item)=>{
+      const status=item.paid?'Befizetve':item.due?deadlineStatus(item.due,null,null).text:'Rögzítve';
+      const controls=[editButton('penalty',item)];
+      if(!item.paid&&item.amount!==null&&item.amount>0)controls.unshift(button('Befizettem',()=>openEditor('pay-penalty',item),{style:'secondary',name:'Befizettem: '+item.title}));
+      return card(item.title,pill(status,!item.paid&&item.due?deadlineStatus(item.due,null,null).level:''),[
+        showMinute(item.incident),
+        joinParts([item.amount!==null&&money(item.amount),item.due&&'Határidő: '+showDate(item.due),item.ref&&'Ügyszám: '+item.ref]),
+        item.points ? number.format(item.points)+' rögzített pont · '+(item.mine?'Saját':'Más vezető')+(item.activePoints?'':' · Kivezetve') : '',
+        item.notes,
+      ],controls);
+    }),'Nincs rögzített bírság vagy pont ennél az autónál.');
+  }
+
+  function downloadText(text,name) {
+    const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+    const a=el('a');
+    a.href=url;
+    a.download=name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2500);
+  }
+
+  function exportLoan(loan) {
+    const vehicle=currentVehicle();
+    const rows=[
+      'Az én autóm – kölcsönadási napló',
+      'Autó: '+joinParts([vehicle.name,vehicle.plate]),
+      'Kölcsönvevő: '+loan.borrower,'Átadás: '+showMinute(loan.start),'Tervezett visszaadás: '+showMinute(loan.planned),
+      'Tényleges visszavétel: '+(loan.returned?showMinute(loan.returned):'még nincs rögzítve'),
+      'Kilométeróra átadáskor: '+kmText(loan.outKm),'Kilométeróra visszavételkor: '+kmText(loan.inKm),
+      loan.notes&&'Megjegyzés: '+loan.notes, 'Letöltés időpontja: '+showMinute(nowMinute()),
+    ].filter(Boolean);
+    downloadText(rows.join('\r\n')+'\r\n','kolcsonadas-'+loan.start.slice(0,10)+'.txt');
+  }
+
+  function render() {
+    renderVehicle();
+    if(!currentVehicle())return;
+    renderOverview();
+    renderLog();
+    renderPlans();
+    renderPolicies();
+    renderLoans();
+    renderPenalties();
+  }
+  const field=(name,label,type='text',options={})=>({name,label,type,...options});
+  const required={required:true};
+  const integer=(name,label,options={})=>field(name,label,'number',{min:0,step:1,...options});
+  const decimal=(name,label,options={})=>field(name,label,'number',{min:0,step:0.01,...options});
+  const notes=field('notes','Megjegyzés','textarea');
+  const dateField=field('date','Dátum','date',required);
+  const odometer=integer('km','Kilométeróra-állás (km)');
+  const cost=integer('cost','Költség (Ft)');
+  const paidDate=field('paidDate','Befizetés dátuma','date',required);
+  const paidAmount=integer('paidAmount','Befizetett összeg (Ft)',required);
+  const returned=field('returned','Tényleges visszavétel','datetime-local');
+  const inKm=integer('inKm','Kilométeróra visszavételkor (km)');
+
+  const editors={
+    vehicle:{title:'Autó adatai',fields:[
+      field('name','Autó neve','text',required),field('plate','Rendszám'),field('engine','Motor és üzemanyag'),
+      field('oil','Olaj viszkozitása'),field('approval','Olaj gyári jóváhagyása'),
+      decimal('oilLiters','Olajtöltet (liter)',{min:0.01}),field('summer','Nyári gumi mérete'),
+      field('winter','Téli gumi mérete'),field('pressure','Guminyomás hidegen'),
+      field('coolant','Fagyálló típusa vagy jóváhagyása'),notes,
+    ]},
+    entry:{title:'Naplóbejegyzés',defaults:()=>({ kind:'fuel',date:today(),km:currentOdometer(),full:true }),fields:[
+      field('kind','Bejegyzés típusa','select',{options:[...labels]}),dateField,odometer,
+      decimal('liters','Tankolt mennyiség (liter)',{min:0.01}),field('full','Telitank','checkbox'),
+      field('title','Megnevezés'),cost,notes,
+    ]},
+    plan:{title:'Karbantartási tétel',note:'Add meg, mikor vagy hány kilométerenként esedékes. Mindkét határértéket is rögzítheted.',
+      fields:[field('title','Karbantartás','text',{...required,suggestions:serviceTypes}),
+        field('lastDate','Legutóbbi elvégzés dátuma','date'),integer('lastKm','Kilométeróra a legutóbbi elvégzéskor (km)'),
+        integer('months','Hány havonta?',{min:1,max:1200}),integer('intervalKm','Hány kilométerenként?',{min:1}),notes]},
+    deadline:{title:'Autós határidő',fields:[
+      field('title','Határidő neve','text',{...required,suggestions:deadlineTypes}),
+      field('date','Határnap','date'),integer('km','Határérték (km)'),notes,
+    ]},
+    policy:{title:'Autóbiztosítás adatai',defaults:()=>({
+      kind:vehicleItems('policies').some(({kind})=>kind==='kgfb')?'casco':'kgfb',frequency:'yearly',
+    }),fields:[
+      field('kind','Biztosítás típusa','select',{options:[...insuranceNames]}),field('provider','Biztosító'),
+      integer('amount','Díj (Ft)',required),
+      field('frequency','Díjfizetés gyakorisága','select',{options:[...frequencies].map(([value,[label]])=>[value,label])}),
+      field('due','Következő befizetési határidő','date',required),field('anniversary','Következő évforduló','date'),notes,
+    ]},
+    loan:{title:'Kölcsönadás adatai',defaults:()=>({start:nowMinute(),outKm:currentOdometer()}),fields:[
+      field('borrower','Kinek adtad kölcsön?','text',required),
+      field('start','Átadás időpontja','datetime-local',required),
+      field('planned','Tervezett visszaadás','datetime-local',required),
+      integer('outKm','Kilométeróra átadáskor (km)'),returned,inKm,notes,
+    ]},
+    penalty:{title:'Bírság vagy előéleti pont',defaults:()=>({mine:true,activePoints:true}),fields:[
+      field('title','Megnevezés','text',required),field('incident','Esemény időpontja','datetime-local',required),
+      field('due','Befizetési határidő','date'),integer('amount','Bírság összege (Ft)'),
+      integer('points','Előéleti pontok'),field('mine','Saját pontjaimhoz tartozik','checkbox'),
+      field('activePoints','Jelenleg aktív pontok','checkbox'),field('ref','Ügyszám'),notes,
+    ]},
+    'done-plan':{title:'Karbantartás rögzítése',action:true,
+      defaults:()=>({date:today(),km:currentOdometer()}),fields:[dateField,odometer,cost,notes]},
+    'pay-policy':{title:'Biztosítási díj rögzítése',action:true,
+      note:'A befizetés megjelenik a költségnaplóban, a következő határidő előrelép a díjfizetési időszakkal.',
+      defaults:(item)=>({paidDate:today(),paidAmount:item.amount}),fields:[paidDate,paidAmount]},
+    'return-loan':{title:'Visszavétel rögzítése',action:true,
+      defaults:(item)=>({returned:nowMinute(),inKm:item.inKm}),fields:[{...returned,...required},inKm]},
+    'pay-penalty':{title:'Bírság befizetésének rögzítése',action:true,
+      defaults:(item)=>({paidDate:today(),paidAmount:item.amount}),fields:[paidDate,paidAmount]},
+  };
+
+  function makeInput(spec,value) {
+    const control=el(spec.type==='select'||spec.type==='textarea'?spec.type:'input');
+    control.id='editor-field-'+spec.name;
+    control.name=spec.name;
+    if(control.tagName==='INPUT')control.type=spec.type;
+    if(spec.options)for(const [id,title] of spec.options){
+      const option=el('option',title);
+      option.value=id;
+      control.append(option);
+    }
+    if(spec.type==='number'){
+      control.min=spec.min;
+      control.step=spec.step;
+      if(spec.max!==undefined)control.max=spec.max;
+    }
+    if(spec.type==='checkbox')control.checked=Boolean(value);
+    else control.value=value??'';
+    control.required=Boolean(spec.required);
+    const wrapper=el('label','','field'+(spec.type==='checkbox'?' check':''));
+    wrapper.htmlFor=control.id;
+    wrapper.append(el('span',spec.label),control);
+    if(spec.suggestions)setSuggestions(control,spec.suggestions,wrapper);
+    return wrapper;
+  }
+
+  function setSuggestions(control,suggestions,wrapper=control.parentElement) {
+    wrapper.querySelector('datalist')?.remove();
+    control.removeAttribute('list');
+    if(!suggestions?.length)return;
+    const list=el('datalist');
+    list.id=control.id+'-suggestions';
+    for(const text of suggestions){
+      const option=el('option');
+      option.value=text;
+      list.append(option);
+    }
+    wrapper.append(list);
+    control.setAttribute('list',list.id);
+  }
+
+  function openEditor(kind,item=null,preset={}) {
+    const editor=editors[kind];
+    editState={kind,item,editor};
+    const values={...editor.defaults?.(item),...item,...preset};
+    byId('editor-title').textContent=editor.title;
+    byId('editor-note').textContent=editor.note||'';
+    byId('editor-note').hidden=!editor.note;
+    byId('editor-extra').textContent='';
+    byId('editor-error').textContent='';
+    byId('delete-editor').hidden=!item||Boolean(editor.action);
+    byId('editor-fields').replaceChildren(...editor.fields.map((spec)=>makeInput(spec,values[spec.name])));
+    if(kind==='entry'){
+      byId('editor-field-kind').addEventListener('change',updateEntryFields);
+      updateEntryFields();
+    }
+    if(kind==='penalty'){
+      byId('editor-field-incident').addEventListener('input',updateIncident);
+      byId('editor-field-incident').addEventListener('change',updateIncident);
+      updateIncident();
+    }
+    byId('editor').showModal();
+  }
+
+  function updateEntryFields() {
+    const kind=byId('editor-field-kind').value;
+    const fields={
+      km:[true,kind==='odo'||kind==='fuel'],
+      liters:[kind==='fuel',true],full:[kind==='fuel',false],
+      title:[kind==='service'||kind==='expense',true],cost:[kind!=='odo',kind==='fuel'||kind==='expense'],
+    };
+    for(const [name,[visible,needed]] of Object.entries(fields)){
+      const control=byId('editor-field-'+name);
+      control.disabled=!visible;
+      control.required=visible&&needed;
+      control.parentElement.hidden=!visible;
+    }
+    setSuggestions(byId('editor-field-title'),kind==='service'?serviceTypes:kind==='expense'?expenseTypes:[]);
+  }
+
+  function updateIncident() {
+    const time=byId('editor-field-incident').value;
+    byId('editor-extra').textContent=time ? 'A kölcsönadási napló szerint: '+loanHint(time) : '';
+  }
+
+  function readEditor(editor) {
+    const values={};
+    for(const spec of editor.fields){
+      const control=byId('editor-field-'+spec.name);
+      if(control.disabled)continue;
+      if(spec.type==='checkbox')values[spec.name]=control.checked;
+      else if(spec.type==='number')values[spec.name]=control.value===''?null:control.valueAsNumber;
+      else values[spec.name]=control.value.trim();
+    }
+    return values;
+  }
+
+  function addEntry(values,vehicleId=state.selected) {
+    state.entries.push({id:newId(),vehicleId,sample:false,created:new Date().toISOString(),notes:'',...values});
+  }
+
+  function validateLoan(values) {
+    if(values.planned<=values.start)return 'A tervezett visszaadás legyen az átadás után.';
+    if(values.returned && values.returned<=values.start)return 'A tényleges visszavétel legyen az átadás után.';
+    if(!values.returned && values.inKm!==null)return 'A visszavételkori kilométeróra-álláshoz add meg a visszavétel időpontját is.';
+    if(values.inKm!==null&&values.outKm!==null&&values.inKm<values.outKm)
+      return 'A visszavételkori óraállás legyen legalább akkora, mint átadáskor.';
+    return '';
+  }
+
+  function validateRecord(kind,values,item) {
+    if(kind==='entry'){
+      if(values.date>today())return 'A napló dátuma legkésőbb a mai nap lehet.';
+      if((values.kind==='service'||values.kind==='expense')&&!values.title)return 'Adj meg egy megnevezést.';
+    }
+    if(kind==='plan'){
+      if(!values.months&&!values.intervalKm)return 'Adj meg időközt vagy kilométerközt.';
+      if(values.months&&!values.lastDate)return 'Add meg a legutóbbi elvégzés dátumát.';
+      if(values.intervalKm&&values.lastKm===null)return 'Add meg a legutóbbi elvégzés kilométeróra-állását.';
+    }
+    if(kind==='deadline'&&!values.date&&values.km===null)return 'Adj meg dátumot vagy kilométerértéket.';
+    if(kind==='policy'&&vehicleItems('policies').some((record)=>record.kind===values.kind&&record.id!==item?.id))
+      return 'Ehhez az autóhoz már van ilyen típusú biztosítás. A meglévőt a Szerkesztés gombbal módosíthatod.';
+    if(kind==='loan')return validateLoan(values);
+    if(kind==='penalty'&&values.amount===null&&!values.points&&!values.due)
+      return 'Adj meg összeget, előéleti pontot vagy befizetési határidőt.';
+    return '';
+  }
+
+  function saveRecord(kind,values,item) {
+    if(kind==='entry'){
+      if(values.kind==='fuel')values.title='Tankolás';
+      if(values.kind==='odo')values.title='Kilométeróra-állás';
+      values.cost=values.cost??null;
+      values.liters=values.liters??null;
+      values.full=values.full??false;
+    }
+    if(kind==='policy'&&values.due!==item?.due)values.anchor=localDate(values.due).getDate();
+    const rows=state[collections[kind]];
+    const record={...item,...values,sample:false,id:item?.id??newId()};
+    if(kind!=='vehicle')record.vehicleId=item?.vehicleId??state.selected;
+    if(kind==='entry'&&!item)record.created=new Date().toISOString();
+    if(item)Object.assign(item,record);
+    else rows.push(record);
+    if(kind==='vehicle')state.selected=record.id;
+  }
+
+  function applyAction(kind,values,item) {
+    if(kind==='done-plan'){
+      if(values.date>today())return 'Az elvégzés dátuma legkésőbb a mai nap lehet.';
+      if(item.intervalKm&&values.km===null)return 'Add meg a szervizkori kilométeróra-állást.';
+      item.lastDate=values.date;
+      item.lastKm=values.km;
+      addEntry({...values,title:item.title,kind:'service'},item.vehicleId);
+    }
+    if(kind==='return-loan'){
+      const issue=validateLoan({...item,...values});
+      if(issue)return issue;
+      Object.assign(item,values);
+    }
+    if(kind==='pay-policy'||kind==='pay-penalty'){
+      if(values.paidDate>today())return 'A befizetés dátuma legkésőbb a mai nap lehet.';
+      const isPolicy=kind==='pay-policy';
+      const paymentKey=kind+'-'+item.id+(isPolicy?'-'+item.due:'');
+      if(!state.entries.some((entry)=>entry.paymentKey===paymentKey)){
+        const title=isPolicy?(item.kind==='kgfb'?'KGFB':'CASCO')+' díja':item.title;
+        addEntry({kind:'expense',title,date:values.paidDate,cost:values.paidAmount,km:null,paymentKey},item.vehicleId);
+      }
+      if(isPolicy){
+        item.due=addMonths(item.due,frequencies.get(item.frequency)[1],item.anchor);
+        item.lastPayment=values.paidDate;
+      }else item.paid=true;
+    }
+    item.sample=false;
+    return '';
+  }
+
+  function saveEditor(event) {
+    event.preventDefault();
+    if(!editState)return;
+    const {kind,item,editor}=editState;
+    const values=readEditor(editor);
+    for(const spec of editor.fields){
+      if(spec.required&&values[spec.name]===''){
+        byId('editor-error').textContent='Töltsd ki a(z) „'+spec.label+'” mezőt.';
+        return;
+      }
+    }
+    const error=editor.action?applyAction(kind,values,item):validateRecord(kind,values,item);
+    if(error){byId('editor-error').textContent=error;return;}
+    if(!editor.action)saveRecord(kind,values,item);
+    byId('editor').close();
+    commit('Mentve.');
+  }
+
+  function deleteEditor() {
+    if(!editState?.item||editState.editor.action)return;
+    const {kind,item}=editState;
+    const confirmed=window.confirm(kind==='vehicle'?'Törlöd ezt az autót az összes hozzá tartozó bejegyzéssel együtt?':'Törlöd ezt a bejegyzést?');
+    if(!confirmed)return;
+    const name=collections[kind];
+    state[name]=state[name].filter(({id})=>id!==item.id);
+    if(kind==='vehicle')for(const collection of Object.values(collections)){
+      if(collection!=='vehicles')state[collection]=state[collection].filter(({vehicleId})=>vehicleId!==item.id);
+    }
+    byId('editor').close();
+    commit('Törölve.');
+  }
+
+  function clearSamples() {
+    if(!window.confirm('Eltávolítod a még változatlan mintaadatokat?'))return;
+    for(const collection of Object.values(collections)){
+      if(collection!=='vehicles')state[collection]=state[collection].filter(({sample})=>!sample);
+    }
+    const ownedVehicles=new Set(Object.values(collections).filter((name)=>name!=='vehicles')
+      .flatMap((name)=>state[name].map(({vehicleId})=>vehicleId)));
+    state.vehicles=state.vehicles.filter((car)=>!car.sample||ownedVehicles.has(car.id));
+    for(const car of state.vehicles)car.sample=false;
+    commit('A mintaadatok törölve.');
+  }
+
+  byId('editor-form').addEventListener('submit',saveEditor);
+  byId('editor').addEventListener('close',()=>{editState=null;});
+  byId('editor-fields').addEventListener('input',()=>{byId('editor-error').textContent='';});
+  byId('cancel-editor').addEventListener('click',()=>byId('editor').close());
+  byId('delete-editor').addEventListener('click',deleteEditor);
+  byId('edit-vehicle').addEventListener('click',()=>openEditor('vehicle',currentVehicle()));
+  byId('add-odometer').addEventListener('click',()=>openEditor('entry',null,{kind:'odo'}));
+  for(const kind of Object.keys(collections))byId('add-'+kind).addEventListener('click',()=>openEditor(kind));
+  byId('vehicle-select').addEventListener('change',(event)=>{
+    state.selected=event.target.value;
+    byId('loan-lookup').value='';
+    commit();
+  });
+  byId('clear-samples').addEventListener('click',clearSamples);
+  byId('log-filter').addEventListener('change',renderLog);
+  byId('period-filter').addEventListener('change',renderLog);
+  byId('loan-lookup').addEventListener('input',renderLoans);
+  byId('loan-lookup').addEventListener('change',renderLoans);
+  render();
+  </script>
+</body>
+</html>
