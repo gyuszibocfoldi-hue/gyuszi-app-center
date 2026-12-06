@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Hűtő- és kamranyilvántartás, lejáratok és bevásárlólista egy helyen.">
+  <meta name="description" content="Hűtő, kamra, lejáratok, heti menü, receptek és bevásárlólista egy helyen.">
   <meta name="theme-color" content="#183c32">
   <title>Családi Spórolós Konyha · Gyuszi App Center</title>
   <style>
@@ -26,7 +26,7 @@
     [hidden] { display: none !important; }
     body { margin: 0; background: var(--paper); color: var(--ink); }
     a { color: inherit; }
-    button, input, select { font: inherit; }
+    button, input, select, textarea { font: inherit; }
     button { cursor: pointer; }
     :focus-visible { outline: 3px solid #937017; outline-offset: 3px; }
     .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
@@ -63,8 +63,12 @@
       border-radius: 12px; background: #fbf3dc; color: #513f1d; font-size: .9375rem;
     }
     .sample-bar strong { margin-right: .25em; }
-    .status { padding: .7rem .85rem; margin-bottom: 16px; border-radius: 10px; background: var(--soft); }
-    .status:empty { padding: 0; margin: 0; }
+    .status {
+      position: fixed; z-index: 2; bottom: 12px; right: 12px; width: min(420px, calc(100% - 24px));
+      padding: .7rem .85rem; border-radius: 10px; background: var(--deep);
+      color: #fff; box-shadow: 0 4px 20px #0003; pointer-events: none;
+    }
+    .status:empty { padding: 0; box-shadow: none; }
     .storage-warning { margin-bottom: 16px; color: #8d2924; font-weight: 650; }
     .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 16px; align-items: start; }
     .panel { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -75,7 +79,7 @@
     .form-title { margin-bottom: 10px; font-size: 1rem; }
     .fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: 12px; }
     .field { min-width: 0; display: grid; gap: 4px; font-size: .875rem; font-weight: 650; }
-    input:not([type=checkbox]), select {
+    input:not([type=checkbox]), select, textarea {
       box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px;
       border: 1px solid #aebcb1; border-radius: 8px; background: #fff; color: var(--ink);
       font-size: 1rem; font-weight: 400;
@@ -118,8 +122,68 @@
     .shopping-item label { display: flex; align-items: center; gap: 9px; min-height: 44px; min-width: 0; flex: 1; cursor: pointer; }
     .shopping-item input { width: 20px; height: 20px; flex: 0 0 20px; margin: 0; accent-color: var(--green); }
     .shopping-item span { overflow-wrap: anywhere; }
+    .shopping-item small { color: var(--muted); font-size: .875rem; }
     .shopping-item input:checked + span { text-decoration: line-through; color: var(--muted); }
     .privacy { margin-top: 18px; color: var(--muted); font-size: .875rem; }
+    .jump-links { display: flex; flex-wrap: wrap; gap: 5px 16px; margin-top: 16px; }
+    .jump-links a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .24em; font-weight: 650; }
+    .section { margin-bottom: 16px; scroll-margin-top: 12px; }
+    .heading-detail { margin-top: 4px; color: var(--muted); font-size: .9375rem; }
+    .today-body { padding: 0 18px 18px; }
+    .today-meals { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .today-meals li { padding: 9px 10px; background: var(--soft); border-radius: 8px; overflow-wrap: anywhere; }
+    .today-meals span { display: block; color: var(--muted); font-size: .875rem; }
+    .today-body p { margin-top: 7px; }
+    .today-body .heading-detail { margin-top: 8px; }
+    .week-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+    .week-grid { padding: 0 18px 18px; }
+    .menu-day {
+      display: grid; grid-template-columns: minmax(100px, .75fr) repeat(3, minmax(0, 1fr));
+      gap: 6px; padding: 7px 0; border-top: 1px solid var(--line); align-items: stretch;
+    }
+    .menu-day h3 { font-size: 1rem; padding: 6px 6px 6px 0; }
+    .menu-day small { display: block; font-size: .875rem; font-weight: 400; color: var(--muted); }
+    .menu-day time { white-space: nowrap; }
+    .menu-day[data-today=true] h3 { color: var(--green); }
+    .meal-cell { min-width: 0; padding: 6px 8px; border-radius: 8px; background: var(--soft); }
+    .meal-type { color: var(--muted); font-size: .875rem; }
+    .meal-main {
+      display: block; width: 100%; padding: 3px 2px; min-height: 44px; text-align: left;
+      border: 0; border-radius: 5px; background: transparent; color: var(--green); font-weight: 700;
+      overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: .2em;
+    }
+    .meal-cell .button.text { padding-inline: 2px; }
+    .recipes {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+      padding: 0 18px 18px;
+    }
+    .recipe-card { padding: 11px; background: var(--soft); border-radius: 9px; }
+    .recipe-card h3 { font-size: 1rem; }
+    .recipe-card p { margin: 4px 0; font-size: .875rem; color: var(--muted); }
+    dialog {
+      width: min(630px, calc(100% - 22px)); max-height: calc(100% - 22px); overflow: auto;
+      border: 1px solid var(--line); border-radius: var(--radius); padding: 18px;
+      background: var(--card); color: var(--ink);
+    }
+    dialog::backdrop { background: #10251fc4; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: start; gap: 8px; margin-bottom: 12px; }
+    .dialog-head h2 { padding-top: 7px; }
+    .wide { grid-column: 1 / -1; }
+    .dialog-note { font-weight: 400; color: var(--muted); }
+    textarea { min-height: 6rem; resize: vertical; }
+    .recipe-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin: 10px 0; }
+    .servings-field { width: 9rem; }
+    .ingredient-list { margin: 6px 0 12px; padding-left: 1.4rem; overflow-wrap: anywhere; }
+    .guide { margin-top: 12px; padding: 12px; background: var(--soft); border-radius: 10px; }
+    .step-label { margin-bottom: 6px; color: var(--green); }
+    .timer {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 9px; font-variant-numeric: tabular-nums;
+    }
+    .timer output { min-width: 3rem; font-size: 1.15rem; font-weight: 750; }
+    button:disabled { opacity: .48; cursor: default; }
+    .expiry-filter { display: flex; gap: 8px; align-items: center; padding: 6px 18px; min-height: 44px; font-size: .875rem; }
+    .expiry-filter input { width: 18px; height: 18px; accent-color: var(--green); }
+    .shopping-item .shopping-quantity { white-space: normal; }
 
     @media (max-width: 760px) {
       .layout { grid-template-columns: minmax(0, 1fr); }
@@ -128,6 +192,16 @@
       .summary div { padding: 8px; }
       .summary dt { line-height: 1.3; }
       .masthead { padding-block: 10px 24px; }
+      .menu-day { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .menu-day h3 { grid-column: 1 / -1; }
+      .menu-day small { display: inline; margin-left: .4em; }
+      .recipes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 440px) {
+      .today-meals, .recipes { grid-template-columns: minmax(0, 1fr); }
+      .menu-day { grid-template-columns: minmax(0, 1fr); }
+      .meal-cell { display: grid; grid-template-columns: 4.3rem minmax(0, 1fr) auto; align-items: center; }
+      .meal-cell .meal-main { min-width: 0; }
     }
     @media (max-width: 340px) {
       .fields { grid-template-columns: minmax(0, 1fr); }
@@ -142,7 +216,11 @@
         <span class="brand-mark" aria-hidden="true">G</span> GYUSZI APP CENTER
       </a>
       <h1>Családi Spórolós Konyha</h1>
-      <p class="intro">Lásd, mi van otthon, mi jár le hamarosan, és mit kell megvenni.</p>
+      <p class="intro">Tervezz abból, ami otthon van, és írd fel, amit még meg kell venni.</p>
+      <nav class="jump-links" aria-label="Konyha menü">
+        <a href="#ma">Mai menü</a><a href="#heti-menu">Heti menü</a><a href="#receptek">Receptek</a>
+        <a href="#keszlet">Hűtő és kamra</a><a href="#bevasarlas">Bevásárlólista</a>
+      </nav>
     </div>
   </header>
 
@@ -154,14 +232,46 @@
     </dl>
 
     <div class="sample-bar" id="sample-bar" hidden>
-      <p><strong>Mintaadatok.</strong> Próbáld ki a készletet és a bevásárlólistát az előre kitöltött példákkal.</p>
+      <p><strong>Mintaadatok.</strong> A készletben, a menüben és a bevásárlólistán példák is szerepelnek.</p>
       <button class="button text" type="button" id="clear-samples">Minták törlése</button>
     </div>
     <p class="storage-warning" id="storage-warning" role="alert" hidden>A böngésző most nem engedi a mentést. Az adatok csak az oldal bezárásáig maradnak meg.</p>
     <p class="status" id="status" role="status" aria-live="polite"></p>
 
+    <section class="panel section" id="ma" aria-labelledby="today-title">
+      <header class="panel-head"><div><h2 id="today-title">Mai menü</h2><p class="heading-detail" id="today-date"></p></div></header>
+      <div class="today-body">
+        <ul class="today-meals" id="today-meals"></ul>
+        <p><strong>Felírva a készletben:</strong> <span id="today-home"></span></p>
+        <p><strong>Megveendő:</strong> <span id="today-missing"></span></p>
+        <p class="heading-detail">A készletet a rögzített nevek és a megadott lejárat alapján nézem. Ellenőrizd, van-e elég mindenből.</p>
+        <div class="actions">
+          <button class="button" type="button" id="save-today">A mai javaslatok mentése</button>
+          <button class="button quiet" type="button" id="shop-today">Mai hiányzók a listára</button>
+          <a class="button text" href="#bevasarlas">Bevásárlólista</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel section" id="heti-menu" aria-labelledby="week-title">
+      <header class="panel-head">
+        <div><h2 id="week-title">Heti menü</h2><p class="heading-detail" id="week-range" aria-live="polite"></p></div>
+        <div class="week-controls" role="group" aria-label="Hét kiválasztása">
+          <button class="button quiet" type="button" id="prev-week">Előző hét</button>
+          <button class="button quiet" type="button" id="current-week">Mostani hét</button>
+          <button class="button quiet" type="button" id="next-week">Következő hét</button>
+        </div>
+      </header>
+      <div class="week-grid" id="week-grid"></div>
+    </section>
+
+    <section class="panel section" id="receptek" aria-labelledby="recipes-title">
+      <header class="panel-head"><div><h2 id="recipes-title">Receptek</h2><p class="heading-detail">Hozzávalók, elkészítési lépések és időzítő.</p></div></header>
+      <div class="recipes" id="recipe-list"></div>
+    </section>
+
     <div class="layout">
-      <section class="panel" aria-labelledby="inventory-title">
+      <section class="panel section" id="keszlet" aria-labelledby="inventory-title">
         <header class="panel-head"><h2 id="inventory-title">Hűtő és kamra</h2></header>
         <form class="form-area" id="inventory-form">
           <h3 class="form-title" id="inventory-form-title">Élelmiszer hozzáadása</h3>
@@ -190,11 +300,12 @@
           <button class="button quiet" type="button" data-location="Hűtő" aria-pressed="false">Hűtő</button>
           <button class="button quiet" type="button" data-location="Kamra" aria-pressed="false">Kamra</button>
         </div>
+        <label class="expiry-filter"><input type="checkbox" id="only-expiring"> Lejárt vagy 3 napon belül lejár</label>
         <ul class="items" id="inventory-list" aria-label="Készleten lévő élelmiszerek"></ul>
         <p class="empty" id="empty-inventory" hidden>Itt még nincs élelmiszer.</p>
       </section>
 
-      <section class="panel" aria-labelledby="shopping-title">
+      <section class="panel section" id="bevasarlas" aria-labelledby="shopping-title">
         <header class="panel-head"><h2 id="shopping-title">Bevásárlólista</h2></header>
         <form class="form-area shopping-form" id="shopping-form">
           <label class="field">Új tétel
@@ -211,6 +322,74 @@
     <noscript><p class="storage-warning">A készlet és a bevásárlólista használatához engedélyezd a JavaScriptet a böngészőben.</p></noscript>
   </main>
 
+  <dialog id="meal-dialog" aria-labelledby="meal-dialog-title">
+    <form id="meal-form">
+      <div class="dialog-head">
+        <h2 id="meal-dialog-title">Fogás tervezése</h2>
+        <button class="button quiet" type="button" id="close-meal">Mégse</button>
+      </div>
+      <div class="fields">
+        <label class="field">Nap
+          <input name="date" type="date" min="0001-01-01" max="9999-12-31" required>
+        </label>
+        <label class="field">Étkezés
+          <select name="meal"><option>Reggeli</option><option>Ebéd</option><option>Vacsora</option></select>
+        </label>
+        <label class="field wide">Recept
+          <select id="meal-recipe" name="recipe"><option value="">Saját fogás vagy kézi megadás</option></select>
+        </label>
+        <label class="field">Fogás neve
+          <input id="meal-name" name="name" maxlength="80" required>
+        </label>
+        <label class="field">Hány főre
+          <input id="meal-portions" name="portions" type="number" min="1" max="30" step="1" required>
+        </label>
+        <label class="field wide">Hozzávalók
+          <span class="dialog-note" id="ingredients-help">Soronként egy tétel, például Alma – 3 db.</span>
+          <textarea id="meal-ingredients" name="ingredients" maxlength="1800" aria-describedby="ingredients-help" placeholder="Alma – 3 db"></textarea>
+        </label>
+      </div>
+      <div class="actions">
+        <button class="button" type="submit">Menü mentése</button>
+        <button class="button text remove" type="button" id="delete-meal" hidden>Fogás törlése</button>
+      </div>
+      <p class="heading-detail" id="meal-message" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="recipe-dialog" aria-labelledby="recipe-dialog-title">
+    <div class="dialog-head">
+      <h2 id="recipe-dialog-title"></h2>
+      <form method="dialog"><button class="button quiet" type="submit">Bezárás</button></form>
+    </div>
+    <p class="heading-detail" id="recipe-time"></p>
+    <div class="recipe-tools">
+      <label class="field servings-field">Hány főre
+        <input id="recipe-portions" type="number" min="1" max="30" step="1" required>
+      </label>
+      <button class="button quiet" type="button" id="recipe-to-menu">Menübe teszem</button>
+    </div>
+    <h3 class="form-title">Hozzávalók</h3>
+    <ul class="ingredient-list" id="recipe-ingredients"></ul>
+    <div class="guide">
+      <h3 class="form-title step-label" id="step-label"></h3>
+      <p id="step-text" aria-live="polite"></p>
+      <div class="timer">
+        <output id="timer-display" aria-label="Hátralévő idő" aria-live="off"></output>
+        <button class="button" type="button" id="timer-toggle">Időzítő indítása</button>
+        <button class="button quiet" type="button" id="timer-reset">Újrakezdés</button>
+      </div>
+      <p class="heading-detail" id="timer-message" role="status"></p>
+      <div class="actions">
+        <button class="button quiet" type="button" id="step-prev">Előző lépés</button>
+        <button class="button quiet" type="button" id="step-next">Következő lépés</button>
+      </div>
+    </div>
+    <p class="heading-detail" id="recipe-safety" hidden>
+      <a href="https://www.foodsafety.gov/food-safety-charts/safe-minimum-internal-temperatures" target="_blank" rel="noopener">Élelmiszerbiztonsági sütési hőmérsékletek</a>
+    </p>
+  </dialog>
+
   <template id="food-row">
     <li>
       <h3 class="item-title"></h3>
@@ -224,7 +403,7 @@
   </template>
   <template id="shopping-row">
     <li class="shopping-item">
-      <label><input type="checkbox"><span></span></label>
+      <label><input type="checkbox"><span class="shopping-label"><span class="shopping-name"></span> <small class="shopping-quantity"></small></span></label>
       <button class="button text remove" type="button">Törlés</button>
     </li>
   </template>
@@ -235,6 +414,135 @@
     const storageKey = 'gyuszi-app-center.konyha.v1';
     const dayInMs = 86_400_000;
     const dateFormat = new Intl.DateTimeFormat('hu-HU', { month: 'short', day: 'numeric' });
+    const weekdayFormat = new Intl.DateTimeFormat('hu-HU', { weekday: 'long' });
+    const fullDateFormat = new Intl.DateTimeFormat('hu-HU', { dateStyle: 'full' });
+    const numberFormat = new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 2 });
+    const mealTypes = ['Reggeli', 'Ebéd', 'Vacsora'];
+    const examplePortions = [3, 2, 3];
+    const recipes = [
+      {
+        id: 'almas-zabkasa', name: 'Almás zabkása', meal: 'Reggeli', portions: 4,
+        ingredients: [['Zabpehely', 160, 'g'], ['Friss tej', 600, 'ml'], ['Alma', 2, 'db'], ['Fahéj', null, 'ízlés szerint']],
+        steps: [
+          [3, 'Mosd meg az almát. Vágd ki a magházát, majd reszeld le vagy kockázd apróra.'],
+          [7, 'Szórd a zabpelyhet a lábosba, öntsd hozzá a tejet, és kis lángon főzd. Kevergesd, amíg besűrűsödik.'],
+          [2, 'Keverd bele az almát, és melegítsd még röviden. Oszd tálakba, és ízlés szerint adj hozzá fahéjat.'],
+        ],
+      },
+      {
+        id: 'bananos-zabkasa', name: 'Banános zabkása', meal: 'Reggeli', portions: 4,
+        ingredients: [['Zabpehely', 160, 'g'], ['Friss tej', 600, 'ml'], ['Banán', 2, 'db']],
+        steps: [
+          [2, 'Hámozd meg a banánt. A felét törd össze villával, a másik felét karikázd fel.'],
+          [7, 'Melegítsd fel a tejet a zabpehellyel, majd kis lángon főzd krémesre. Közben többször keverd meg.'],
+          [2, 'Keverd hozzá az összetört banánt, oszd tálkákba, és tedd a tetejére a banánkarikákat.'],
+        ],
+      },
+      {
+        id: 'tojasos-piritos', name: 'Rántotta pirítóssal', meal: 'Reggeli', portions: 4, safety: true,
+        ingredients: [['Tojás', 8, 'db'], ['Teljes kiőrlésű kenyér', 8, 'szelet'], ['Étolaj', 1, 'ek.']],
+        steps: [
+          [3, 'Verd fel a tojásokat egy tálban. Ha szeretnéd, adj hozzá egy kevés sót. Készítsd elő a kenyérszeleteket.'],
+          [5, 'Melegíts kevés olajat a serpenyőben. Kis-közepes lángon, óvatosan keverve süsd, amíg a tojás átfő és teljesen megszilárdul.'],
+          [3, 'Pirítsd meg a kenyérszeleteket, majd tálald melléjük a rántottát.'],
+        ],
+      },
+      {
+        id: 'almas-joghurt', name: 'Almás joghurt zabpehellyel', meal: 'Reggeli', portions: 4,
+        ingredients: [['Natúr joghurt', 600, 'g'], ['Alma', 2, 'db'], ['Zabpehely', 100, 'g']],
+        steps: [
+          [4, 'Mosd meg és kockázd fel az almát. A magházat távolítsd el.'],
+          [2, 'Keverd össze a joghurtot és a zabpelyhet, majd oszd el a tálkákban.'],
+          [2, 'Szórd rá az almát. Ha puhább zabpelyhet szeretnél, hagyd rövid ideig állni.'],
+        ],
+      },
+      {
+        id: 'repas-csirkes-rizs', name: 'Répás csirkés rizs', meal: 'Ebéd', portions: 4, safety: true,
+        ingredients: [['Csirkemell', 500, 'g'], ['Rizs', 250, 'g'], ['Sárgarépa', 3, 'db'], ['Vöröshagyma', 1, 'db'], ['Étolaj', 2, 'ek.']],
+        steps: [
+          [7, 'Pucold meg a hagymát és a répát, majd vágd apróra. Külön vágódeszkán kockázd fel a csirkét. Utána moss kezet és mosd el a kést.'],
+          [15, 'Főzd meg a rizst a csomagolás szerinti vízmennyiséggel és idővel. Közben az olajon párold a hagymát és a répát körülbelül 5 percig.'],
+          [9, 'Add a csirkét a zöldséghez, és időnként keverd át. Sütőhőmérővel ellenőrizd, hogy a legvastagabb falatok belseje elérte a 74 °C-ot. Ha kell, süsd tovább.'],
+          [2, 'Keverd össze a főtt rizst és a csirkés zöldségeket. Sózd és borsozd ízlés szerint, majd tálald.'],
+        ],
+      },
+      {
+        id: 'lencsefozelek', name: 'Répás lencsefőzelék', meal: 'Ebéd', portions: 4,
+        ingredients: [['Vöröslencse', 250, 'g'], ['Sárgarépa', 2, 'db'], ['Vöröshagyma', 1, 'db'], ['Étolaj', 1, 'ek.'], ['Víz', 850, 'ml']],
+        steps: [
+          [6, 'Öblítsd át a lencsét. Hámozd meg a répát, majd kockázd fel a répát és a hagymát.'],
+          [4, 'Kevés olajon párold a hagymát addig, amíg üveges lesz. Add hozzá a répát.'],
+          [18, 'Add hozzá a lencsét és a vizet. Kis lángon főzd, amíg a lencse és a répa megpuhul. Kevergesd, hogy ne tapadjon le.'],
+          [2, 'Keverd át. Ha sűrűbben szereted, törj össze belőle néhány kanállal. Sózd ízlés szerint.'],
+        ],
+      },
+      {
+        id: 'paradicsomos-teszta', name: 'Paradicsomos tészta', meal: 'Ebéd', portions: 4,
+        ingredients: [['Száraz tészta', 320, 'g'], ['Paradicsomkonzerv', 400, 'g'], ['Vöröshagyma', 1, 'db'], ['Étolaj', 1, 'ek.']],
+        steps: [
+          [5, 'Tegyél fel vizet a tésztának, és közben kockázd fel a megpucolt hagymát.'],
+          [12, 'A tésztát főzd a csomagolás szerint. Közben dinszteld a hagymát olajon, add hozzá a paradicsomot, és főzd össze a mártást.'],
+          [3, 'Szűrd le a tésztát, keverd a paradicsomszószhoz, és ízesítsd sóval vagy oregánóval.'],
+        ],
+      },
+      {
+        id: 'csicseris-rizs', name: 'Csicseriborsós paradicsomragu rizzsel', meal: 'Ebéd', portions: 4,
+        ingredients: [['Csicseriborsó-konzerv', 480, 'g lecsöpögtetve'], ['Paradicsomkonzerv', 400, 'g'], ['Rizs', 220, 'g'], ['Vöröshagyma', 1, 'db'], ['Étolaj', 1, 'ek.']],
+        steps: [
+          [5, 'Öblítsd és csepegtesd le a főtt konzerv csicseriborsót. Pucold meg és vágd fel a hagymát.'],
+          [15, 'Főzd meg a rizst a csomagolás szerint. Közben olajon párold üvegesre a hagymát.'],
+          [9, 'Öntsd a paradicsomot és a csicseriborsót a hagymához. Kis lángon főzd sűrűre, fűszerezd ízlés szerint, és tálald a rizzsel.'],
+        ],
+      },
+      {
+        id: 'paradicsomos-rizsleves', name: 'Paradicsomos rizsleves', meal: 'Vacsora', portions: 4,
+        ingredients: [['Paradicsomkonzerv', 400, 'g'], ['Rizs', 100, 'g'], ['Vöröshagyma', 1, 'db'], ['Étolaj', 1, 'ek.'], ['Víz', 800, 'ml']],
+        steps: [
+          [5, 'Pucold meg és vágd apróra a hagymát. Öblítsd át a rizst.'],
+          [4, 'A lábosban kevés olajon párold a hagymát üvegesre. Add hozzá a paradicsomot és a vizet.'],
+          [17, 'Forrald fel a levest, szórd bele a rizst, majd mérsékelt lángon főzd puhára. Nézd meg a rizs főzési idejét a csomagoláson.'],
+          [2, 'Kóstold meg és ízesítsd. Ha túl sűrű, adj hozzá kevés forró vizet, és forrald össze.'],
+        ],
+      },
+      {
+        id: 'repakremleves', name: 'Sárgarépa-krémleves', meal: 'Vacsora', portions: 4,
+        ingredients: [['Sárgarépa', 500, 'g'], ['Burgonya', 250, 'g'], ['Vöröshagyma', 1, 'db'], ['Étolaj', 1, 'ek.'], ['Víz', 850, 'ml']],
+        steps: [
+          [7, 'Mosd meg és hámozd meg a zöldségeket, majd vágd őket kis, hasonló méretű darabokra.'],
+          [4, 'Párold üvegesre a hagymát kevés olajon. Add hozzá a répát, a burgonyát és a vizet.'],
+          [18, 'Forrald fel, majd kis lángon főzd addig, amíg a répa és a burgonya villával könnyen szétnyomható.'],
+          [3, 'Vedd le a tűzről, és óvatosan turmixold simára botmixerrel. Kóstold meg és sózd ízlés szerint.'],
+        ],
+      },
+      {
+        id: 'sult-burgonya', name: 'Sütőben sült burgonya és répa', meal: 'Vacsora', portions: 4,
+        ingredients: [['Burgonya', 700, 'g'], ['Sárgarépa', 350, 'g'], ['Étolaj', 2, 'ek.']],
+        steps: [
+          [10, 'Melegítsd elő a sütőt 210 °C-ra. Mosd meg a zöldségeket, vágd kisebb hasábokra, és forgasd össze az olajjal.'],
+          [18, 'Egy rétegben terítsd szét a hasábokat a tepsin. Tedd a forró sütőbe, és süsd, amíg az alsó felük barnulni kezd.'],
+          [15, 'Forgasd át. Süsd addig, amíg villával könnyen átszúrhatók, a szélek pedig megpirulnak.'],
+        ],
+      },
+      {
+        id: 'turokremes-kenyer', name: 'Túrókrémes kenyér', meal: 'Vacsora', portions: 4,
+        ingredients: [['Túró', 250, 'g'], ['Tejföl', 100, 'g'], ['Teljes kiőrlésű kenyér', 8, 'szelet'], ['Uborka', 1, 'db']],
+        steps: [
+          [3, 'A túrót villával törd át. Keverd hozzá a tejfölt, és ha szeretnéd, ízesítsd egy csipet sóval.'],
+          [3, 'Mosd meg és szeleteld fel az uborkát.'],
+          [3, 'Kend a túrókrémet a kenyérre, és tálald az uborkaszeletekkel.'],
+        ],
+      },
+    ];
+    const recipesById = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+    const exampleWeek = [
+      ['almas-zabkasa', 'lencsefozelek', 'turokremes-kenyer'],
+      ['tojasos-piritos', 'paradicsomos-teszta', 'repakremleves'],
+      ['bananos-zabkasa', 'csicseris-rizs', 'sult-burgonya'],
+      ['almas-joghurt', 'repas-csirkes-rizs', 'paradicsomos-rizsleves'],
+      ['almas-zabkasa', 'paradicsomos-teszta', 'turokremes-kenyer'],
+      ['tojasos-piritos', 'lencsefozelek', 'sult-burgonya'],
+      ['almas-zabkasa', 'repas-csirkes-rizs', 'paradicsomos-rizsleves'],
+    ];
     const byId = (id) => document.getElementById(id);
     const inventoryForm = byId('inventory-form');
     const shoppingForm = byId('shopping-form');
@@ -243,16 +551,49 @@
     const foodName = byId('food-name');
     const shoppingName = byId('shopping-name');
     const filterButtons = [...byId('inventory-filter').querySelectorAll('button')];
+    const mealDialog = byId('meal-dialog');
+    const mealForm = byId('meal-form');
+    const mealRecipe = byId('meal-recipe');
+    const mealPortions = byId('meal-portions');
+    const mealIngredients = byId('meal-ingredients');
+    const recipeDialog = byId('recipe-dialog');
+    const recipePortions = byId('recipe-portions');
     let activeLocation = '';
     let editingId = null;
+    let activeWeek = mondayOf(dateAfter(0));
+    let editingMeal = null;
+    let mealFocus = null;
+    let ingredientBase = null;
+    let openRecipeData = null;
+    let recipeStep = 0;
+    let timerEnd = 0;
+    let timerRemaining = 0;
+    let timerInterval = null;
+    let statusTimeout;
     let state = loadState();
 
     function dateAfter(days) {
-      const date = new Date();
-      date.setDate(date.getDate() + days);
+      return dateOffset(dateString(new Date()), days);
+    }
+
+    function dateString(date) {
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const day = String(date.getDate()).padStart(2, '0');
-      return date.getFullYear() + '-' + month + '-' + day;
+      return String(date.getFullYear()).padStart(4, '0') + '-' + month + '-' + day;
+    }
+
+    function localDate(date) {
+      return new Date(date + 'T12:00:00');
+    }
+
+    function dateOffset(from, days) {
+      const date = localDate(from);
+      date.setDate(date.getDate() + days);
+      return dateString(date);
+    }
+
+    function mondayOf(date) {
+      return dateOffset(date, -((localDate(date).getDay() + 6) % 7));
     }
 
     function daysUntil(expiry) {
@@ -280,7 +621,19 @@
         id: 'minta-b-' + index, name, checked, sample: true,
       }));
 
-      return { inventory, shopping };
+      return { inventory, shopping, menu: exampleMenu() };
+    }
+
+    function exampleMenu() {
+      const today = dateAfter(0);
+      const monday = mondayOf(today);
+      return exampleWeek.flatMap((day, offset) => {
+        const date = dateOffset(monday, offset);
+        const recipeIds = date === today ? exampleWeek[6] : day;
+        return recipeIds.map((id, index) => {
+          return mealFromRecipe(date, mealTypes[index], recipesById.get(id), examplePortions[index], true);
+        });
+      });
     }
 
     function loadState() {
@@ -288,7 +641,13 @@
         const saved = localStorage.getItem(storageKey);
         if (saved !== null) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed?.inventory) && Array.isArray(parsed?.shopping)) return parsed;
+          if (Array.isArray(parsed?.inventory) && Array.isArray(parsed?.shopping)) {
+            if (!Array.isArray(parsed.menu)) {
+              parsed.menu = exampleMenu();
+              saveState(parsed);
+            }
+            return parsed;
+          }
         }
       } catch {
         byId('storage-warning').hidden = false;
@@ -310,7 +669,13 @@
     function commit(message) {
       saveState(state);
       render();
+      announce(message);
+    }
+
+    function announce(message) {
+      clearTimeout(statusTimeout);
       byId('status').textContent = message;
+      statusTimeout = setTimeout(() => { byId('status').textContent = ''; }, 4500);
     }
 
     function newId() {
@@ -341,6 +706,7 @@
     function renderInventory() {
       const visible = state.inventory
         .filter((item) => !activeLocation || item.location === activeLocation)
+        .filter((item) => !byId('only-expiring').checked || daysUntil(item.expiry) <= 3)
         .sort((first, second) => {
           return (first.expiry || '9999-12-31').localeCompare(second.expiry || '9999-12-31')
             || first.name.localeCompare(second.name, 'hu');
@@ -376,14 +742,17 @@
       byId('empty-shopping').hidden = state.shopping.length > 0;
       for (const item of state.shopping) {
         const row = byId('shopping-row').content.firstElementChild.cloneNode(true);
-        row.querySelector('span').textContent = item.name;
+        row.querySelector('.shopping-name').textContent = item.name;
+        row.querySelector('.shopping-quantity').textContent = item.quantity ? '· ' + item.quantity : '';
         const checkbox = row.querySelector('input');
+        checkbox.setAttribute('aria-label', item.name);
         checkbox.checked = item.checked;
         checkbox.addEventListener('change', () => {
           item.checked = checkbox.checked;
           saveState(state);
           renderCounts();
-          byId('status').textContent = item.name + (item.checked ? ' megvéve.' : ' visszakerült a megveendők közé.');
+          renderToday();
+          announce(item.name + (item.checked ? ' megvéve.' : ' visszakerült a megveendők közé.'));
         });
         const remove = row.querySelector('.remove');
         remove.setAttribute('aria-label', item.name + ' törlése a bevásárlólistáról');
@@ -409,7 +778,9 @@
       renderCounts();
       renderInventory();
       renderShopping();
-      byId('sample-bar').hidden = ![...state.inventory, ...state.shopping].some(({ sample }) => sample);
+      renderWeek();
+      renderToday();
+      byId('sample-bar').hidden = ![...state.inventory, ...state.shopping, ...state.menu].some(({ sample }) => sample);
     }
 
     function selectLocation(location) {
@@ -473,20 +844,450 @@
       foodName.focus();
     });
 
-    function addShopping(name) {
-      const sameName = state.shopping.find((item) => item.name.localeCompare(name, 'hu', { sensitivity: 'accent' }) === 0);
-      if (sameName && !sameName.checked) {
-        byId('status').textContent = name + ' már szerepel a bevásárlólistán.';
-        return;
-      }
+    function ingredientKey(name) {
+      return name.trim().replace(/\s+/g, ' ').normalize('NFC').toLocaleLowerCase('hu-HU');
+    }
+
+    function putOnShoppingList(name, quantity = '', fromMenu = false) {
+      const sameName = state.shopping.find((item) => ingredientKey(item.name) === ingredientKey(name));
       if (sameName) {
+        const updateQuantity = quantity && (!sameName.quantity || sameName.fromMenu) && quantity !== sameName.quantity;
+        const changed = sameName.checked || updateQuantity;
+        if (!changed) return false;
         sameName.checked = false;
         sameName.sample = false;
+        if (updateQuantity) {
+          sameName.quantity = quantity;
+          sameName.fromMenu = fromMenu;
+        }
       } else {
-        state.shopping.push({ id: newId(), name, checked: false, sample: false });
+        state.shopping.push({ id: newId(), name, quantity, fromMenu, checked: false, sample: false });
       }
-      commit(name + ' hozzáadva a bevásárlólistához.');
+      return true;
     }
+
+    function addShopping(name) {
+      if (putOnShoppingList(name)) {
+        commit(name + ' hozzáadva a bevásárlólistához.');
+      } else {
+        announce(name + ' már szerepel a bevásárlólistán.');
+      }
+    }
+
+    function node(tag, text = '', className = '') {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      if (className) element.className = className;
+      return element;
+    }
+
+    function createButton(text, className, action) {
+      const button = node('button', text, className);
+      button.type = 'button';
+      button.addEventListener('click', action);
+      return button;
+    }
+
+    function quantityText(amount, unit) {
+      return [numberFormat.format(amount), unit].filter(Boolean).join(' ');
+    }
+
+    function recipeIngredients(recipe, portions) {
+      return recipe.ingredients.map(([name, amount, unit]) => ({
+        name,
+        quantity: amount === null ? unit : quantityText(amount * portions / recipe.portions, unit),
+        optional: amount === null || ingredientKey(name) === 'víz',
+      }));
+    }
+
+    function mealFromRecipe(date, meal, recipe, portions, sample = false) {
+      return { date, meal, name: recipe.name, recipeId: recipe.id, portions, ingredients: recipeIngredients(recipe, portions), sample };
+    }
+
+    function ingredientLines(items) {
+      return items.map(({ name, quantity }) => quantity ? name + ' – ' + quantity : name).join('\n');
+    }
+
+    function parseIngredients(text) {
+      return text.split(/\r?\n/).map((line) => {
+        const [name, ...quantityParts] = line.trim().split(/\s+[–—-]\s+/);
+        const quantity = quantityParts.join(' – ');
+        return { name, quantity, optional: ingredientKey(name) === 'víz' || ingredientKey(quantity) === 'ízlés szerint' };
+      }).filter(({ name }) => name);
+    }
+
+    function numericQuantity(text) {
+      const match = /^(\d+(?:[.,]\d+)?)\s*([^\d\s].*)?$/.exec(text);
+      return match && { amount: Number(match[1].replace(',', '.')), unit: match[2] ?? '' };
+    }
+
+    function mergeQuantities(quantities) {
+      const totals = new Map();
+      const other = new Set();
+      for (const quantity of quantities) {
+        if (!quantity) continue;
+        const parsed = numericQuantity(quantity);
+        if (parsed) {
+          totals.set(parsed.unit, (totals.get(parsed.unit) ?? 0) + parsed.amount);
+        } else {
+          other.add(quantity);
+        }
+      }
+      return [...Array.from(totals, ([unit, amount]) => quantityText(amount, unit)), ...other].join(' + ');
+    }
+
+    function findMeal(date, meal) {
+      return state.menu.find((entry) => entry.date === date && entry.meal === meal);
+    }
+
+    function stockedOn(name, date) {
+      const key = ingredientKey(name);
+      return state.inventory.some((item) => ingredientKey(item.name) === key && (!item.expiry || item.expiry >= date));
+    }
+
+    function suppliesFor(meals) {
+      const atHome = new Map();
+      const missing = new Map();
+      for (const meal of meals) {
+        for (const ingredient of meal.ingredients) {
+          if (ingredient.optional) continue;
+          const target = stockedOn(ingredient.name, meal.date) ? atHome : missing;
+          const key = ingredientKey(ingredient.name);
+          if (!target.has(key)) target.set(key, { name: ingredient.name, quantities: [] });
+          target.get(key).quantities.push(ingredient.quantity);
+        }
+      }
+      const format = (entries) => Array.from(entries.values(), ({ name, quantities }) => ({
+        name, quantity: mergeQuantities(quantities),
+      }));
+      return { atHome: format(atHome), missing: format(missing) };
+    }
+
+    function suggestionsForToday() {
+      const date = dateAfter(0);
+      const soon = new Set(state.inventory
+        .filter(({ expiry }) => daysUntil(expiry) >= 0 && daysUntil(expiry) <= 3)
+        .map(({ name }) => ingredientKey(name)));
+      return mealTypes.map((meal, index) => {
+        const planned = findMeal(date, meal);
+        if (planned) return planned;
+        const candidates = recipes.filter((recipe) => recipe.meal === meal).map((recipe) => {
+          const entry = mealFromRecipe(date, meal, recipe, examplePortions[index]);
+          const { atHome, missing } = suppliesFor([entry]);
+          return {
+            entry: { ...entry, suggestion: true },
+            missing: missing.length,
+            soon: atHome.filter(({ name }) => soon.has(ingredientKey(name))).length,
+            available: atHome.length,
+          };
+        });
+        candidates.sort((a, b) => a.missing - b.missing || b.soon - a.soon || b.available - a.available);
+        return candidates[0].entry;
+      });
+    }
+
+    function renderToday() {
+      const meals = suggestionsForToday();
+      const { atHome, missing } = suppliesFor(meals);
+      byId('today-date').textContent = fullDateFormat.format(localDate(dateAfter(0)));
+      const list = byId('today-meals');
+      list.replaceChildren();
+      for (const meal of meals) {
+        const item = node('li');
+        item.append(node('span', meal.meal + ' · ' + meal.portions + ' fő' + (meal.suggestion ? ' · Javaslat' : '')));
+        const recipe = recipesById.get(meal.recipeId);
+        if (recipe) {
+          item.append(createButton(meal.name, 'meal-main', () => openRecipe(recipe, meal.portions)));
+        } else {
+          item.append(node('strong', meal.name));
+        }
+        list.append(item);
+      }
+      const format = ({ name, quantity }) => name + (quantity ? ' (' + quantity + ')' : '');
+      byId('today-home').textContent = atHome.map(format).join(', ') || 'A mai fogásokhoz nincs rögzített hozzávaló a készletben.';
+      byId('today-missing').textContent = missing.map((item) => {
+        const onList = state.shopping.some(({ name, checked }) => !checked && ingredientKey(name) === ingredientKey(item.name));
+        return format(item) + (onList ? ' · már a listán' : '');
+      }).join(', ') || 'A megadott hozzávalókhoz nincs új tétel.';
+      byId('save-today').hidden = !meals.some(({ suggestion }) => suggestion);
+      byId('shop-today').disabled = missing.length === 0;
+    }
+
+    function renderWeek() {
+      const grid = byId('week-grid');
+      const today = dateAfter(0);
+      grid.replaceChildren();
+      const firstDay = localDate(activeWeek);
+      const lastDay = localDate(dateOffset(activeWeek, 6));
+      byId('week-range').textContent = firstDay.getFullYear() + '. ' + dateFormat.format(firstDay) + ' – '
+        + (lastDay.getFullYear() === firstDay.getFullYear() ? '' : lastDay.getFullYear() + '. ') + dateFormat.format(lastDay);
+
+      for (let offset = 0; offset < 7; offset += 1) {
+        const date = dateOffset(activeWeek, offset);
+        const day = localDate(date);
+        const dayLabel = weekdayFormat.format(day);
+        const heading = node('h3', dayLabel.charAt(0).toUpperCase() + dayLabel.slice(1));
+        const small = node('small', date === today ? 'Ma · ' : '');
+        const time = node('time', dateFormat.format(day));
+        time.dateTime = date;
+        small.append(time);
+        heading.append(small);
+        const row = node('section', '', 'menu-day');
+        row.dataset.today = String(date === today);
+        row.append(heading);
+        for (const meal of mealTypes) {
+          const entry = findMeal(date, meal);
+          const cell = node('div', '', 'meal-cell');
+          const edit = createButton(entry?.name ?? 'Fogás hozzáadása', 'meal-main', () => openMeal(date, meal, entry));
+          edit.dataset.date = date;
+          edit.dataset.meal = meal;
+          edit.setAttribute('aria-label', dayLabel + ', ' + dateFormat.format(day) + ', ' + meal + ': ' + edit.textContent);
+          if (entry) edit.append(node('small', entry.portions + ' fő'));
+          cell.append(node('span', meal, 'meal-type'), edit);
+          const recipe = recipesById.get(entry?.recipeId);
+          if (recipe) {
+            const read = createButton('Recept', 'button text', () => openRecipe(recipe, entry.portions));
+            read.setAttribute('aria-label', entry.name + ' receptje, ' + dayLabel + ' ' + meal.toLocaleLowerCase('hu-HU'));
+            cell.append(read);
+          }
+          row.append(cell);
+        }
+        grid.append(row);
+      }
+    }
+
+    function switchWeek(date) {
+      activeWeek = mondayOf(date);
+      renderWeek();
+    }
+
+    function focusMeal(date, meal) {
+      const button = [...byId('week-grid').querySelectorAll('button[data-date]')]
+        .find((element) => element.dataset.date === date && element.dataset.meal === meal);
+      button?.focus();
+    }
+
+    function validPortions(input) {
+      const portions = input.valueAsNumber;
+      return Number.isInteger(portions) && portions >= 1 && portions <= 30;
+    }
+
+    function setIngredientBase() {
+      if (!validPortions(mealPortions)) return;
+      const portions = mealPortions.valueAsNumber;
+      const recipe = recipesById.get(mealRecipe.value);
+      const ingredients = parseIngredients(mealIngredients.value);
+      const usesRecipe = recipe && ingredientLines(recipeIngredients(recipe, portions)) === mealIngredients.value;
+      ingredientBase = { portions, ingredients, recipe: usesRecipe ? recipe : null };
+    }
+
+    function openMeal(date, meal, entry, suggested) {
+      const values = entry ?? suggested;
+      editingMeal = entry ?? null;
+      mealFocus = document.activeElement;
+      mealForm.elements.namedItem('date').value = date;
+      mealForm.elements.namedItem('meal').value = meal;
+      mealRecipe.value = values?.recipeId ?? '';
+      byId('meal-name').value = values?.name ?? '';
+      byId('meal-name').setCustomValidity('');
+      mealPortions.value = values?.portions ?? examplePortions[mealTypes.indexOf(meal)];
+      mealIngredients.value = ingredientLines(values?.ingredients ?? []);
+      byId('meal-message').textContent = '';
+      byId('delete-meal').hidden = !entry;
+      setIngredientBase();
+      mealDialog.showModal();
+      byId('meal-name').focus();
+    }
+
+    mealPortions.addEventListener('input', () => {
+      if (!ingredientBase || !validPortions(mealPortions)) return;
+      const portions = mealPortions.valueAsNumber;
+      if (ingredientBase.recipe) {
+        mealIngredients.value = ingredientLines(recipeIngredients(ingredientBase.recipe, portions));
+        return;
+      }
+      const ratio = portions / ingredientBase.portions;
+      mealIngredients.value = ingredientLines(ingredientBase.ingredients.map((ingredient) => {
+        const quantity = numericQuantity(ingredient.quantity);
+        return quantity ? { ...ingredient, quantity: quantityText(quantity.amount * ratio, quantity.unit) } : ingredient;
+      }));
+    });
+
+    mealIngredients.addEventListener('input', setIngredientBase);
+    mealRecipe.addEventListener('change', () => {
+      const recipe = recipesById.get(mealRecipe.value);
+      if (recipe) {
+        if (!validPortions(mealPortions)) mealPortions.value = recipe.portions;
+        byId('meal-name').value = recipe.name;
+        byId('meal-name').setCustomValidity('');
+        mealIngredients.value = ingredientLines(recipeIngredients(recipe, mealPortions.valueAsNumber));
+      }
+      setIngredientBase();
+    });
+
+    mealForm.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const name = matchingName(byId('meal-name'));
+      if (!name) return;
+      const data = new FormData(mealForm);
+      const date = data.get('date');
+      const meal = data.get('meal');
+      const occupied = findMeal(date, meal);
+      if (occupied && occupied !== editingMeal) {
+        byId('meal-message').textContent = 'Erre az étkezésre már van fogás. Válassz másik napot vagy étkezést.';
+        return;
+      }
+      const entry = {
+        date, meal, name, portions: mealPortions.valueAsNumber, recipeId: mealRecipe.value,
+        ingredients: parseIngredients(mealIngredients.value), sample: false,
+      };
+      state.menu = state.menu.filter((item) => item !== editingMeal);
+      state.menu.push(entry);
+      activeWeek = mondayOf(date);
+      mealDialog.close();
+      commit(name + ' elmentve a menübe.');
+      focusMeal(date, meal);
+    });
+
+    byId('close-meal').addEventListener('click', () => mealDialog.close());
+    byId('delete-meal').addEventListener('click', () => {
+      if (!editingMeal) return;
+      const { date, meal, name } = editingMeal;
+      state.menu = state.menu.filter((entry) => entry !== editingMeal);
+      mealDialog.close();
+      commit(name + ' törölve a menüből.');
+      focusMeal(date, meal);
+    });
+    mealDialog.addEventListener('close', () => {
+      if (mealFocus?.isConnected && document.activeElement === document.body) mealFocus.focus();
+    });
+
+    function totalTime(recipe) {
+      return recipe.steps.reduce((total, [minutes]) => total + minutes, 0);
+    }
+
+    function renderRecipes() {
+      const list = byId('recipe-list');
+      for (const recipe of recipes) {
+        const card = node('article', '', 'recipe-card');
+        const description = node('p', recipe.meal + ' · kb. ' + totalTime(recipe) + ' perc');
+        const open = createButton('Recept megnyitása', 'button quiet', () => openRecipe(recipe, recipe.portions));
+        open.setAttribute('aria-label', recipe.name + ' receptjének megnyitása');
+        card.append(node('h3', recipe.name), description, open);
+        list.append(card);
+      }
+    }
+
+    function renderRecipeIngredients() {
+      if (!openRecipeData || !validPortions(recipePortions)) return;
+      const items = recipeIngredients(openRecipeData, recipePortions.valueAsNumber);
+      byId('recipe-ingredients').replaceChildren(...items.map(({ name, quantity }) => node('li', name + ' · ' + quantity)));
+    }
+
+    function openRecipe(recipe, portions) {
+      openRecipeData = recipe;
+      recipePortions.value = portions;
+      byId('recipe-dialog-title').textContent = recipe.name;
+      byId('recipe-time').textContent = 'Teljes elkészítés: kb. ' + totalTime(recipe) + ' perc';
+      byId('recipe-safety').hidden = !recipe.safety;
+      renderRecipeIngredients();
+      showRecipeStep(0);
+      recipeDialog.showModal();
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerEnd = 0;
+    }
+
+    function renderTimer() {
+      if (timerEnd) {
+        timerRemaining = Math.max(0, Math.ceil((timerEnd - Date.now()) / 1000));
+        if (timerRemaining === 0) {
+          stopTimer();
+          byId('timer-message').textContent = 'Letelt a lépés ideje.';
+        }
+      }
+      const full = openRecipeData.steps[recipeStep][0] * 60;
+      byId('timer-display').textContent = Math.floor(timerRemaining / 60) + ':'
+        + String(timerRemaining % 60).padStart(2, '0');
+      byId('timer-toggle').textContent = timerEnd ? 'Szünet'
+        : timerRemaining > 0 && timerRemaining < full ? 'Folytatás' : 'Időzítő indítása';
+      byId('timer-reset').disabled = !timerEnd && timerRemaining === full;
+    }
+
+    function resetTimer() {
+      stopTimer();
+      timerRemaining = openRecipeData.steps[recipeStep][0] * 60;
+      byId('timer-message').textContent = '';
+      renderTimer();
+    }
+
+    function showRecipeStep(index) {
+      recipeStep = index;
+      const [minutes, instruction] = openRecipeData.steps[index];
+      byId('step-label').textContent = (index + 1) + '. lépés / ' + openRecipeData.steps.length + ' · kb. ' + minutes + ' perc';
+      byId('step-text').textContent = instruction;
+      byId('step-prev').disabled = index === 0;
+      byId('step-next').disabled = index === openRecipeData.steps.length - 1;
+      resetTimer();
+    }
+
+    byId('timer-toggle').addEventListener('click', () => {
+      if (timerEnd) {
+        timerRemaining = Math.max(0, Math.ceil((timerEnd - Date.now()) / 1000));
+        stopTimer();
+      } else {
+        if (timerRemaining === 0) resetTimer();
+        timerEnd = Date.now() + timerRemaining * 1000;
+        timerInterval = setInterval(renderTimer, 250);
+      }
+      renderTimer();
+    });
+    byId('timer-reset').addEventListener('click', resetTimer);
+    byId('step-prev').addEventListener('click', () => showRecipeStep(recipeStep - 1));
+    byId('step-next').addEventListener('click', () => showRecipeStep(recipeStep + 1));
+    recipePortions.addEventListener('input', renderRecipeIngredients);
+    recipeDialog.addEventListener('close', stopTimer);
+
+    byId('recipe-to-menu').addEventListener('click', () => {
+      if (!recipePortions.reportValidity()) return;
+      const recipe = openRecipeData;
+      const today = dateAfter(0);
+      const start = activeWeek === mondayOf(today) ? today : activeWeek;
+      const openDates = Array.from({ length: 14 }, (_, offset) => dateOffset(start, offset));
+      const date = openDates.find((candidate) => !findMeal(candidate, recipe.meal)) ?? start;
+      const entry = mealFromRecipe(date, recipe.meal, recipe, recipePortions.valueAsNumber);
+      recipeDialog.close();
+      openMeal(date, recipe.meal, null, entry);
+    });
+
+    for (const recipe of recipes) {
+      const option = node('option', recipe.name);
+      option.value = recipe.id;
+      mealRecipe.append(option);
+    }
+    byId('prev-week').addEventListener('click', () => switchWeek(dateOffset(activeWeek, -7)));
+    byId('current-week').addEventListener('click', () => switchWeek(dateAfter(0)));
+    byId('next-week').addEventListener('click', () => switchWeek(dateOffset(activeWeek, 7)));
+    byId('only-expiring').addEventListener('change', renderInventory);
+    byId('save-today').addEventListener('click', () => {
+      for (const { suggestion, ...meal } of suggestionsForToday()) {
+        if (suggestion) state.menu.push(meal);
+      }
+      commit('A mai fogások a heti menüben vannak.');
+      byId('shop-today').focus();
+    });
+    byId('shop-today').addEventListener('click', () => {
+      const { missing } = suppliesFor(suggestionsForToday());
+      const changes = missing.filter(({ name, quantity }) => putOnShoppingList(name, quantity, true));
+      if (changes.length) {
+        commit(changes.length + ' tételt frissítettem a bevásárlólistán.');
+      } else {
+        announce('A mai hiányzó hozzávalók már a bevásárlólistán vannak.');
+      }
+    });
 
     shoppingForm.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -497,7 +1298,7 @@
       shoppingName.focus();
     });
 
-    for (const input of [foodName, shoppingName]) {
+    for (const input of [foodName, shoppingName, byId('meal-name')]) {
       input.addEventListener('input', () => input.setCustomValidity(''));
     }
     for (const button of filterButtons) {
@@ -514,10 +1315,12 @@
       if (state.inventory.some((item) => item.id === editingId && item.sample)) resetFoodForm();
       state.inventory = state.inventory.filter(({ sample }) => !sample);
       state.shopping = state.shopping.filter(({ sample }) => !sample);
+      state.menu = state.menu.filter(({ sample }) => !sample);
       commit('A mintaadatok törölve. A saját tételeid megmaradtak.');
       foodName.focus();
     });
 
+    renderRecipes();
     render();
   </script>
 </body>
