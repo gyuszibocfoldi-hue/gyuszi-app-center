@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Okmányok, fizetnivalók, családi időpontok és garanciák egy helyen.">
+  <meta name="theme-color" content="#183c32">
+  <title>Ne felejtsd el! · Gyuszi App Center</title>
+  <style>
+    :root {
+      color-scheme: light; font: 100%/1.5 system-ui, sans-serif;
+      --paper: #f5f6ef; --card: #fff; --ink: #20342c; --muted: #52635a;
+      --deep: #183c32; --green: #204e3d; --line: #d7dfd7; --soft: #edf3ec; --gold: #f1d392;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    a { color: inherit; text-underline-offset: .22em; }
+    :focus-visible { outline: 3px solid #92701f; outline-offset: 3px; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .58; cursor: default; }
+    h1, h2, h3, p { margin: 0; }
+    h2 { font-size: 1.25rem; line-height: 1.22; }
+    .wrap { width: min(940px, calc(100% - 32px)); margin-inline: auto; }
+    .masthead { background: var(--deep); color: #fff; padding: 14px 0 24px; }
+    .brand { display: inline-flex; min-height: 44px; align-items: center; color: var(--gold); font-weight: 750; font-size: .85rem; letter-spacing: .09em; }
+    h1 { margin: 6px 0 8px; font: 500 clamp(2.4rem, 6vw, 4.25rem)/1.08 Georgia, serif; letter-spacing: -.033em; }
+    .intro { color: #e3eee5; }
+    main { padding-block: 18px 34px; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .primary-actions { margin-bottom: 12px; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 7px 12px;
+      border: 1px solid transparent; border-radius: 8px; background: var(--green); color: #fff; font-weight: 700; text-decoration: none;
+    }
+    .button:hover { background: var(--deep); }
+    .button.secondary { color: var(--green); background: #fff; border-color: #b6c8bb; }
+    .button.secondary:hover { background: var(--soft); }
+    .button.text { background: transparent; color: inherit; text-decoration: underline; padding-inline: 5px; font-size: .9rem; }
+    .button.text:hover { background: var(--soft); }
+    .button.remove { color: #8b3028; }
+    .panel, .sample { padding: 14px; border: 1px solid var(--line); background: var(--card); border-radius: 14px; margin-bottom: 12px; }
+    .sample { display: flex; justify-content: space-between; align-items: center; gap: 5px 12px; flex-wrap: wrap; background: #fbf3dd; border-color: #e2d6b7; color: #514021; font-size: .94rem; padding-block: 6px; }
+    .sample .button:hover { background: #f2e6c6; }
+    .pay-panel { background: var(--soft); }
+    .pay-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; margin: 8px 0; }
+    .pay-grid div { overflow-wrap: anywhere; }
+    dt, .muted, .meta { color: var(--muted); font-size: .9rem; }
+    dd { margin: 2px 0 0; font-weight: 700; }
+    .pay-panel .actions { margin-top: 6px; }
+    .list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .filter-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-block: 8px 11px; }
+    .filter-bar button { min-height: 58px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: #fff; padding: 5px; }
+    .filter-bar strong { display: block; font-size: 1.2rem; }
+    .filter-bar span { display: block; font-size: .83rem; }
+    .filter-bar button[aria-pressed=true] { border-color: var(--green); color: var(--deep); background: var(--soft); }
+    .filter-bar .late strong { color: #8b3028; }
+    .fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+    .wide { grid-column: 1 / -1; }
+    .field { min-width: 0; display: grid; gap: 4px; font-size: .9rem; font-weight: 650; }
+    .field input, .field select, .field textarea {
+      width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid #aebcb1;
+      border-radius: 8px; background: #fff; color: var(--ink); font-size: 1rem; font-weight: 400;
+    }
+    textarea { min-height: 4rem; resize: vertical; }
+    input[type=file] { font-size: .9rem; }
+    .rows { list-style: none; margin: 10px 0 0; padding: 0; }
+    .row {
+      display: grid; grid-template-columns: 90px minmax(0,1fr); align-items: start; gap: 9px 14px;
+      padding: 12px 0; border-top: 1px solid var(--line);
+    }
+    .date-tile { padding: 7px; text-align: center; border-radius: 9px; background: var(--soft); color: var(--green); }
+    .date-tile strong { display: block; font-size: 1.45rem; line-height: 1.15; }
+    .date-tile .month { font-size: .83rem; }
+    .row-main { min-width: 0; overflow-wrap: anywhere; }
+    .row h3 { font-size: 1.06rem; }
+    .meta { display: flex; gap: 4px 8px; flex-wrap: wrap; align-items: center; margin: 3px 0; }
+    .pill { border-radius: 5px; padding: 1px 6px; background: var(--soft); color: var(--deep); }
+    .pill.late { background: #fbe7e4; color: #862c25; }
+    .pill.soon { background: #fbf0d7; color: #704018; }
+    .row .actions { margin-top: 5px; }
+    .row .button { font-size: .88rem; padding-inline: 8px; }
+    .subtle { margin-top: 4px; color: var(--muted); font-size: .88rem; }
+    .empty { color: var(--muted); padding-block: 9px; }
+    .status { position: fixed; right: 12px; bottom: 12px; z-index: 3; width: min(420px,calc(100% - 24px)); background: var(--deep); color: #fff; padding: 9px 12px; border-radius: 8px; pointer-events: none; }
+    .status:empty { padding: 0; }
+    dialog { width: min(620px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; border: 1px solid var(--line); border-radius: 15px; padding: 15px; color: var(--ink); background: #fff; }
+    dialog::backdrop { background: #10251fc4; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: start; gap: 8px; margin-bottom: 12px; }
+    .dialog-head h2 { padding-top: 5px; }
+    .dialog-box { background: var(--soft); padding: 9px; border-radius: 8px; margin-block: 9px; }
+    .files-list { list-style: none; padding: 0; margin: 5px 0; }
+    .files-list li { display: flex; align-items: center; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+    .files-list .actions { margin: 0; }
+    #file-preview { display: block; max-width: 100%; max-height: 50vh; margin: 8px auto; object-fit: contain; }
+    .privacy { color: var(--muted); font-size: .88rem; margin-top: 14px; }
+    @media (max-width: 550px) {
+      .wrap { width: calc(100% - 22px); }
+      .row { grid-template-columns: 60px minmax(0, 1fr); column-gap: 8px; }
+      .date-tile { padding-inline: 2px; }
+      .filter-bar button { min-height: 64px; }
+      .row .actions { gap: 4px; }
+    }
+    @media (max-width: 365px) {
+      .fields, .pay-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="brand" href="../">GYUSZI APP CENTER</a>
+      <h1>Ne felejtsd el!</h1>
+      <p class="intro">Fizetnivalók, okmányok, időpontok és garanciák.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="actions primary-actions">
+      <button class="button" type="button" id="add-reminder">Új emlékeztető</button>
+      <button class="button secondary" type="button" id="open-payday">Fizetésnap beállítása</button>
+      <a class="button text" id="warranty-link" href="#garanciak">Garanciák</a>
+    </div>
+    <p id="status" role="status" aria-live="polite" class="status"></p>
+    <aside class="sample" id="samples" hidden>
+      <p><strong>Mintaadatok.</strong> Írd át a példákat a saját dátumaidra, vagy töröld őket.</p>
+      <button class="button text" type="button" id="clear-samples">Minták törlése</button>
+    </aside>
+    <section class="panel pay-panel" aria-labelledby="pay-title">
+      <h2 id="pay-title">Fizetnivalók</h2>
+      <dl class="pay-grid">
+        <div><dt>Következő fizetési határidő</dt><dd id="next-payment"></dd></div>
+        <div><dt>Fizetésnapi terv</dt><dd id="payday-plan"></dd></div>
+      </dl>
+      <p class="muted" id="payment-note"></p>
+      <div class="actions"><button class="button secondary" type="button" id="filter-payments">Fizetnivalók mutatása</button></div>
+    </section>
+    <section class="panel" id="emlekeztetok" aria-labelledby="list-title">
+      <div class="list-head"><h2 id="list-title">Emlékeztetők</h2></div>
+      <div class="filter-bar" role="group" aria-label="Állapot szerinti szűrés" id="status-filters">
+        <button type="button" data-status="open" aria-pressed="true"><strong id="open-count">0</strong><span>Aktuális</span></button>
+        <button type="button" data-status="late" class="late" aria-pressed="false"><strong id="late-count">0</strong><span>Lejárt</span></button>
+        <button type="button" data-status="near" aria-pressed="false"><strong id="near-count">0</strong><span>7 napon belül</span></button>
+        <button type="button" data-status="done" aria-pressed="false"><strong id="done-count">0</strong><span>Elintézve</span></button>
+      </div>
+      <div class="fields">
+        <label class="field">Csoport <select id="category-filter"><option value="">Minden csoport</option><option value="payments">Fizetnivalók</option></select></label>
+        <label class="field">Keresés <input type="search" id="search" placeholder="Pl. műszaki vizsga"></label>
+      </div>
+      <ul class="rows" id="reminder-list"></ul>
+      <p class="empty" id="empty-list" hidden>Ebben a nézetben nincs találat.</p>
+    </section>
+    <p class="privacy">Az emlékeztetők és a csatolt fájlok ebben a böngészőben maradnak. Telefonos jelzéshez add hozzá az eseményt a naptáradhoz.</p>
+  </main>
+
+  <dialog id="edit-dialog" aria-labelledby="edit-title">
+    <form id="edit-form">
+      <div class="dialog-head"><h2 id="edit-title">Új emlékeztető</h2><button class="button secondary" type="button" id="close-edit">Mégse</button></div>
+      <div class="fields">
+        <label class="field wide">Típus <select id="type-select" name="type" required></select></label>
+        <label class="field wide">Megnevezés <input id="title-input" name="title" maxlength="105" required></label>
+        <label class="field"><span id="due-label">Határidő vagy időpont</span><input id="due-input" name="due" type="date" min="0001-01-01" max="9999-12-31" required></label>
+        <label class="field">Óra és perc <input id="time-input" name="time" type="time"></label>
+        <label class="field">Ismétlés
+          <select id="repeat-select" name="repeat">
+            <option value="once">Egyszeri</option><option value="weekly">Hetente</option><option value="monthly">Havonta</option>
+            <option value="bimonthly">Kéthavonta</option><option value="quarterly">Negyedévente</option>
+            <option value="halfyearly">Félévente</option><option value="yearly">Évente</option>
+          </select>
+        </label>
+        <label class="field">Naptári jelzés
+          <select id="alert-select" name="alert">
+            <option value="week">1 héttel előtte</option><option value="day">1 nappal előtte</option>
+            <option value="hour">1 órával előtte</option><option value="now">Az időpontban</option><option value="none">Jelzés nélkül</option>
+          </select>
+        </label>
+        <label class="field wide">Megjegyzés <textarea id="notes-input" name="notes" maxlength="800" placeholder="Pl. mit vigyél magaddal"></textarea></label>
+      </div>
+      <section class="dialog-box" id="warranty-box" aria-label="Garancia" hidden>
+        <div class="fields">
+          <label class="field">Vásárlás napja <input id="purchase-input" type="date" min="0001-01-01" max="9999-12-31"></label>
+          <label class="field">Garancia hossza, hónapban <input id="months-input" type="number" min="1" max="600" step="1"></label>
+        </div>
+        <div class="actions"><button class="button secondary" type="button" id="calculate-warranty">Lejárat kiszámítása</button></div>
+        <p class="subtle">A garanciajegyen szereplő lejáratot közvetlenül is megadhatod.</p>
+      </section>
+      <section class="dialog-box" aria-label="Képek és iratok">
+        <label class="field">Képek vagy PDF-ek csatolása
+          <input type="file" id="file-input" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,application/pdf,.heic,.heif" multiple>
+        </label>
+        <ul class="files-list" id="edit-files"></ul>
+      </section>
+      <div class="actions">
+        <button class="button" type="submit" id="save-reminder">Mentés</button>
+        <button class="button text remove" type="button" id="delete-reminder" hidden>Törlés</button>
+      </div>
+      <p id="edit-message" class="subtle" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="payday-dialog" aria-labelledby="payday-title">
+    <form id="payday-form">
+      <div class="dialog-head"><h2 id="payday-title">Fizetésnap beállítása</h2><button id="close-payday" type="button" class="button secondary">Mégse</button></div>
+      <label class="field">A hónap hányadik napján? <input id="payday-input" type="number" min="1" max="31" step="1" placeholder="Pl. 10"></label>
+      <p class="subtle">Rövidebb hónapnál az utolsó nappal számolunk. Hagyd üresen, ha változó napon érkezik.</p>
+      <div class="actions"><button class="button" type="submit">Fizetésnap mentése</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="calendar-dialog" aria-labelledby="calendar-title">
+    <div class="dialog-head"><h2 id="calendar-title">Naptárba mentés</h2><form method="dialog"><button class="button secondary" type="submit">Bezárás</button></form></div>
+    <p id="calendar-summary"></p>
+    <p class="subtle">A naptárfájl az ismétlést és a választott jelzést is tartalmazza. A Google Naptár megnyitása egy alkalmat készít elő.</p>
+    <div class="actions">
+      <button class="button" id="download-ics" type="button">Naptárfájl letöltése</button>
+      <a class="button secondary" id="google-calendar" target="_blank" rel="noopener noreferrer">Google Naptár megnyitása</a>
+    </div>
+  </dialog>
+
+  <dialog id="files-dialog" aria-labelledby="files-title">
+    <div class="dialog-head"><h2 id="files-title">Csatolmányok</h2><form method="dialog"><button class="button secondary" type="submit">Bezárás</button></form></div>
+    <ul class="files-list" id="file-list"></ul>
+    <img id="file-preview" alt="" hidden>
+    <p id="file-message" class="subtle" role="status"></p>
+  </dialog>
+  <script>
+  'use strict';
+  const key = 'gyuszi-app-center.emlekezteto.v1';
+  const dayMs = 86_400_000;
+  const groups = new Map([
+    ['document', 'Okmányok'], ['utilities', 'Rezsi és számlák'], ['insurance', 'Biztosítások'],
+    ['car', 'Autó'], ['appointment', 'Ügyintézés'], ['health', 'Orvosi időpontok'],
+    ['family', 'Család'], ['warranty', 'Garanciák'], ['other', 'Egyéb'],
+  ]);
+  const types = new Map([
+    ['id-card', ['document', 'Személyi igazolvány', 'Személyi igazolvány lejárata']],
+    ['address-card', ['document', 'Lakcímkártya', 'Lakcímkártya-adatok ellenőrzése']],
+    ['tax-card', ['document', 'Adókártya', 'Adókártyával kapcsolatos ügyintézés']],
+    ['taj', ['document', 'TAJ-kártya', 'TAJ-kártyával kapcsolatos ügyintézés']],
+    ['license', ['document', 'Jogosítvány', 'Jogosítvány lejárata']],
+    ['passport', ['document', 'Útlevél', 'Útlevél lejárata']],
+    ['bank-card', ['document', 'Bankkártya', 'Bankkártya lejárata']],
+    ['gas', ['utilities', 'Gázszámla', 'Gázszámla befizetése', 'monthly']],
+    ['water', ['utilities', 'Vízszámla', 'Vízszámla befizetése', 'monthly']],
+    ['power', ['utilities', 'Villanyszámla', 'Villanyszámla befizetése', 'monthly']],
+    ['heating', ['utilities', 'Fűtés vagy távhő', 'Fűtésszámla befizetése', 'monthly']],
+    ['internet', ['utilities', 'Internet és telefon', 'Internetszámla befizetése', 'monthly']],
+    ['common-fee', ['utilities', 'Közös költség', 'Közös költség befizetése', 'monthly']],
+    ['subscription', ['utilities', 'Előfizetés', 'Előfizetés megújítása']],
+    ['car-tax', ['utilities', 'Gépjárműadó', 'Gépjárműadó befizetése', 'yearly']],
+    ['car-insurance', ['insurance', 'Autóbiztosítás (KGFB)', 'Autóbiztosítás díjfizetése', 'yearly']],
+    ['casco', ['insurance', 'CASCO', 'CASCO díjfizetése']],
+    ['life', ['insurance', 'Életbiztosítás', 'Életbiztosítás díjfizetése', 'monthly']],
+    ['home', ['insurance', 'Lakásbiztosítás', 'Lakásbiztosítás díjfizetése', 'yearly']],
+    ['inspection', ['car', 'Műszaki vizsga', 'Műszaki vizsga lejárata']],
+    ['vignette', ['car', 'Autópálya-matrica', 'Autópálya-matrica lejárata']],
+    ['service', ['car', 'Autószerviz', 'Autószerviz-időpont']],
+    ['government', ['appointment', 'Kormányablak vagy okmányiroda', 'Időpont a kormányablakban']],
+    ['doctor', ['health', 'Orvosi időpont', 'Orvosi időpont']],
+    ['dentist', ['health', 'Fogorvos', 'Fogorvosi időpont']],
+    ['checkup', ['health', 'Kontroll', 'Kontrollidőpont']],
+    ['birthday', ['family', 'Születésnap', 'Családi születésnap', 'yearly']],
+    ['name-day', ['family', 'Névnap', 'Névnap', 'yearly']],
+    ['anniversary', ['family', 'Évforduló', 'Családi évforduló', 'yearly']],
+    ['vet', ['family', 'Állatorvos', 'Állatorvosi időpont']],
+    ['warranty', ['warranty', 'Garancia lejárata', 'Garancia lejárata']],
+    ['other', ['other', 'Saját emlékeztető', '']],
+  ]);
+  const repeats = new Map([
+    ['once', ['Egyszeri', 0]], ['weekly', ['Hetente', 0]], ['monthly', ['Havonta', 1]],
+    ['bimonthly', ['Kéthavonta', 2]], ['quarterly', ['Negyedévente', 3]],
+    ['halfyearly', ['Félévente', 6]], ['yearly', ['Évente', 12]],
+  ]);
+  const alarms = new Map([['week', '-P7D'], ['day', '-P1D'], ['hour', '-PT1H'], ['now', 'PT0S'], ['none', '']]);
+  const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/heic', 'image/heif']);
+  const extensions = new Map([
+    ['jpg','image/jpeg'], ['jpeg','image/jpeg'], ['png','image/png'], ['webp','image/webp'],
+    ['gif','image/gif'], ['heic','image/heic'], ['heif','image/heif'], ['pdf','application/pdf'],
+  ]);
+  const fullDate = new Intl.DateTimeFormat('hu-HU', { dateStyle: 'long' });
+  const shortMonth = new Intl.DateTimeFormat('hu-HU', { month: 'short' });
+  const byteEncoder = new TextEncoder();
+  const byId = (id) => document.getElementById(id);
+  const list = byId('reminder-list');
+  const statusButtons = [...byId('status-filters').querySelectorAll('button')];
+  const form = byId('edit-form');
+  const editDialog = byId('edit-dialog');
+  const typeSelect = byId('type-select');
+  const titleInput = byId('title-input');
+  const dueInput = byId('due-input');
+  const filesInput = byId('file-input');
+  let editing = null;
+  let previousType = 'other';
+  let stagedFiles = [];
+  let draftFiles = [];
+  let currentCalendar = null;
+  let filter = 'open';
+  let currentPreviewUrl = '';
+  let previewRequest = 0;
+  let dbPromise;
+  let notificationTimer;
+  let state = loadState();
+
+  function localDate(date) {
+    return new Date(date + 'T12:00:00');
+  }
+
+  function dateString(date) {
+    const pad = (part) => String(part).padStart(2, '0');
+    return String(date.getFullYear()).padStart(4, '0') + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
+  }
+
+  function shiftDays(date, days) {
+    const result = localDate(date);
+    result.setDate(result.getDate() + days);
+    return dateString(result);
+  }
+
+  function today() { return dateString(new Date()); }
+
+  function daysBetween(date, base = today()) {
+    return (Date.parse(date) - Date.parse(base)) / dayMs;
+  }
+
+  function monthDate(year, month, day) {
+    const last = new Date(2000, 0, 1, 12);
+    last.setFullYear(year, month + 1, 0);
+    const result = new Date(2000, 0, 1, 12);
+    result.setFullYear(last.getFullYear(), last.getMonth(), Math.min(day, last.getDate()));
+    return dateString(result);
+  }
+
+  function anchorFor(date) {
+    const parsed = localDate(date);
+    return { day: parsed.getDate(), month: parsed.getMonth() + 1 };
+  }
+
+  function advanceDate(date, repeat, anchor = anchorFor(date)) {
+    if (repeat === 'weekly') return shiftDays(date, 7);
+    const months = repeats.get(repeat)?.[1];
+    if (!months) return date;
+    const parsed = localDate(date);
+    return monthDate(parsed.getFullYear(), parsed.getMonth() + months, anchor.day);
+  }
+
+  function payDayFor(due, payday) {
+    if (!payday) return '';
+    const date = localDate(due);
+    const inMonth = monthDate(date.getFullYear(), date.getMonth(), payday);
+    return inMonth <= due ? inMonth : monthDate(date.getFullYear(), date.getMonth() - 1, payday);
+  }
+
+  function isPayment(type) {
+    return ['utilities', 'insurance'].includes(types.get(type)?.[0]);
+  }
+
+  function exampleState() {
+    const examples = [
+      ['id-card', 24], ['address-card', 33], ['tax-card', 16], ['taj', 11], ['license', -3], ['passport', 57], ['bank-card', 38],
+      ['inspection', 6], ['vignette', 30], ['government', 2, '09:15'], ['doctor', 0, '16:00'],
+      ['birthday', 5], ['gas', 3], ['water', 8, '', 'bimonthly'], ['power', 4], ['internet', 14],
+      ['common-fee', 7], ['car-tax', 62], ['car-insurance', 10], ['life', 18], ['home', 42],
+      ['warranty', 21, '', 'once', 'Vízforraló garanciája'],
+    ];
+    const base = today();
+    return {
+      payday: 10, samplePayday: true,
+      items: examples.map(([type, offset, time = '', repeat, title], index) => {
+        const due = shiftDays(base, offset);
+        const template = types.get(type);
+        return {
+          id: 'minta-' + (index + 1), type, title: title ?? template[2], due, time,
+          repeat: repeat ?? template[3] ?? 'once', anchor: anchorFor(due),
+          alert: isPayment(type) ? 'week' : 'day', notes: '', done: false, sample: true, files: [],
+        };
+      }),
+    };
+  }
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) ?? 'null');
+      if (Array.isArray(saved?.items)) return saved;
+    } catch {}
+    const examples = exampleState();
+    try { localStorage.setItem(key, JSON.stringify(examples)); } catch {}
+    return examples;
+  }
+
+  function announce(message) {
+    clearTimeout(notificationTimer);
+    byId('status').textContent = message;
+    notificationTimer = setTimeout(() => { byId('status').textContent = ''; }, 4500);
+  }
+
+  function commit(message) {
+    let saved = true;
+    try { localStorage.setItem(key, JSON.stringify(state)); } catch { saved = false; }
+    render();
+    announce(saved ? message : 'A böngésző nem engedte a tartós mentést. Az adatok most a megnyitott oldalon látszanak.');
+    return saved;
+  }
+
+  function el(tag, text = '', className = '') {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    if (className) element.className = className;
+    return element;
+  }
+
+  function action(text, className, handler) {
+    const button = el('button', text, className);
+    button.type = 'button';
+    button.addEventListener('click', handler);
+    return button;
+  }
+
+  function newId() {
+    return globalThis.crypto?.randomUUID?.() ?? Date.now() + '-' + Math.random().toString(36).slice(2);
+  }
+
+  function sortByDue(first, second) {
+    return first.due.localeCompare(second.due) || (first.time || '09:00').localeCompare(second.time || '09:00')
+      || first.title.localeCompare(second.title, 'hu');
+  }
+
+  function presentDate(date) { return fullDate.format(localDate(date)); }
+
+  function statusOf(item) {
+    if (item.done) return { text: 'Elintézve', className: '' };
+    const difference = daysBetween(item.due);
+    if (difference < 0) return { text: Math.abs(difference) + ' napja lejárt', className: 'late' };
+    if (difference === 0) return { text: 'Ma', className: 'soon' };
+    if (difference <= 7) return { text: difference + ' nap múlva', className: 'soon' };
+    return { text: 'Előjegyezve', className: '' };
+  }
+
+  function describePayday(item) {
+    const proposed = payDayFor(item.due, state.payday);
+    if (!proposed || item.done || daysBetween(item.due) < 0) return '';
+    return (proposed < today() ? 'Korábbi fizetésnap: ' : 'Javasolt rendezés: ') + presentDate(proposed);
+  }
+
+  function renderPayment(open) {
+    const payments = open.filter(({ type }) => isPayment(type));
+    const next = payments.find(({ due }) => daysBetween(due) >= 0);
+    const overdue = payments.filter(({ due }) => daysBetween(due) < 0).length;
+    const near = payments.filter(({ due }) => daysBetween(due) >= 0 && daysBetween(due) <= 7).length;
+    byId('next-payment').textContent = next ? next.title + ' · ' + presentDate(next.due) : 'Nincs közelgő fizetési határidő.';
+    byId('payday-plan').textContent = state.payday
+      ? (state.samplePayday ? 'Minta: ' : '') + 'minden hónap ' + state.payday + '. napja'
+      : 'A fizetésnap még nincs beállítva.';
+    byId('payment-note').textContent = [near + ' fizetnivaló 7 napon belül', overdue ? overdue + ' lejárt' : '', next ? describePayday(next) : '']
+      .filter(Boolean).join(' · ');
+  }
+
+  function searchable(text) {
+    return text.toLocaleLowerCase('hu-HU').normalize('NFD').replace(/\p{Diacritic}/gu, '');
+  }
+
+  function render() {
+    const sorted = [...state.items].sort(sortByDue);
+    const open = sorted.filter(({ done }) => !done);
+    const late = open.filter(({ due }) => daysBetween(due) < 0);
+    const near = open.filter(({ due }) => daysBetween(due) >= 0 && daysBetween(due) <= 7);
+    const done = sorted.filter((item) => item.done);
+    const views = { open, late, near, done };
+    byId('samples').hidden = !state.samplePayday && !state.items.some(({ sample }) => sample);
+    for (const [view, items] of Object.entries(views)) byId(view + '-count').textContent = items.length;
+    for (const button of statusButtons) button.setAttribute('aria-pressed', String(button.dataset.status === filter));
+    renderPayment(open);
+
+    const group = byId('category-filter').value;
+    const query = searchable(byId('search').value.trim());
+    const items = views[filter].filter((item) => {
+      const template = types.get(item.type) ?? types.get('other');
+      return (!group || (group === 'payments' ? isPayment(item.type) : template[0] === group))
+        && searchable([item.title, template[1], item.notes].join(' ')).includes(query);
+    });
+    list.replaceChildren(...items.map(reminderRow));
+    byId('empty-list').hidden = items.length > 0;
+  }
+
+  function reminderRow(item) {
+    const template = types.get(item.type) ?? types.get('other');
+    const date = localDate(item.due);
+    const row = el('li', '', 'row');
+    const tile = el('time', '', 'date-tile');
+    tile.dateTime = item.due;
+    tile.append(el('strong', date.getDate() + '.'), el('span', shortMonth.format(date) + ' ' + date.getFullYear(), 'month'));
+    const main = el('div', '', 'row-main');
+    const status = statusOf(item);
+    const meta = el('p', '', 'meta');
+    meta.append(el('span', groups.get(template[0])), el('span', status.text, 'pill ' + status.className));
+    if (item.time) meta.append(el('span', item.time));
+    if (item.repeat !== 'once') meta.append(el('span', repeats.get(item.repeat)?.[0] ?? ''));
+    main.append(el('h3', item.title), meta);
+    if (item.lastDone && !item.done) main.append(el('p', 'Legutóbb elintézve: ' + presentDate(item.lastDone), 'subtle'));
+    if (isPayment(item.type) && describePayday(item)) main.append(el('p', describePayday(item), 'subtle'));
+    if (item.notes) main.append(el('p', item.notes, 'subtle'));
+    const buttons = el('div', '', 'actions');
+    const finish = action(item.done ? 'Újra aktuális' : isPayment(item.type) ? 'Befizettem' : 'Elintéztem',
+      'button secondary', () => completeReminder(item));
+    finish.setAttribute('aria-label', finish.textContent + ': ' + item.title);
+    const edit = action('Szerkesztés', 'button text', () => openEditor(item));
+    edit.setAttribute('aria-label', 'Szerkesztés: ' + item.title);
+    buttons.append(finish, edit);
+    if (!item.done) {
+      const calendar = action('Naptárba', 'button text', () => openCalendar(item));
+      calendar.setAttribute('aria-label', 'Naptárba: ' + item.title);
+      buttons.append(calendar);
+    }
+    if (item.files?.length) {
+      const attached = action('Csatolmányok (' + item.files.length + ')', 'button text', () => showFiles(item));
+      attached.setAttribute('aria-label', 'Csatolmányok: ' + item.title);
+      buttons.append(attached);
+    }
+    main.append(buttons);
+    row.append(tile, main);
+    return row;
+  }
+
+  function completeReminder(item) {
+    if (item.done) {
+      item.done = false;
+      item.lastDone = '';
+      commit('Újra aktuális: ' + item.title);
+    } else {
+      item.lastDone = today();
+      const next = advanceDate(item.due, item.repeat, item.anchor);
+      if (next !== item.due && next.length === 10) {
+        item.due = next;
+        commit('Következő határidő: ' + presentDate(next));
+      } else {
+        item.done = true;
+        commit('Elintézve: ' + item.title);
+      }
+    }
+  }
+
+  function fillOptions() {
+    for (const [group, label] of groups) {
+      const option = el('option', label);
+      option.value = group;
+      byId('category-filter').append(option);
+      const optgroup = el('optgroup');
+      optgroup.label = label;
+      for (const [id, [category, title]] of types) {
+        if (category !== group) continue;
+        const type = el('option', title);
+        type.value = id;
+        optgroup.append(type);
+      }
+      typeSelect.append(optgroup);
+    }
+  }
+
+  function syncEditor() {
+    const type = typeSelect.value;
+    byId('due-label').textContent = isPayment(type) ? 'Fizetési határidő' : type === 'warranty' ? 'Garancia lejárata' : 'Határidő vagy időpont';
+    byId('warranty-box').hidden = type !== 'warranty';
+  }
+
+  function openEditor(item = null, initialType = 'other') {
+    editing = item;
+    previousType = item?.type ?? initialType;
+    typeSelect.value = previousType;
+    titleInput.value = item?.title ?? types.get(previousType)?.[2] ?? '';
+    titleInput.setCustomValidity('');
+    dueInput.value = item?.due ?? today();
+    byId('time-input').value = item?.time ?? '';
+    byId('repeat-select').value = item?.repeat ?? types.get(previousType)?.[3] ?? 'once';
+    byId('alert-select').value = item?.alert ?? (isPayment(previousType) ? 'week' : 'day');
+    byId('notes-input').value = item?.notes ?? '';
+    byId('purchase-input').value = item?.purchase ?? '';
+    byId('months-input').value = item?.months ?? '';
+    byId('edit-title').textContent = item ? 'Emlékeztető szerkesztése' : 'Új emlékeztető';
+    byId('delete-reminder').hidden = !item;
+    byId('edit-message').textContent = '';
+    filesInput.value = '';
+    stagedFiles = [];
+    draftFiles = [...(item?.files ?? [])];
+    renderEditorFiles();
+    syncEditor();
+    editDialog.showModal();
+    (item ? titleInput : typeSelect).focus();
+  }
+
+  function database() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open('gyuszi-emlekezteto-csatolmanyok', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('files');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => reject(new Error('A fájltároló egy másik ablakban használatban van.'));
+    }).catch((error) => { dbPromise = null; throw error; });
+    return dbPromise;
+  }
+
+  async function fileTransaction(mode, operate) {
+    const db = await database();
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction('files', mode);
+      const result = operate(transaction.objectStore('files'));
+      transaction.oncomplete = () => resolve(result?.result);
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error ?? new Error('A fájlművelet megszakadt.'));
+    });
+  }
+
+  function removeFiles(files) {
+    if (files.length) fileTransaction('readwrite', (store) => {
+      for (const item of files) store.delete(item.id);
+    }).catch(() => {});
+  }
+
+  function fileMime(file) {
+    const type = file.type.toLowerCase();
+    if (imageTypes.has(type) || type === 'application/pdf') return type;
+    if (!type || type === 'application/octet-stream') return extensions.get(file.name.split('.').pop().toLowerCase()) ?? '';
+    return '';
+  }
+
+  function renderEditorFiles() {
+    const target = byId('edit-files');
+    target.replaceChildren();
+    for (const item of draftFiles) {
+      const line = el('li');
+      const remove = action('Eltávolítás', 'button text remove', () => {
+        draftFiles = draftFiles.filter(({ id }) => id !== item.id);
+        renderEditorFiles();
+      });
+      remove.setAttribute('aria-label', item.name + ' eltávolítása');
+      line.append(el('span', item.name), remove);
+      target.append(line);
+    }
+    for (const item of stagedFiles) {
+      const line = el('li');
+      const remove = action('Eltávolítás', 'button text remove', () => {
+        stagedFiles = stagedFiles.filter(({ meta }) => meta.id !== item.meta.id);
+        renderEditorFiles();
+      });
+      remove.setAttribute('aria-label', item.meta.name + ' eltávolítása');
+      line.append(el('span', item.meta.name), remove);
+      target.append(line);
+    }
+  }
+
+  filesInput.addEventListener('change', () => {
+    let unknown = 0;
+    for (const file of filesInput.files) {
+      const mime = fileMime(file);
+      if (mime) {
+        const meta = { id: newId(), name: file.name, mime };
+        stagedFiles.push({ meta, file });
+      } else {
+        unknown += 1;
+      }
+    }
+    filesInput.value = '';
+    renderEditorFiles();
+    byId('edit-message').textContent = unknown ? 'A csatoláshoz válassz képet vagy PDF-et.' : '';
+  });
+
+  typeSelect.addEventListener('change', () => {
+    const old = types.get(previousType);
+    const template = types.get(typeSelect.value);
+    if (!titleInput.value.trim() || titleInput.value === old?.[2]) titleInput.value = template?.[2] ?? '';
+    if (!editing || byId('repeat-select').value === (old?.[3] ?? 'once')) byId('repeat-select').value = template?.[3] ?? 'once';
+    if (byId('alert-select').value === (isPayment(previousType) ? 'week' : 'day')) {
+      byId('alert-select').value = isPayment(typeSelect.value) ? 'week' : 'day';
+    }
+    titleInput.setCustomValidity('');
+    previousType = typeSelect.value;
+    syncEditor();
+  });
+
+  async function saveReminder(event) {
+    event.preventDefault();
+    const title = titleInput.value.trim();
+    if (!title) {
+      titleInput.setCustomValidity('Adj nevet az emlékeztetőnek.');
+      titleInput.reportValidity();
+      return;
+    }
+    const data = new FormData(form);
+    const due = data.get('due');
+    const repeat = data.get('repeat');
+    const type = data.get('type');
+    const saveButton = byId('save-reminder');
+    if (saveButton.disabled) return;
+    const existing = editing;
+    const retainedFiles = [...draftFiles];
+    const addedFiles = [...stagedFiles];
+    const purchase = byId('purchase-input').value;
+    const months = byId('months-input').valueAsNumber || null;
+    saveButton.disabled = true;
+    try {
+      if (addedFiles.length) {
+        await fileTransaction('readwrite', (store) => {
+          for (const { meta, file } of addedFiles) store.put(file, meta.id);
+        });
+      }
+      const item = {
+        id: existing?.id ?? newId(), title, type, due, time: data.get('time'), repeat,
+        anchor: existing?.due === due && existing.repeat === repeat ? existing.anchor : anchorFor(due),
+        alert: data.get('alert'), notes: data.get('notes').trim(),
+        purchase: type === 'warranty' ? purchase : '',
+        months: type === 'warranty' ? months : null,
+        done: existing?.done ?? false, lastDone: existing?.lastDone ?? '', sample: false,
+        files: [...retainedFiles, ...addedFiles.map(({ meta }) => meta)],
+      };
+      const removed = (existing?.files ?? []).filter(({ id }) => !retainedFiles.some((file) => file.id === id));
+      state.items = state.items.filter(({ id }) => id !== item.id);
+      state.items.push(item);
+      if (filter !== 'done') filter = 'open';
+      editDialog.close();
+      if (commit('Emlékeztető mentve.')) removeFiles(removed);
+    } catch {
+      byId('edit-message').textContent = 'A csatolmány mentése nem sikerült. Próbáld újra, vagy távolítsd el a hozzáadott fájlt.';
+    } finally {
+      saveButton.disabled = false;
+    }
+  }
+
+  function calculateWarranty() {
+    const date = byId('purchase-input').value;
+    const months = byId('months-input').valueAsNumber;
+    if (!date || !Number.isInteger(months) || months < 1 || months > 600) {
+      byId('edit-message').textContent = 'Add meg a vásárlás napját és a garancia hosszát hónapban.';
+      return;
+    }
+    const parsed = localDate(date);
+    const expiry = monthDate(parsed.getFullYear(), parsed.getMonth() + months, parsed.getDate());
+    dueInput.value = expiry;
+    byId('edit-message').textContent = dueInput.value ? 'Kiszámolt lejárat: ' + presentDate(expiry) : 'A kiszámolt dátum kívül esik a megadható tartományon.';
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = el('a');
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  }
+
+  function resetPreview() {
+    previewRequest += 1;
+    const preview = byId('file-preview');
+    preview.hidden = true;
+    preview.removeAttribute('src');
+    if (currentPreviewUrl) URL.revokeObjectURL(currentPreviewUrl);
+    currentPreviewUrl = '';
+  }
+
+  async function requestFile(item, preview) {
+    const message = byId('file-message');
+    const version = preview ? ++previewRequest : previewRequest;
+    try {
+      const file = await fileTransaction('readonly', (store) => store.get(item.id));
+      if (!file) throw new Error('missing');
+      if (preview && version !== previewRequest) return;
+      const blob = new Blob([file], { type: item.mime });
+      message.textContent = '';
+      if (preview) {
+        resetPreview();
+        const picture = byId('file-preview');
+        currentPreviewUrl = URL.createObjectURL(blob);
+        picture.src = currentPreviewUrl;
+        picture.alt = item.name;
+        picture.hidden = false;
+      } else {
+        downloadBlob(blob, item.name);
+      }
+    } catch {
+      if (version === previewRequest) message.textContent = 'A fájl jelenleg nem található ebben a böngészőben.';
+    }
+  }
+
+  function showFiles(item) {
+    resetPreview();
+    byId('file-message').textContent = '';
+    const target = byId('file-list');
+    target.replaceChildren();
+    for (const file of item.files) {
+      const line = el('li');
+      const actions = el('div', '', 'actions');
+      if (imageTypes.has(file.mime) && !['image/heic', 'image/heif'].includes(file.mime)) {
+        actions.append(action('Kép megtekintése', 'button text', () => requestFile(file, true)));
+      }
+      actions.append(action('Letöltés', 'button secondary', () => requestFile(file, false)));
+      line.append(el('span', file.name), actions);
+      target.append(line);
+    }
+    byId('files-dialog').showModal();
+  }
+
+  function calendarRepeat(item) {
+    if (item.repeat === 'once') return '';
+    if (item.repeat === 'weekly') return 'FREQ=WEEKLY';
+    const months = repeats.get(item.repeat)?.[1];
+    if (!months) return '';
+    const anchor = item.anchor ?? anchorFor(item.due);
+    const interval = item.repeat === 'yearly' ? 'FREQ=YEARLY;BYMONTH=' + anchor.month : 'FREQ=MONTHLY;INTERVAL=' + months;
+    const days = anchor.day <= 28 ? String(anchor.day)
+      : Array.from({ length: anchor.day - 27 }, (_, index) => 28 + index).join(',') + ';BYSETPOS=-1';
+    return interval + ';BYMONTHDAY=' + days;
+  }
+
+  function icsText(text) {
+    return text.replace(/\\/g, '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/[;,]/g, '\\$&');
+  }
+
+  function foldLine(line) {
+    const folded = [];
+    let segment = '';
+    let bytes = 0;
+    for (const char of line) {
+      const length = byteEncoder.encode(char).length;
+      if (bytes + length > 75) {
+        folded.push(segment);
+        segment = ' ';
+        bytes = 1;
+      }
+      segment += char;
+      bytes += length;
+    }
+    return [...folded, segment].join('\r\n');
+  }
+
+  function compactUtc(date) { return date.toISOString().replace(/[-:]|\.\d{3}/g, ''); }
+
+  function calendarFile(item, stamp = new Date()) {
+    const dateTime = item.due.replace(/-/g, '') + 'T' + (item.time || '09:00').replace(':', '') + '00';
+    const repeat = calendarRepeat(item);
+    const trigger = alarms.get(item.alert);
+    const lines = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gyuszi App Center//Ne felejtsd el//HU', 'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT', 'UID:' + item.id + '@gyuszibocfoldi-hue.github.io', 'DTSTAMP:' + compactUtc(stamp),
+      'DTSTART:' + dateTime, 'DURATION:PT30M', 'SUMMARY:' + icsText(item.title),
+      'DESCRIPTION:' + icsText(item.notes || 'Emlékeztető a Ne felejtsd el! alkalmazásból.'),
+    ];
+    if (repeat) lines.push('RRULE:' + repeat);
+    if (trigger) lines.push('BEGIN:VALARM', 'TRIGGER:' + trigger, 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText(item.title), 'END:VALARM');
+    lines.push('END:VEVENT', 'END:VCALENDAR');
+    return lines.map(foldLine).join('\r\n') + '\r\n';
+  }
+
+  function googleEvent(item) {
+    const start = new Date(item.due + 'T' + (item.time || '09:00') + ':00');
+    const end = new Date(start.getTime() + 30 * 60 * 1000);
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Budapest';
+    const url = new URL('https://calendar.google.com/calendar/r/eventedit');
+    url.search = new URLSearchParams({
+      action: 'TEMPLATE', text: item.title, dates: compactUtc(start) + '/' + compactUtc(end),
+      stz: timezone, etz: timezone, details: item.notes,
+    });
+    return url.href;
+  }
+
+  function openCalendar(item) {
+    currentCalendar = item;
+    byId('calendar-summary').textContent = item.title + ' · ' + presentDate(item.due) + ' · ' + (item.time || '09:00');
+    byId('google-calendar').href = googleEvent(item);
+    byId('calendar-dialog').showModal();
+  }
+
+  function applyWarrantyFilter() {
+    if (location.hash !== '#garanciak') return;
+    filter = 'open';
+    byId('category-filter').value = 'warranty';
+    render();
+    byId('emlekeztetok').scrollIntoView();
+  }
+
+  form.addEventListener('submit', saveReminder);
+  titleInput.addEventListener('input', () => titleInput.setCustomValidity(''));
+  byId('close-edit').addEventListener('click', () => {
+    if (!byId('save-reminder').disabled) editDialog.close();
+  });
+  editDialog.addEventListener('cancel', (event) => {
+    if (byId('save-reminder').disabled) event.preventDefault();
+  });
+  byId('delete-reminder').addEventListener('click', () => {
+    if (!editing || byId('save-reminder').disabled || !confirm('Törlöd ezt az emlékeztetőt a csatolmányaival együtt?')) return;
+    const removed = editing;
+    state.items = state.items.filter(({ id }) => id !== removed.id);
+    editDialog.close();
+    if (commit('Emlékeztető törölve.')) removeFiles(removed.files ?? []);
+  });
+  byId('add-reminder').addEventListener('click', () => openEditor(null, byId('category-filter').value === 'warranty' ? 'warranty' : 'other'));
+  byId('calculate-warranty').addEventListener('click', calculateWarranty);
+  byId('files-dialog').addEventListener('close', resetPreview);
+  byId('file-preview').addEventListener('error', () => {
+    resetPreview();
+    byId('file-message').textContent = 'A kép előnézete nem érhető el. A fájlt letöltheted.';
+  });
+  byId('download-ics').addEventListener('click', () => {
+    if (currentCalendar) downloadBlob(new Blob([calendarFile(currentCalendar)], { type: 'text/calendar;charset=utf-8' }), 'emlekezteto.ics');
+  });
+  for (const button of statusButtons) {
+    button.addEventListener('click', () => { filter = button.dataset.status; render(); });
+  }
+  byId('category-filter').addEventListener('change', render);
+  byId('search').addEventListener('input', render);
+  byId('filter-payments').addEventListener('click', () => {
+    filter = 'open';
+    byId('category-filter').value = 'payments';
+    byId('search').value = '';
+    render();
+    byId('emlekeztetok').scrollIntoView();
+  });
+  byId('open-payday').addEventListener('click', () => {
+    byId('payday-input').value = state.payday ?? '';
+    byId('payday-dialog').showModal();
+    byId('payday-input').focus();
+  });
+  byId('close-payday').addEventListener('click', () => byId('payday-dialog').close());
+  byId('payday-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    state.payday = byId('payday-input').valueAsNumber || null;
+    state.samplePayday = false;
+    byId('payday-dialog').close();
+    commit('A fizetésnapi terv frissült.');
+  });
+  byId('clear-samples').addEventListener('click', () => {
+    state.items = state.items.filter(({ sample }) => !sample);
+    if (state.samplePayday) state.payday = null;
+    state.samplePayday = false;
+    commit('A mintaadatok törölve. A saját emlékeztetőid megmaradtak.');
+    byId('add-reminder').focus();
+  });
+  byId('warranty-link').addEventListener('click', () => {
+    filter = 'open';
+    byId('category-filter').value = 'warranty';
+    byId('search').value = '';
+    render();
+    byId('emlekeztetok').scrollIntoView();
+  });
+  window.addEventListener('hashchange', applyWarrantyFilter);
+  window.addEventListener('focus', render);
+  fillOptions();
+  render();
+  applyWarrantyFilter();
+  </script>
+</body>
+</html>
