@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Otthoni elsősegély alaplépések magyarul, a 112 hívásával és hivatalos forrásokkal.">
+  <title>Elsősegély otthon · GYUSZI APP CENTER</title>
+  <style>
+    :root {
+      color-scheme:light; --bg:#f4f4f0; --paper:#fff; --ink:#24332f; --muted:#4e6059;
+      --dark:#1d443b; --green:#245446; --soft:#e7f0e9; --line:#ccd8d0;
+      --red:#9d2529; --red-light:#fdf0ee; --warm:#725019; font:18px/1.53 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    html { scroll-padding-top:104px; }
+    body { margin:0; color:var(--ink); background:var(--bg); }
+    h1,h2,h3,p { margin:0; }
+    a { color:inherit; }
+    button,input { font:inherit; }
+    :focus-visible { outline:3px solid #a36924; outline-offset:3px; }
+    .wrap { width:min(940px,calc(100% - 32px)); margin-inline:auto; }
+    .mast { padding:18px 0 23px; color:white; background:var(--dark); }
+    .home { color:#ffe5b1; font-size:.78rem; font-weight:750; letter-spacing:.075em; text-decoration:none; }
+    .head,.actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }
+    .head { justify-content:space-between; }
+    .mast h1 { margin-top:12px; }
+    h1 { font-size:clamp(2rem,5vw,3.15rem); line-height:1.04; letter-spacing:-.036em; }
+    h2 { font-size:1.24rem; line-height:1.22; }
+    h3 { font-size:1.03rem; }
+    .intro { color:#e4eee6; margin-top:7px; }
+    .emergency { position:sticky; top:0; z-index:2; background:var(--red-light); border-bottom:1px solid #e8c1bc; }
+    .emergency .wrap { padding-block:8px; }
+    .emergency strong { color:#781d22; }
+    .emergency p { line-height:1.25; }
+    .btn { display:inline-flex; min-height:46px; align-items:center; justify-content:center;
+      padding:7px 12px; border:1px solid transparent; border-radius:9px; font-weight:720;
+      background:var(--green); color:#fff; cursor:pointer; text-decoration:none; }
+    .btn:hover { filter:brightness(.91); }
+    .btn.soft { background:var(--soft); color:var(--dark); }
+    .btn.quiet { background:white; border-color:var(--line); color:var(--ink); }
+    .btn.emergency-call { background:var(--red); color:#fff; font-size:1.18rem; white-space:nowrap; padding-inline:16px; }
+    .btn:disabled { opacity:.58; cursor:default; }
+    main { padding-block:14px 26px; }
+    .panel,.topic { padding:13px; border:1px solid var(--line); background:var(--paper); border-radius:12px; margin-bottom:11px; }
+    .topic { scroll-margin-top:12px; }
+    .topic.danger { border-color:#e5c4c0; }
+    .label { display:inline-block; margin-bottom:6px; font-weight:720; font-size:.83rem;
+      border-radius:14px; padding:2px 8px; background:var(--soft); color:var(--dark); }
+    .topic.danger .label { background:var(--red-light); color:var(--red); }
+    .alert { padding:8px 10px; border-radius:8px; margin-top:8px; background:var(--red-light); color:#731e24; font-weight:680; }
+    .muted { color:var(--muted); font-size:.88rem; }
+    .gap { margin-top:8px; }
+    .refs { display:flex; gap:6px 12px; flex-wrap:wrap; margin-top:8px; font-size:.86rem; }
+    .refs a { text-decoration-thickness:1px; text-underline-offset:2px; color:#264f44; }
+    .steps { padding-left:1.45rem; margin-block:8px; }
+    .steps li { padding-left:3px; margin-bottom:5px; }
+    .jump { list-style:none; padding:0; margin:9px 0 0; display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+    .jump li { min-width:0; }
+    .jump .btn { width:100%; min-height:49px; justify-content:flex-start; text-align:left; font-size:.91rem; }
+    .field { font-weight:670; display:grid; gap:3px; margin-top:8px; font-size:.91rem; }
+    input[type=search] { width:100%; min-height:44px; padding:7px 9px; border-radius:8px;
+      border:1px solid #aebdb4; color:var(--ink); background:#fff; }
+    .empty { color:var(--muted); padding:10px; border:1px dashed #b6c4ba; border-radius:8px; }
+    .kit { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:9px; }
+    .check { display:flex; gap:8px; align-items:center; min-height:42px; border-radius:7px; border:1px solid var(--line); padding:5px 8px; }
+    .check input { flex:none; width:19px; height:19px; accent-color:var(--green); }
+    .status { color:var(--green); margin-block:7px; }
+    .status:empty { margin:0; }
+    footer { margin-top:12px; }
+    @media(max-width:670px) { .wrap { width:calc(100% - 22px); } .jump { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:450px) { .jump,.kit { grid-template-columns:minmax(0,1fr); } .emergency p { font-size:.86rem; } }
+    @media print {
+      :root { font-size:12px; }
+      .wrap { width:100%; }
+      .mast,.emergency { position:static; color:#000; background:#fff; padding:0; }
+      .home,.find,.btn:not(.emergency-call),footer .status { display:none !important; }
+      .panel,.topic { break-inside:avoid; margin-block:4px; padding:6px; }
+      .topic[hidden] { display:block !important; }
+      .emergency-call { color:#000 !important; background:white !important; border:2px solid #000; }
+    }
+  </style>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap">
+      <a class="home" href="../">← GYUSZI APP CENTER</a>
+      <h1>Elsősegély otthon</h1>
+      <p class="intro">Első lépések a gyakori otthoni baleseteknél.</p>
+    </div>
+  </header>
+  <section class="emergency" aria-label="Segélyhívás">
+    <div class="wrap head">
+      <div><strong>Életveszélyben hívd a 112-t</strong><p class="muted">Hangosítsd ki a telefont, és kövesd a mentésirányító utasításait.</p></div>
+      <a class="btn emergency-call" href="tel:112" aria-label="112 segélyhívó tárcsázása">112 hívása</a>
+    </div>
+  </section>
+  <main class="wrap">
+    <nav class="panel find" aria-labelledby="topics">
+      <div class="head"><h2 id="topics">Mi történt?</h2><button class="btn quiet" type="button" id="print">Nyomtatás</button></div>
+      <label class="field" for="search">Keresés a teendők között<input type="search" id="search" placeholder="Például fulladás, vérzés, forrázás"></label>
+      <ul class="jump" id="jump">
+        <li><a class="btn soft" href="#ujraelesztes">Nem reagál vagy nem lélegzik</a></li>
+        <li><a class="btn soft" href="#fulladas">Félrenyelés · felnőtt vagy gyermek</a></li>
+        <li><a class="btn soft" href="#csecsemo">Félrenyelés · csecsemő</a></li>
+        <li><a class="btn soft" href="#verzes">Erős vérzés</a></li>
+        <li><a class="btn soft" href="#eges">Égés vagy forrázás</a></li>
+        <li><a class="btn soft" href="#mergezes">Mérgezés gyanúja</a></li>
+        <li><a class="btn soft" href="#gorcs">Görcsroham</a></li>
+        <li><a class="btn soft" href="#orrverzes">Orrvérzés</a></li>
+        <li><a class="btn soft" href="#segelyhivas">Mit mondjak a 112-n?</a></li>
+      </ul>
+      <p class="status" id="search-status" role="status"></p>
+    </nav>
+    <p class="empty" id="empty" hidden>Nincs találat. Próbálkozz a panasz vagy a sérülés nevével.</p>
+    <article class="topic danger" id="ujraelesztes" data-search="eszméletlen eszméletvesztés ájulás újraélesztés szívmegállás reanimáció zihál AED légzés csecsemő">
+      <span class="label">Azonnali segítség</span>
+      <h2>Nem reagál vagy nem lélegzik rendesen</h2>
+      <ol class="steps">
+        <li>Ellenőrizd, hogy biztonságos-e odamenni. Szólítsd meg. Ha nem reagál, <strong>hívd a 112-t és hangosítsd ki</strong>. Közben ellenőrizd a légzését legfeljebb 10 másodpercig. A ritka, kapkodó levegővétel kóros légzés.</li>
+        <li><strong>Felnőttnél, ha nincs normális légzés, kezdd meg a mellkasnyomást.</strong> Tedd egymásra a kezeidet a mellkas közepén. Nyújtott karral nyomd le 5–6 cm-re, percenként 100–120-szor. Minden nyomás után engedd teljesen visszaemelkedni a mellkast.</li>
+        <li>Ha tudsz befújni, 30 nyomás után adj 2 befúvást. Egyébként folytasd a mellkasnyomást megszakítás nélkül. Ha van más segítő, küldd defibrillátorért (AED). Kapcsold be, és kövesd a készülék utasításait.</li>
+        <li>Ha normálisan lélegzik, de továbbra sem reagál, figyeld a légzését. Sérülés gyanújánál a mozgatásról kérdezd a mentésirányítót, egyébként ő segíthet az oldalra fordításban is.</li>
+      </ol>
+      <p class="alert">Csecsemőnél vagy gyermeknél mondd meg a 112-n az életkort. A mentésirányító végigvezet a gyermek életkorához igazított újraélesztésen.</p>
+      <p class="refs"><a href="https://www.mentok.hu/ha-baj-van/mit-tegyen-mig-megerkezik-a-mento/" target="_blank" rel="noopener noreferrer">OMSZ elsősegély</a>
+        <a href="https://www.erc.edu/media/wrhj5sye/gl2025-04-bls-e.pdf#page=2" target="_blank" rel="noopener noreferrer">ERC felnőtt újraélesztés (2025)</a>
+        <a href="https://www.erc.edu/media/03xnpjmj/gl2025-09-pls-e.pdf#page=12" target="_blank" rel="noopener noreferrer">ERC gyermek-újraélesztés (2025)</a></p>
+    </article>
+    <article class="topic danger" id="fulladas" data-search="fojtogat fullad fulladás félrenyel elakadt étel köhög nem kap levegőt idegentest heimlich felnőtt gyermek gyerek">
+      <span class="label">Felnőtt és 1 éves vagy idősebb gyermek</span>
+      <h2>Félrenyelés</h2>
+      <ol class="steps">
+        <li>Ha erősen köhög és kap levegőt, bátorítsd köhögésre, és maradj mellette.</li>
+        <li>Ha a köhögése gyenge vagy elnémul, beszélni, sírni vagy levegőt venni sem tud, <strong>hívd a 112-t</strong>. Döntsd előre, és a tenyered tövével adj legfeljebb 5 határozott ütést a lapockái közé. Állj meg, amint felszabadul a légút.</li>
+        <li>Ha az ütések nem segítenek, hátulról helyezd az öklöd a köldök fölé, a mellcsont alá. Fogd át a másik kezeddel, és adj legfeljebb 5 gyors, befelé-felfelé irányuló hasi lökést. Várandósnál, vagy ha nem tudod átkarolni a hasát, kérj útmutatást a mentésirányítótól a mellkasi lökéshez.</li>
+        <li>Amíg eszméleténél van és a légút elzáródott, váltogasd az ütéseket és a lökéseket. Ha elveszíti az eszméletét, fektesd le, és kezdd az életkorának megfelelő újraélesztést a 112 irányításával.</li>
+      </ol>
+      <p class="gap">Vakon ne nyúlj a szájába. Hasi vagy mellkasi lökés után kérj orvosi ellenőrzést akkor is, ha az akadály megszűnt.</p>
+      <p class="refs"><a href="https://egeszsegvonal.gov.hu/egeszseg-a-z/l-ly/legutakba-kerulo-idegentest.html" target="_blank" rel="noopener noreferrer">Egészségvonal · Légúti idegentest</a>
+        <a href="https://www.resus.org.uk/professional-library/2025-resuscitation-guidelines/first-aid-guidelines" target="_blank" rel="noopener noreferrer">RCUK · Elsősegély-irányelv (2025)</a></p>
+    </article>
+    <article class="topic danger" id="csecsemo" data-search="baba újszülött csecsemő gyerek fulladás félrenyel nem tud sírni idegen test">
+      <span class="label">Csecsemő · 1 éves kor alatt</span>
+      <h2>Félrenyelés csecsemőnél</h2>
+      <ol class="steps">
+        <li>Ha erősen köhög és kap levegőt, hagyd köhögni, és figyeld. Ha nem tud rendesen sírni, köhögni vagy levegőt venni, <strong>hívd a 112-t</strong>.</li>
+        <li>Tartsd hason az alkarodon, megtámasztott fejjel, a fejét a mellkasánál lejjebb tartva. Adj legfeljebb 5 ütést a lapockái közé.</li>
+        <li>Ha továbbra is elzáródott a légút, fordítsd a hátára megtámasztott fejjel. Adj legfeljebb 5 mellkasi lökést a mellcsont alsó felén, a mentésirányító útmutatása szerint. Ha kell, válts az 5 hátba ütés és az 5 mellkasi lökés között. Állj meg, ha az akadály megszűnik.</li>
+        <li>Ha nem reagál, kezdd meg a csecsemő-újraélesztést a mentésirányító utasításai szerint.</li>
+      </ol>
+      <p class="alert">Csecsemőnél ne végezz hasi lökést, és ne nyúlj vakon a szájába.</p>
+      <p class="refs"><a href="https://egeszsegvonal.gov.hu/egeszseg-a-z/l-ly/legutakba-kerulo-idegentest.html" target="_blank" rel="noopener noreferrer">Egészségvonal · Félrenyelés csecsemőnél</a>
+        <a href="https://www.erc.edu/media/03xnpjmj/gl2025-09-pls-e.pdf#page=16" target="_blank" rel="noopener noreferrer">ERC képes útmutató (2025)</a></p>
+    </article>
+    <article class="topic danger" id="verzes" data-search="vérzés vér erős vérzés vérzik vágás seb szúrás külső vérzés">
+      <span class="label">Azonnali segítség</span>
+      <h2>Erős vérzés</h2>
+      <ol class="steps">
+        <li><strong>Nyomd erősen, folyamatosan a sebet.</strong> Használj steril gézt vagy tiszta ruhát, ha kéznél van. Kérj meg valakit, hogy hívja a 112-t. Ha egyedül vagy, hangosítsd ki a telefont.</li>
+        <li>Tartsd fenn a nyomást. Ha a kötés átázik, az eredeti réteget hagyd a helyén, és folytasd a nyomást.</li>
+        <li>Ha tárgy áll ki a sebből, hagyd benne. A tárgy körül nyomj, magát a tárgyat ne nyomd befelé.</li>
+      </ol>
+      <p class="refs"><a href="https://www.mentok.hu/ha-baj-van/mit-tegyen-mig-megerkezik-a-mento/" target="_blank" rel="noopener noreferrer">OMSZ · Vérzéscsillapítás</a>
+        <a href="https://www.redcross.org/take-a-class/resources/learn-first-aid/bleeding-life-threatening-external" target="_blank" rel="noopener noreferrer">Vöröskereszt · Erős külső vérzés</a></p>
+    </article>
+    <article class="topic" id="eges" data-search="égési sérülés kiömlött forró víz forrázás gőz égési hólyag leforrázta">
+      <span class="label">Forró tárgy, víz vagy gőz</span>
+      <h2>Égés vagy forrázás</h2>
+      <ol class="steps">
+        <li><strong>Hűtsd az égett bőrt hűvös folyó csapvízzel 20 percig.</strong> Az ép testrészeket tartsd melegen, különösen kisgyermeknél.</li>
+        <li>Óvatosan vedd le az érintett terület közeléből az ékszert és a laza ruhát. A bőrhöz tapadt ruhát hagyd a helyén.</li>
+        <li>Hűtés után fedd le lazán tiszta, nem tapadó kötéssel. Jeget, krémet vagy zsiradékot ne tegyél rá. A hólyagokat hagyd épen.</li>
+      </ol>
+      <p class="alert">Nagy vagy mély égésnél, légzési nehézségnél, illetve áram vagy vegyszer okozta sérülésnél hívd a 112-t. Arcon, kézen, lábon vagy nemi szerven lévő égésnél kérj sürgős orvosi ellátást.</p>
+      <p class="refs"><a href="https://egeszsegvonal.gov.hu/egeszseg-a-z/f/forrazas.html" target="_blank" rel="noopener noreferrer">Egészségvonal · Forrázás</a>
+        <a href="https://www.nhs.uk/conditions/burns-and-scalds/" target="_blank" rel="noopener noreferrer">NHS · Égési sérülések</a></p>
+    </article>
+    <article class="topic danger" id="mergezes" data-search="mérgezés vegyszer gyógyszer lenyelte tisztítószer szén monoxid gáz füst hánytatás toxikológia">
+      <span class="label">Vegyszer, gyógyszer vagy mérgező gáz</span>
+      <h2>Mérgezés gyanúja</h2>
+      <p class="alert">Eszméletlenség, légzési nehézség, görcs vagy szén-monoxid gyanúja esetén hívd a 112-t.</p>
+      <ol class="steps">
+        <li>Gáz gyanújánál menj friss levegőre, és onnan telefonálj. Mérgező gázzal telt helyiségbe ne menj vissza.</li>
+        <li>Lenyelésnél ne hánytasd. Étel, ital vagy gyógyszer adásáról kövesd a szakember utasítását.</li>
+        <li>Ha biztonságosan elérhető, készítsd elő a szer csomagolását. Mondd el, mit, mikor és körülbelül mennyit nyelhetett le, és milyen tünetei vannak.</li>
+      </ol>
+      <p class="gap">A mérgezéssel kapcsolatos sürgős teendőkről az ETTSZ éjjel-nappal ad tájékoztatást.</p>
+      <div class="actions gap"><a class="btn soft" href="tel:0680201199">ETTSZ hívása · 06 80 201 199</a></div>
+      <p class="refs"><a href="https://nngyk.gov.hu/hu/egeszsegugyi-toxikologiai-tajekoztato-szolgalat/ettsz-informacioszolgaltatas.html" target="_blank" rel="noopener noreferrer">NNGYK · Toxikológiai tájékoztatás</a>
+        <a href="https://egeszsegvonal.gov.hu/egeszseg-a-z/m/mergezo-gazok.html" target="_blank" rel="noopener noreferrer">Egészségvonal · Mérgező gázok</a>
+        <a href="https://egeszsegvonal.gov.hu/maradj-egeszseges/egeszseges-kornyezet/otthon/veszelyes-anyagok-az-otthonunkban.html" target="_blank" rel="noopener noreferrer">Egészségvonal · Otthoni mérgezések</a></p>
+    </article>
+    <article class="topic" id="gorcs" data-search="görcs roham epilepszia rángatózik eszméletvesztés görcsroham">
+      <span class="label">Hirtelen rosszullét</span>
+      <h2>Görcsroham</h2>
+      <ol class="steps">
+        <li>Maradj mellette. Nézd meg, mikor kezdődött. Húzd el a körülötte lévő veszélyes tárgyakat, és tegyél valami puhát a feje alá.</li>
+        <li>Ne fogd le, és ne tegyél semmit a szájába. A roham után ellenőrizd a légzését, és ha normálisan lélegzik, óvatosan fordítsd oldalára. Ha nincs normális légzés, hívd a 112-t és kezdd meg az újraélesztést.</li>
+      </ol>
+      <p class="alert">Hívd a 112-t, ha ez az első vagy ismeretlen eredetű rohama, 5 percig tart vagy tovább, újabb roham kezdődik, megsérült, nem tér magához, illetve ha várandós, cukorbeteg vagy magas láza van.</p>
+      <p class="refs"><a href="https://egeszsegvonal.gov.hu/egeszseg-a-z/e-e/epilepszias-roham.html" target="_blank" rel="noopener noreferrer">Egészségvonal · Teendők rohamnál</a></p>
+    </article>
+    <article class="topic" id="orrverzes" data-search="orrból vérzik eleredt az orra orr vérzés orrszárny orrvérzés">
+      <span class="label">Otthoni ellátás</span>
+      <h2>Orrvérzés</h2>
+      <ol class="steps">
+        <li>Ülj le, és hajtsd a fejed kissé előre. Lélegezz a szádon.</li>
+        <li>Szorítsd össze az orrod puha részét 10–15 percig, megszakítás nélkül. A fejed előre maradjon, hogy a vér ne a torkodba folyjon.</li>
+      </ol>
+      <p class="gap">Kérj sürgős orvosi segítséget, ha 15 perc után is vérzik, nagyon erős a vérzés, fejre mért ütés előzte meg, véralvadásgátlót szedsz, vagy 2 évesnél fiatalabb gyermekről van szó. Súlyos légzési nehézségnél hívd a 112-t.</p>
+      <p class="refs"><a href="https://egeszsegvonal.gov.hu/egeszseg-a-z/o-o/orrverzes.html" target="_blank" rel="noopener noreferrer">Egészségvonal · Orrvérzés</a></p>
+    </article>
+    <article class="topic" id="segelyhivas" data-search="112 segélyhívás mentők diszpécser mentésirányító cím segítség szám">
+      <span class="label">Segélyhívás</span>
+      <h2>Mit mondjak a 112-n?</h2>
+      <ol class="steps">
+        <li>Mondd el a pontos helyszínt. A település, cím, emelet, kapucsengő és a megközelítés is segíthet.</li>
+        <li>Mondd el röviden, mi történt, hány sérült van, és reagálnak-e vagy lélegeznek-e.</li>
+        <li>Add meg a neved és a telefonszámod. Maradj a vonalban, és kövesd az utasításokat.</li>
+      </ol>
+      <p class="refs"><a href="https://www.mentok.hu/ha-baj-van/ki-es-mikor-hivhat-mentot/" target="_blank" rel="noopener noreferrer">OMSZ · A mentőhívás menete</a>
+        <a href="https://www.police.hu/hu/112" target="_blank" rel="noopener noreferrer">Rendőrség · 112</a></p>
+    </article>
+    <section class="panel" aria-labelledby="kit-title">
+      <h2 id="kit-title">Mi van az elsősegélydobozban?</h2>
+      <div class="kit" id="kit">
+        <label class="check"><input type="checkbox" value="gauze">Steril gézlap és fedőkötés</label>
+        <label class="check"><input type="checkbox" value="bandage">Rögzítő pólya</label>
+        <label class="check"><input type="checkbox" value="plasters">Sebtapasz és ragtapasz</label>
+        <label class="check"><input type="checkbox" value="gloves">Egyszer használatos kesztyű</label>
+        <label class="check"><input type="checkbox" value="scissors">Olló</label>
+        <label class="check"><input type="checkbox" value="cloth">Háromszögletű kendő</label>
+      </div>
+      <p class="status" id="kit-status" role="status"></p>
+      <p class="muted gap">A kipipált lista ebben a böngészőben marad.</p>
+      <p class="refs"><a href="https://egeszsegvonal.gov.hu/egeszseg-a-z/e-e/elsosegelycsomag.html" target="_blank" rel="noopener noreferrer">Egészségvonal · Elsősegélycsomag</a></p>
+    </section>
+    <footer class="muted">A leírások alaplépéseket foglalnak össze. Segélyhíváskor a mentésirányító utasításait kövesd.</footer>
+  </main>
+  <script>
+  'use strict';
+  const search=document.getElementById('search');
+  const cards=[...document.querySelectorAll('.topic')];
+  const jumps=[...document.querySelectorAll('#jump a')];
+  const checks=[...document.querySelectorAll('#kit input[type="checkbox"]')];
+  const checklistKey='gyuszi-app-center.elsosegely.kit.v1';
+  const normalize=(text)=>text.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLocaleLowerCase('hu-HU');
+
+  function matches(text,query) {
+    const value=normalize(text);
+    return normalize(query).trim().split(/\s+/).every((part)=>value.includes(part));
+  }
+
+  function filter() {
+    const query=search.value.trim();
+    const ids=new Set();
+    for(const card of cards){
+      const label=card.querySelector('h2').textContent;
+      const show=!query||matches(label+' '+card.dataset.search,query);
+      card.hidden=!show;
+      if(show)ids.add(card.id);
+    }
+    for(const anchor of jumps)anchor.parentElement.hidden=!ids.has(anchor.hash.slice(1));
+    document.getElementById('empty').hidden=ids.size>0;
+    document.getElementById('search-status').textContent=query?ids.size+' találat':'';
+  }
+
+  function loadChecklist() {
+    try {
+      const values=JSON.parse(localStorage.getItem(checklistKey)??'[]');
+      return new Set(Array.isArray(values)?values:[]);
+    }catch{return new Set();}
+  }
+
+  function updateChecklist(save=false) {
+    const checked=checks.filter((item)=>item.checked).map(({value})=>value);
+    const status=document.getElementById('kit-status');
+    status.textContent=checked.length?checked.length+' / '+checks.length+' tétel kipipálva.':'';
+    if(!save)return;
+    try{localStorage.setItem(checklistKey,JSON.stringify(checked));}
+    catch{status.textContent='A lista látszik, de a böngésző nem engedte tartósan menteni.';}
+  }
+
+  function focusTopic(card) {
+    const title=card.querySelector('h2');
+    title.tabIndex=-1;
+    title.focus();
+  }
+
+  const stored=loadChecklist();
+  for(const item of checks){
+    item.checked=stored.has(item.value);
+    item.addEventListener('change',()=>updateChecklist(true));
+  }
+  updateChecklist();
+  search.addEventListener('input',filter);
+  search.addEventListener('keydown',(event)=>{
+    if(event.key!=='Enter')return;
+    const first=cards.find((card)=>!card.hidden);
+    if(!first)return;
+    event.preventDefault();focusTopic(first);
+  });
+  for(const jump of jumps)jump.addEventListener('click',()=>{
+    const card=document.getElementById(jump.hash.slice(1));
+    if(card)focusTopic(card);
+  });
+  document.getElementById('print').addEventListener('click',()=>window.print());
+  </script>
+</body>
+</html>
