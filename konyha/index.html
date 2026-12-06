@@ -192,6 +192,11 @@
     }
     .shared-tools form { margin-top: 10px; }
     .shared-tools .button { text-decoration: none; }
+    .sms-fields { margin-top: 12px; }
+    .sms-details { margin-top: 12px; }
+    .sms-details summary { padding: 8px 0; color: var(--green); font-weight: 650; cursor: pointer; }
+    #sms-open { text-decoration: none; }
+    #sms-open[aria-disabled=true] { opacity: .48; cursor: default; }
 
     @media (max-width: 760px) {
       .layout { grid-template-columns: minmax(0, 1fr); }
@@ -319,7 +324,10 @@
       <section class="panel section" id="bevasarlas" aria-labelledby="shopping-title">
         <header class="panel-head">
           <h2 id="shopping-title">Bevásárlólista</h2>
-          <button class="button quiet" type="button" id="send-local">Lista küldése</button>
+          <div class="week-controls">
+            <button class="button quiet" type="button" id="send-local">Lista küldése</button>
+            <button class="button text" type="button" id="open-sms-settings">Családi telefonszámok</button>
+          </div>
         </header>
         <details class="shared-tools" id="shared-shopping">
           <summary>Közös bevásárlólista</summary>
@@ -357,6 +365,66 @@
     <p class="privacy">Az adatok ebben a böngészőben maradnak. Másik eszközön külön lista indul.</p>
     <noscript><p class="storage-warning">A készlet és a bevásárlólista használatához engedélyezd a JavaScriptet a böngészőben.</p></noscript>
   </main>
+
+  <dialog id="sms-dialog" aria-labelledby="sms-title">
+    <div class="dialog-head">
+      <h2 id="sms-title">Bevásárlólista küldése</h2>
+      <form method="dialog"><button class="button quiet" type="submit">Bezárás</button></form>
+    </div>
+    <div class="fields sms-fields">
+      <label class="field">Címzett
+        <select id="sms-recipient">
+          <option value="other">Másik szám</option>
+          <option value="husband">Férj</option>
+          <option value="wife">Feleség</option>
+          <option value="child">Gyerek</option>
+        </select>
+      </label>
+      <label class="field">Telefonszám
+        <input id="sms-number" type="tel" inputmode="tel" autocomplete="tel" maxlength="28"
+          placeholder="+36 … vagy 06 …" aria-describedby="sms-format">
+      </label>
+    </div>
+    <p class="heading-detail" id="sms-format">Magyar számot +36-tal vagy 06-tal is megadhatsz.</p>
+    <div class="actions">
+      <button class="button quiet" id="sms-save" type="button" hidden>Szám megjegyzése</button>
+      <button class="button text" id="sms-remove" type="button" hidden>Mentett szám törlése</button>
+    </div>
+    <div class="actions">
+      <a class="button" id="sms-open" aria-disabled="true">SMS megnyitása</a>
+      <button class="button quiet" id="sms-copy" type="button">Szöveg másolása</button>
+      <button class="button text" id="sms-other" type="button">Másik üzenetküldő</button>
+    </div>
+    <p class="heading-detail" id="sms-apple-note" hidden>iPhone-on másold a lista szövegét, majd illeszd be a megnyíló üzenetbe.</p>
+    <p class="heading-detail" id="sms-message" role="status"></p>
+    <details class="sms-details" id="sms-preview">
+      <summary>Üzenet előnézete</summary>
+      <label class="field">Az SMS szövege <textarea id="sms-text" rows="4" readonly></textarea></label>
+    </details>
+  </dialog>
+
+  <dialog id="sms-settings" aria-labelledby="sms-settings-title">
+    <form id="sms-settings-form">
+      <div class="dialog-head">
+        <h2 id="sms-settings-title">Családi telefonszámok</h2>
+        <button class="button quiet" id="close-sms-settings" type="button">Mégse</button>
+      </div>
+      <p class="heading-detail">Add meg azok számát, akiknek listát szoktál küldeni. A számok csak ebben a böngészőben mentődnek.</p>
+      <div class="fields sms-fields">
+        <label class="field">Férj
+          <input id="sms-settings-husband" type="tel" inputmode="tel" autocomplete="off" maxlength="28" placeholder="+36 …">
+        </label>
+        <label class="field">Feleség
+          <input id="sms-settings-wife" type="tel" inputmode="tel" autocomplete="off" maxlength="28" placeholder="+36 …">
+        </label>
+        <label class="field">Gyerek
+          <input id="sms-settings-child" type="tel" inputmode="tel" autocomplete="off" maxlength="28" placeholder="+36 …">
+        </label>
+      </div>
+      <div class="actions"><button class="button" type="submit">Számok mentése</button></div>
+      <p class="heading-detail" id="sms-settings-message" role="status"></p>
+    </form>
+  </dialog>
 
   <dialog id="meal-dialog" aria-labelledby="meal-dialog-title">
     <form id="meal-form">
@@ -449,6 +517,8 @@
 
     const storageKey = 'gyuszi-app-center.konyha.v1';
     const sharedUrlKey = 'gyuszi-app-center.konyha.kozos-lista';
+    const smsContactsKey = 'gyuszi-app-center.konyha.sms-cimzettek';
+    const smsRoles = ['husband', 'wife', 'child'];
     const dayInMs = 86_400_000;
     const dateFormat = new Intl.DateTimeFormat('hu-HU', { month: 'short', day: 'numeric' });
     const weekdayFormat = new Intl.DateTimeFormat('hu-HU', { weekday: 'long' });
@@ -733,6 +803,9 @@
     let statusTimeout;
     let state = loadState();
     let sharedUrl = readSharedUrl();
+    let shoppingDraft = null;
+    let smsContacts = {};
+    let smsSettingsBefore = {};
 
     function dateAfter(days) {
       return dateOffset(dateString(new Date()), days);
@@ -1571,11 +1644,148 @@
       }
     }
 
-    async function sendShopping(items, title) {
+    function shoppingMessage(items, title) {
+      const rows = items.map(({ name, quantity }) => '- ' + name + (quantity ? ' – ' + quantity : ''));
+      return [title, '', ...rows].join('\n');
+    }
+
+    function normalizeSmsNumber(raw) {
+      let number = raw.trim().replace(/[\s().\/-]/g, '');
+      if (number.startsWith('00')) number = '+' + number.slice(2);
+      else if (number.startsWith('06')) number = '+36' + number.slice(2);
+      if (number.startsWith('+36') && !/^\+36[1-9]\d{7,11}$/.test(number)) return '';
+      return /^\+[1-9]\d{7,14}$/.test(number) ? number : '';
+    }
+
+    function smsNumberOnly(device) {
+      return /iPhone|iPad|iPod/i.test(device.userAgent)
+        || (/Macintosh/i.test(device.userAgent) && device.maxTouchPoints > 1);
+    }
+
+    function smsLink(number, text, recipientOnly) {
+      if (recipientOnly) return 'sms:' + number;
+      const body = encodeURIComponent(text).replace(/[!'()*]/g, (char) => '%' + char.charCodeAt(0).toString(16).toUpperCase());
+      return 'sms:' + number + '?body=' + body;
+    }
+
+    function readSmsContacts() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(smsContactsKey) ?? '{}');
+        return Object.fromEntries(smsRoles.flatMap((role) => {
+          const number = typeof saved?.[role] === 'string' ? normalizeSmsNumber(saved[role]) : '';
+          return number ? [[role, number]] : [];
+        }));
+      } catch {
+        return {};
+      }
+    }
+
+    function writeSmsContacts(contacts) {
+      localStorage.setItem(smsContactsKey, JSON.stringify(contacts));
+      smsContacts = contacts;
+    }
+
+    function syncSmsDialog() {
+      const role = byId('sms-recipient').value;
+      const number = normalizeSmsNumber(byId('sms-number').value);
+      const link = byId('sms-open');
+      if (number && shoppingDraft) {
+        link.href = smsLink(number, shoppingDraft.text, smsNumberOnly(navigator));
+        link.setAttribute('aria-disabled', 'false');
+      } else {
+        link.removeAttribute('href');
+        link.setAttribute('aria-disabled', 'true');
+      }
+      const save = byId('sms-save');
+      save.hidden = !smsRoles.includes(role);
+      save.disabled = !number || number === smsContacts[role];
+      byId('sms-remove').hidden = !smsContacts[role];
+    }
+
+    function openSmsDialog(items, title) {
       if (!items.length) return;
-      const rows = items.map(({ name, quantity }) => '• ' + name + (quantity ? ' – ' + quantity : ''));
-      const text = [title, '', ...rows].join('\n');
-      await shareOrCopy({ title, text }, text, 'A lista a vágólapon van. Illeszd be egy üzenetbe.');
+      const text = shoppingMessage(items, title);
+      shoppingDraft = { title, text };
+      smsContacts = readSmsContacts();
+      byId('sms-recipient').value = 'other';
+      byId('sms-number').value = '';
+      byId('sms-title').textContent = title + ' küldése';
+      byId('sms-message').textContent = '';
+      byId('sms-text').value = text;
+      byId('sms-preview').open = false;
+      byId('sms-apple-note').hidden = !smsNumberOnly(navigator);
+      syncSmsDialog();
+      byId('sms-dialog').showModal();
+      byId('sms-recipient').focus();
+    }
+
+    function updateSmsContact(remove = false) {
+      const role = byId('sms-recipient').value;
+      const number = normalizeSmsNumber(byId('sms-number').value);
+      if (!smsRoles.includes(role) || (!remove && !number)) return;
+      const contacts = readSmsContacts();
+      if (remove) delete contacts[role];
+      else contacts[role] = number;
+      try {
+        writeSmsContacts(contacts);
+        byId('sms-number').value = remove ? '' : number;
+        byId('sms-message').textContent = remove
+          ? 'A szám törölve ebből a böngészőből.'
+          : 'A szám mentve ebben a böngészőben.';
+        syncSmsDialog();
+        if (remove) byId('sms-number').focus();
+      } catch {
+        byId('sms-message').textContent = 'A böngésző nem engedte a szám mentését. Az egyszeri SMS megnyitható.';
+      }
+    }
+
+    function openSmsSettings() {
+      smsSettingsBefore = readSmsContacts();
+      for (const role of smsRoles) {
+        const field = byId('sms-settings-' + role);
+        field.value = smsSettingsBefore[role] ?? '';
+        field.setCustomValidity('');
+      }
+      byId('sms-settings-message').textContent = '';
+      byId('sms-settings').showModal();
+      byId('sms-settings-husband').focus();
+    }
+
+    function saveSmsSettings(event) {
+      event.preventDefault();
+      const contacts = readSmsContacts();
+      for (const role of smsRoles) {
+        const field = byId('sms-settings-' + role);
+        const number = normalizeSmsNumber(field.value);
+        if (field.value.trim() && !number) {
+          field.setCustomValidity('Add meg a teljes telefonszámot, előhívóval együtt.');
+          field.reportValidity();
+          return;
+        }
+        if (number === (smsSettingsBefore[role] ?? '')) continue;
+        if (number) contacts[role] = number;
+        else delete contacts[role];
+      }
+      try {
+        writeSmsContacts(contacts);
+        byId('sms-settings').close();
+        announce('A családi számok mentve ebben a böngészőben.');
+      } catch {
+        byId('sms-settings-message').textContent = 'A böngésző nem engedte a számok mentését.';
+      }
+    }
+
+    async function copySmsText() {
+      const status = byId('sms-message');
+      try {
+        await navigator.clipboard.writeText(shoppingDraft.text);
+        status.textContent = 'A lista szövege a vágólapon van.';
+      } catch {
+        byId('sms-preview').open = true;
+        byId('sms-text').focus();
+        byId('sms-text').select();
+        status.textContent = 'A kijelölt szöveget kézzel is átmásolhatod.';
+      }
     }
 
     async function shareOrCopy(data, fallback, confirmation) {
@@ -1599,8 +1809,30 @@
     byId('shared-disconnect').addEventListener('click', () => storeSharedUrl(''));
     byId('copy-shared-local').addEventListener('click', () => copyShopping(state.shopping.filter(({ checked }) => !checked)));
     byId('copy-shared-today').addEventListener('click', () => copyShopping(suppliesFor(suggestionsForToday()).missing));
-    byId('send-local').addEventListener('click', () => sendShopping(state.shopping.filter(({ checked }) => !checked), 'Bevásárlólista'));
-    byId('send-today').addEventListener('click', () => sendShopping(suppliesFor(suggestionsForToday()).missing, 'Mai bevásárlólista'));
+    byId('send-local').addEventListener('click', () => openSmsDialog(state.shopping.filter(({ checked }) => !checked), 'Bevásárlólista'));
+    byId('send-today').addEventListener('click', () => openSmsDialog(suppliesFor(suggestionsForToday()).missing, 'Mai bevásárlólista'));
+    byId('sms-recipient').addEventListener('change', () => {
+      byId('sms-number').value = smsContacts[byId('sms-recipient').value] ?? '';
+      byId('sms-message').textContent = '';
+      syncSmsDialog();
+    });
+    byId('sms-number').addEventListener('input', () => {
+      byId('sms-message').textContent = byId('sms-number').value && !normalizeSmsNumber(byId('sms-number').value)
+        ? 'Add meg a teljes telefonszámot, előhívóval együtt.' : '';
+      syncSmsDialog();
+    });
+    byId('sms-save').addEventListener('click', () => updateSmsContact());
+    byId('sms-remove').addEventListener('click', () => updateSmsContact(true));
+    byId('open-sms-settings').addEventListener('click', openSmsSettings);
+    byId('close-sms-settings').addEventListener('click', () => byId('sms-settings').close());
+    byId('sms-settings-form').addEventListener('submit', saveSmsSettings);
+    byId('sms-settings-form').addEventListener('input', (event) => event.target.setCustomValidity(''));
+    byId('sms-copy').addEventListener('click', copySmsText);
+    byId('sms-other').addEventListener('click', () => {
+      const { title, text } = shoppingDraft;
+      byId('sms-dialog').close();
+      shareOrCopy({ title, text }, text, 'A lista a vágólapon van. Illeszd be egy üzenetbe.');
+    });
     byId('send-shared-link').addEventListener('click', () => {
       if (sharedUrl) shareOrCopy({ title: 'Közös bevásárlólista', url: sharedUrl }, sharedUrl, 'A közös lista linkje a vágólapon van.');
     });
