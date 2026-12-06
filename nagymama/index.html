@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Egyszerű napi jelentkezés és családi hívás nagy gombokkal.">
+  <title>Nagymama Figyelő · GYUSZI APP CENTER</title>
+  <style>
+    :root {
+      color-scheme:light; --bg:#f4f4ec; --paper:#fff; --ink:#24352e; --muted:#465850;
+      --dark:#1d4437; --green:#245446; --soft:#e6f0e9; --line:#ccd9cf; --gold:#ffe5af;
+      --urgent:#9b2924; --call:#1d5595; font:18px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; color:var(--ink); background:var(--bg); }
+    h1,h2,h3,p,dl,dd { margin:0; }
+    a { color:inherit; }
+    button,input,select,textarea { font:inherit; }
+    :focus-visible { outline:3px solid #aa5e13; outline-offset:3px; }
+    .wrap { width:min(820px,calc(100% - 32px)); margin-inline:auto; }
+    .mast { padding:18px 0 23px; color:white; background:var(--dark); }
+    .home { color:var(--gold); font-size:.78rem; font-weight:750; letter-spacing:.075em; text-decoration:none; }
+    .mast-row,.row,.actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px; }
+    .mast-row,.row { justify-content:space-between; }
+    .mast-row { margin-top:12px; }
+    h1 { font-size:clamp(1.95rem,5vw,3rem); line-height:1.07; letter-spacing:-.036em; }
+    h2 { font-size:1.25rem; }
+    h3 { font-size:1.03rem; }
+    main { padding-block:15px 26px; }
+    .panel,.demo,.status-card { border:1px solid var(--line); background:var(--paper); border-radius:12px; padding:13px; margin-bottom:11px; }
+    .demo { color:#413b28; background:#fff3d8; border-color:#e4c891; }
+    .status-card { background:#e9f2e9; border-color:#bfd2c3; }
+    .status-card[data-kind=call],.status-card[data-kind=due] { background:#fff0d6; border-color:#dfc893; }
+    .status-card[data-kind=unwell] { background:#fae9e5; border-color:#dfbcb6; }
+    .btn { display:inline-flex; min-height:48px; align-items:center; justify-content:center;
+      padding:7px 12px; border:1px solid transparent; border-radius:9px; font-weight:730;
+      background:var(--green); color:#fff; cursor:pointer; text-decoration:none; }
+    .btn:hover { filter:brightness(.91); }
+    .btn.gold { background:var(--gold); color:#392c15; }
+    .btn.soft { background:var(--soft); color:var(--dark); }
+    .btn.quiet { background:white; border-color:var(--line); color:var(--ink); }
+    .btn.urgent { background:var(--urgent); color:white; }
+    .btn.blue { background:var(--call); color:white; }
+    .btn:disabled { opacity:.58; cursor:default; }
+    .big-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:10px; }
+    .big-actions > .btn { min-height:70px; font-size:clamp(1.04rem,3vw,1.3rem); }
+    .slots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:8px; }
+    .slot { display:block; min-width:0; text-align:left; font-size:.86rem; padding:6px 8px; }
+    .slot span { display:block; }
+    .slot[aria-pressed=true] { border-color:var(--green); background:#dcece1; }
+    .status { color:var(--green); margin-bottom:7px; }
+    .status:empty { margin:0; }
+    .emergency { border-color:#e0c3be; }
+    .emergency .btn { font-size:1.16rem; }
+    .subtle { color:var(--muted); font-size:.88rem; }
+    .gap { margin-top:7px; }
+    .list { margin:0; padding:0; list-style:none; }
+    .list li { border-top:1px solid var(--line); padding-block:7px; overflow-wrap:anywhere; }
+    .list li:first-child { border-top:0; }
+    .empty { border:1px dashed #b1c2b6; border-radius:8px; padding:10px; margin-top:7px; color:var(--muted); }
+    details summary { cursor:pointer; font-weight:720; padding-block:4px; }
+    dialog { width:min(530px,calc(100% - 20px)); max-height:calc(100% - 20px); overflow:auto;
+      border:1px solid var(--line); border-radius:12px; padding:14px; color:var(--ink); background:var(--paper); }
+    dialog::backdrop { background:#172a21af; }
+    .field { font-weight:665; display:grid; gap:3px; margin-block:8px; }
+    input,select,textarea { width:100%; min-width:0; min-height:46px; padding:7px 9px;
+      border:1px solid #aebdb4; border-radius:8px; color:var(--ink); background:#fff; }
+    textarea { min-height:105px; resize:vertical; }
+    .check { display:flex; align-items:center; gap:8px; }
+    input[type=checkbox] { width:20px; min-height:0; height:20px; accent-color:var(--green); }
+    .error { color:var(--urgent); font-size:.9rem; margin-block:6px; }
+    .error:empty { margin:0; }
+    footer { margin-top:13px; }
+    @media(max-width:500px) { .wrap { width:calc(100% - 22px); } .big-actions { grid-template-columns:minmax(0,1fr); } .btn { min-height:50px; } .slot { padding-inline:5px; } }
+  </style>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap">
+      <a class="home" href="../">← GYUSZI APP CENTER</a>
+      <div class="mast-row"><h1>Nagymama Figyelő</h1><button class="btn gold" id="workspace" type="button">Saját nézet</button></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <p class="status" id="status" role="status"></p>
+    <aside class="demo" id="demo"><strong>Kipróbálható minta.</strong> A mintanévjegyekhez nem tartozik telefonszám.</aside>
+    <section class="status-card" id="check-card" aria-labelledby="check-title">
+      <h2 id="check-title">Mai jelentkezés</h2>
+      <p class="gap" role="status"><strong id="today-status"></strong></p>
+      <p class="subtle" id="today-details"></p>
+      <div class="slots" id="slots" aria-label="A három jelentkezési időpont"></div>
+      <div class="big-actions">
+        <button class="btn" type="button" id="ok">Jól vagyok</button>
+        <button class="btn blue" type="button" id="request">Hívjál fel</button>
+        <button class="btn urgent" type="button" id="unwell">Rosszul vagyok</button>
+      </div>
+      <p class="subtle gap">Az üzenetet az SMS-alkalmazásban tudod elküldeni.</p>
+    </section>
+    <section class="panel" aria-labelledby="family-title">
+      <div class="row"><h2 id="family-title">Család hívása</h2><button class="btn soft" type="button" id="contacts">Telefonszámok</button></div>
+      <div id="quick-call" class="gap"></div>
+    </section>
+    <section class="panel emergency" aria-labelledby="emergency-title">
+      <div class="row">
+        <div><h2 id="emergency-title">Sürgős veszélyhelyzet</h2><a class="subtle" href="https://www.police.hu/hu/112" target="_blank" rel="noopener noreferrer">Tájékoztató a 112-ről</a></div>
+        <a class="btn urgent" href="tel:112" aria-label="112 segélyhívó tárcsázása">112 hívása</a>
+      </div>
+    </section>
+    <section class="panel" aria-label="Jelzési napló és beállítás">
+      <div class="row">
+        <details id="history"><summary>Korábbi jelzések</summary><ul class="list gap" id="history-list"></ul></details>
+        <button class="btn quiet" type="button" id="settings">Beállítások</button>
+      </div>
+      <button class="btn soft gap" type="button" id="calendar">Emlékeztetők a telefon naptárába</button>
+      <p class="subtle gap">A letöltött fájlt nyisd meg a naptárban, és add hozzá a három napi emlékeztetőt. A hangjelzés a naptár értesítési beállításától függ.</p>
+    </section>
+    <footer class="subtle">A napló és a mentett telefonszámok ebben a böngészőben maradnak.</footer>
+  </main>
+  <dialog id="notify-dialog" aria-labelledby="notify-title">
+    <div class="row"><h2 id="notify-title">Jelzés a családnak</h2><button class="btn quiet" type="button" data-close>Bezárás</button></div>
+    <p class="subtle gap" id="notify-note"></p>
+    <label class="field" for="recipient">Kinek küldöd?<select id="recipient"></select></label>
+    <label class="field" for="message">Üzenet<textarea id="message" maxlength="400"></textarea></label>
+    <div class="actions"><a class="btn" id="sms" hidden>SMS megnyitása</a>
+      <a class="btn blue" id="notify-call" hidden>Családtag hívása</a>
+      <button class="btn soft" type="button" id="copy">Üzenet másolása</button>
+      <button class="btn soft" type="button" id="notify-add" hidden>Telefonszám megadása</button>
+    </div>
+    <p class="gap" id="notify-emergency" hidden><a href="tel:112">Sürgős veszélyhelyzetben hívd a 112-t</a></p>
+    <p id="notify-status" class="subtle gap" role="status"></p>
+  </dialog>
+  <dialog id="contact-list-dialog" aria-labelledby="contact-list-title">
+    <div class="row"><h2 id="contact-list-title">Mentett családtagok</h2><button class="btn quiet" type="button" data-close>Bezárás</button></div>
+    <ul class="list gap" id="contact-list"></ul>
+    <button class="btn gap" type="button" id="add-contact">Új telefonszám</button>
+  </dialog>
+  <dialog id="contact-dialog" aria-labelledby="contact-title">
+    <form id="contact-form">
+      <div class="row"><h2 id="contact-title">Telefonszám mentése</h2><button class="btn quiet" type="button" id="contact-cancel">Mégse</button></div>
+      <label class="field">Családtag neve<input id="name" maxlength="80" required></label>
+      <label class="field">Telefonszám<input type="tel" id="phone" maxlength="36" placeholder="+36 …" required></label>
+      <label class="field check"><input type="checkbox" id="primary">Ő legyen a gyorshívásnál</label>
+      <p class="error" id="contact-error" role="status"></p>
+      <div class="actions"><button class="btn" type="submit">Mentés</button><button class="btn urgent" id="delete-contact" type="button" hidden>Törlés</button></div>
+    </form>
+  </dialog>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form">
+      <div class="row"><h2 id="settings-title">Beállítások</h2><button class="btn quiet" type="button" data-close>Mégse</button></div>
+      <label class="field">Hogyan írjuk alá az üzenetet?<input id="signature" maxlength="60" placeholder="Például Nagyi"></label>
+      <label class="field">Reggeli jelentkezés<input type="time" id="time-morning" required></label>
+      <label class="field">Déli jelentkezés<input type="time" id="time-noon" required></label>
+      <label class="field">Esti jelentkezés<input type="time" id="time-evening" required></label>
+      <p class="subtle">Ha már elmentetted az emlékeztetőket a telefon naptárába, a módosított időpontokat ott is írd át.</p>
+      <p class="error" id="settings-error" role="status"></p>
+      <button class="btn gap" type="submit">Mentés</button>
+    </form>
+  </dialog>
+  <script>
+  'use strict';
+  const key='gyuszi-app-center.nagymama.v1';
+  const timeZone='Europe/Budapest';
+  const byId=(id)=>document.getElementById(id);
+  const read=(id)=>byId(id).value.trim();
+  const report=(text)=>{byId('status').textContent=text;};
+  const mathDate=(value)=>new Date(value+'T12:00:00Z');
+  const clockFormat=new Intl.DateTimeFormat('sv-SE',{
+    timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',
+  });
+  const dayFormat=new Intl.DateTimeFormat('hu-HU',{dateStyle:'long',timeZone:'UTC'});
+  const slots=[{id:'morning',label:'Reggel',event:'Reggeli'},{id:'noon',label:'Délben',event:'Déli'},{id:'evening',label:'Este',event:'Esti'}];
+  const labels={ok:'Jól vagyok',call:'Hívjál fel',unwell:'Rosszul vagyok'};
+  const defaultTimes={morning:'08:00',noon:'12:00',evening:'19:00'};
+  const encoder=new TextEncoder();
+  const newId=()=>globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random().toString(36).slice(2);
+  const base=()=>({version:1,profileId:newId(),contacts:[],primary:'',settings:{signature:'',times:{...defaultTimes}},entries:[]});
+  let stored=null;
+  let mine=load();
+  let demo=sample();
+  let showingDemo=stored===null;
+  let manualSlot='';
+  let manualDay='';
+  let manualBasis='';
+  let activeContact=null;
+  let currentNotice=null;
+  let lastRenderedMinute='';
+  const model=()=>showingDemo?demo:mine;
+  const slotFor=(id)=>slots.find((item)=>item.id===id);
+  const primary=(data=model())=>data.contacts.find(({id})=>id===data.primary)??data.contacts[0];
+
+  function current(now=new Date()) {
+    const data=Object.fromEntries(clockFormat.formatToParts(now).filter(({type})=>type!=='literal').map(({type,value})=>[type,value]));
+    return {date:data.year+'-'+data.month+'-'+data.day,time:data.hour+':'+data.minute};
+  }
+
+  function addDays(date,days) {
+    const shifted=mathDate(date);
+    shifted.setUTCDate(shifted.getUTCDate()+days);
+    return shifted.toISOString().slice(0,10);
+  }
+
+  function sample() {
+    const data=base();
+    const day=current().date;
+    data.profileId='minta';
+    data.settings.signature='Nagyi';
+    data.contacts=[{id:'minta-1',name:'Éva (minta)',phone:''},{id:'minta-2',name:'Márk (minta)',phone:''}];
+    data.primary='minta-1';
+    data.entries=[
+      {date:addDays(day,-1),time:'19:04',slot:'evening',kind:'ok'},
+      {date:addDays(day,-1),time:'12:10',slot:'noon',kind:'call'},
+      {date:addDays(day,-1),time:'08:03',slot:'morning',kind:'ok'},
+    ];
+    return data;
+  }
+
+  function load() {
+    try {
+      const raw=localStorage.getItem(key);
+      const data=JSON.parse(raw??'null');
+      if(data?.version===1&&validTimes(data.settings?.times)&&Array.isArray(data.contacts)&&Array.isArray(data.entries)){
+        stored=raw;return data;
+      }
+    }catch{}
+    return base();
+  }
+
+  function validTimes(times) {
+    return Boolean(times&&slots.every(({id})=>/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(times[id]))
+      &&times.morning<times.noon&&times.noon<times.evening);
+  }
+
+  function phoneDial(value) {
+    if(!/^[+0-9\s().-]+$/.test(value))return '';
+    let result=value.replace(/[\s().-]/g,'');
+    if(result.startsWith('00'))result='+'+result.slice(2);
+    if(/^06\d{8,9}$/.test(result))result='+36'+result.slice(2);
+    return /^(?:\+[1-9]\d{6,14}|\d{6,15})$/.test(result)?result:'';
+  }
+
+  function smsUri(phone,text,apple=false) {
+    const number=phoneDial(phone);
+    if(!number)return '';
+    return 'sms:'+number+(apple?'':'?body='+encodeURIComponent(text));
+  }
+
+  function activeSlot(times,now) {
+    return slots.filter(({id})=>times[id]<=now.time).at(-1)?.id??slots[0].id;
+  }
+
+  function selectedSlot(now) {
+    const automatic=activeSlot(model().settings.times,now);
+    return manualSlot&&manualDay===now.date&&manualBasis===automatic?manualSlot:automatic;
+  }
+
+  function createNotice(kind,slot,now,signature) {
+    const phrase={ok:'Jól vagyok.',call:'Kérlek, hívj fel, amikor tudsz.',unwell:'Rosszul vagyok. Kérlek, hívj fel minél előbb.'}[kind];
+    const heading=slotFor(slot).event+' jelentkezés ('+dayFormat.format(mathDate(now.date))+' '+now.time+').';
+    return 'Szia! '+phrase+' '+heading+(signature?' '+signature:'');
+  }
+
+  function record(data,entry) {
+    const existing=data.entries.findIndex(({date,slot})=>date===entry.date&&slot===entry.slot);
+    if(existing<0)data.entries.push(entry);
+    else data.entries[existing]=entry;
+  }
+
+  function commit(change,message) {
+    const next=structuredClone(model());
+    change(next);
+    if(showingDemo)demo=next;
+    else {
+      try {
+        if(localStorage.getItem(key)!==stored)throw new Error('Egy másik lapon változott a napló. Töltsd újra az oldalt.');
+        const raw=JSON.stringify(next);
+        localStorage.setItem(key,raw);
+        stored=raw;
+      }catch(error){
+        if(error.name==='QuotaExceededError'||error.name==='SecurityError')
+          throw new Error('A böngésző nem tudta elmenteni az adatokat.');
+        throw error;
+      }
+      mine=next;
+    }
+    render();report(message);
+  }
+
+  function icsText(text) {
+    return text.replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/[;,]/g,'\\$&');
+  }
+
+  function foldLine(line) {
+    const parts=[];
+    let segment='';
+    let bytes=0;
+    for(const char of line){
+      const length=encoder.encode(char).length;
+      if(bytes+length>75){parts.push(segment);segment=' ';bytes=1;}
+      segment+=char;bytes+=length;
+    }
+    return [...parts,segment].join('\r\n');
+  }
+
+  function makeCalendar(data,stamp=new Date()) {
+    const now=current(stamp);
+    const stampText=stamp.toISOString().replace(/[-:]|\.\d{3}/g,'');
+    const description='Mama, jelentkezz a családnak! Nyisd meg az oldalt: https://gyuszibocfoldi-hue.github.io/gyuszi-app-center/nagymama/';
+    const lines=[
+      'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//GYUSZI APP CENTER//Nagymama Figyelo//HU','CALSCALE:GREGORIAN',
+      'BEGIN:VTIMEZONE','TZID:'+timeZone,
+      'BEGIN:DAYLIGHT','TZOFFSETFROM:+0100','TZOFFSETTO:+0200','TZNAME:CEST','DTSTART:19960331T020000',
+      'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','END:DAYLIGHT',
+      'BEGIN:STANDARD','TZOFFSETFROM:+0200','TZOFFSETTO:+0100','TZNAME:CET','DTSTART:19961027T030000',
+      'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','END:STANDARD','END:VTIMEZONE',
+    ];
+    for(const slot of slots){
+      const time=data.settings.times[slot.id];
+      const date=now.time>=time?addDays(now.date,1):now.date;
+      const start=date.replace(/-/g,'')+'T'+time.replace(':','')+'00';
+      const title=slot.event+' jelentkezés a családnak';
+      lines.push('BEGIN:VEVENT','UID:nagymama-'+data.profileId+'-'+slot.id+'@gyuszibocfoldi-hue.github.io',
+        'DTSTAMP:'+stampText,'DTSTART;TZID='+timeZone+':'+start,'DURATION:PT5M','RRULE:FREQ=DAILY',
+        'SUMMARY:'+icsText(title),'DESCRIPTION:'+icsText(description),
+        'BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:'+icsText('Mama, jelentkezz a családnak!'),
+        'END:VALARM','END:VEVENT');
+    }
+    return [...lines,'END:VCALENDAR'].map(foldLine).join('\r\n')+'\r\n';
+  }
+  function el(tag,text='',style='') {
+    const node=document.createElement(tag);node.textContent=text;
+    if(style)node.className=style;
+    return node;
+  }
+
+  function button(text,run,style='soft',label='') {
+    const node=el('button',text,'btn '+style);node.type='button';
+    if(label)node.setAttribute('aria-label',label);
+    node.addEventListener('click',run);
+    return node;
+  }
+
+  function phoneAnchor(person,text='Hívás',style='blue') {
+    const number=phoneDial(person.phone);
+    if(!number)return null;
+    const node=el('a',text,'btn '+style);
+    node.href='tel:'+number;
+    node.setAttribute('aria-label','Hívás: '+person.name);
+    return node;
+  }
+
+  function option(value,label) {
+    const node=el('option',label);
+    node.value=value;
+    return node;
+  }
+
+  function refreshToday(now=current()) {
+    const data=model();
+    const times=data.settings.times;
+    const active=selectedSlot(now);
+    lastRenderedMinute=now.date+'T'+now.time;
+    const slotEntries=new Map(data.entries.filter(({date})=>date===now.date).map((entry)=>[entry.slot,entry]));
+    const entry=slotEntries.get(active);
+    const due=now.time>=times[active];
+    const status=entry?labels[entry.kind]:due?'Mama, jelentkezz a családnak!':'Következő jelentkezés';
+    const details=slotFor(active).event+' jelentkezés · '+times[active]+(entry?' · Jelzésed ideje: '+entry.time:'');
+    const card=byId('check-card');
+    card.dataset.kind=entry?.kind??(due?'due':'upcoming');
+    if(byId('today-status').textContent!==status)byId('today-status').textContent=status;
+    byId('today-details').textContent=details;
+    const selectedButton=document.activeElement?.dataset?.slot;
+    const controls=slots.map((slot)=>{
+      const saved=slotEntries.get(slot.id);
+      const state=saved?'Jeleztél':now.time<times[slot.id]?'Később':slot.id===activeSlot(times,now)?'Esedékes':'Elmaradt';
+      const control=button('',()=>{
+        const time=current();
+        manualSlot=slot.id;manualDay=time.date;manualBasis=activeSlot(times,time);refreshToday(time);
+      },'quiet slot','Jelentkezés: '+slot.label+' '+times[slot.id]+' · '+state);
+      control.dataset.slot=slot.id;
+      control.setAttribute('aria-pressed',String(slot.id===active));
+      control.append(el('span',slot.label),el('span',times[slot.id]),el('span',state));
+      return control;
+    });
+    byId('slots').replaceChildren(...controls);
+    if(selectedButton)controls.find(({dataset})=>dataset.slot===selectedButton)?.focus();
+  }
+
+  function refreshHistory() {
+    const list=byId('history-list');
+    const entries=[...model().entries].sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,21);
+    if(!entries.length){
+      list.replaceChildren(el('li','Még nincs elmentett jelzés.','subtle'));return;
+    }
+    list.replaceChildren(...entries.map((item)=>{
+      const row=el('li');
+      row.append(el('strong',labels[item.kind]),
+        el('p',dayFormat.format(mathDate(item.date))+' · '+item.time+' · '+slotFor(item.slot).event+' jelzés','subtle'));
+      return row;
+    }));
+  }
+
+  function refreshCall() {
+    const target=byId('quick-call');
+    const person=primary();
+    target.replaceChildren();
+    if(!person){
+      target.append(el('p','Ments el egy családi számot a gyorshíváshoz.','muted'));
+      return;
+    }
+    const link=phoneAnchor(person,person.name+' hívása');
+    if(link)target.append(link);
+    else target.append(el('p',person.name+' · Minta gyorshívás','subtle'));
+  }
+
+  function render() {
+    byId('demo').hidden=!showingDemo;
+    byId('workspace').textContent=showingDemo?'Saját nézet':'Minta megnyitása';
+    refreshToday();refreshCall();refreshHistory();
+  }
+
+  function refreshContacts() {
+    const target=byId('contact-list');
+    const data=model();
+    const list=data.contacts.map((person)=>{
+      const item=el('li');
+      item.append(el('strong',person.name));
+      if(person.phone)item.append(el('p',person.phone,'subtle'));
+      if(person.id===data.primary)item.append(el('p','Gyorshívás','subtle'));
+      const controls=el('div','','actions gap');
+      const link=phoneAnchor(person);
+      if(link)controls.append(link);
+      if(!showingDemo)controls.append(button('Szerkesztés',()=>{
+        byId('contact-list-dialog').close();openContact(person);
+      },'quiet','Szerkesztés: '+person.name));
+      if(controls.children.length)item.append(controls);
+      return item;
+    });
+    target.replaceChildren(...(list.length?list:[el('li','Még nincs mentett telefonszám.','subtle')]));
+    byId('add-contact').hidden=showingDemo;
+  }
+
+  function openContacts() {
+    refreshContacts();
+    byId('contact-list-dialog').showModal();
+  }
+
+  function openContact(person=null) {
+    if(showingDemo)return;
+    activeContact=person;
+    byId('contact-title').textContent=person?'Telefonszám szerkesztése':'Telefonszám mentése';
+    byId('name').value=person?.name??'';
+    byId('phone').value=person?.phone??'';
+    byId('primary').checked=!model().contacts.length||person?.id===model().primary;
+    byId('delete-contact').hidden=!person;
+    byId('contact-error').textContent='';
+    byId('contact-dialog').showModal();
+  }
+
+  function updateNotify() {
+    const person=model().contacts.find(({id})=>byId('recipient').value===id);
+    const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||
+      (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    const text=read('message');
+    const sms=byId('sms');
+    const call=byId('notify-call');
+    const number=person?phoneDial(person.phone):'';
+    sms.hidden=!number||!text;
+    call.hidden=!number||currentNotice.kind==='ok';
+    if(number){
+      if(text)sms.href=smsUri(person.phone,text,apple);
+      else sms.removeAttribute('href');
+      call.href='tel:'+number;
+    }else{
+      sms.removeAttribute('href');call.removeAttribute('href');
+    }
+    byId('notify-note').textContent=showingDemo?'Mintaüzenet. Saját nézetben egy mentett családtagot választhatsz.'
+      :!person?'Az üzenet elkészült. Adj hozzá egy családtagot, vagy másold ki a szöveget.'
+        :apple?'iPhone-on másold az üzenetet, majd illeszd be a megnyíló SMS-be.'
+          :'A telefon üzenetküldője nyílik meg. Ott küldheted el az üzenetet.';
+    byId('notify-add').hidden=showingDemo||Boolean(person);
+    byId('notify-emergency').hidden=currentNotice.kind!=='unwell';
+  }
+
+  function openNotify(notice) {
+    currentNotice=notice;
+    const data=model();
+    const contacts=data.contacts;
+    byId('recipient').replaceChildren(...(contacts.length?contacts.map(({id,name})=>option(id,name)):[option('','Még nincs mentett családtag')]));
+    byId('recipient').value=primary(data)?.id??'';
+    byId('recipient').disabled=!contacts.length;
+    byId('message').value=createNotice(notice.kind,notice.slot,notice,data.settings.signature);
+    byId('notify-status').textContent='';
+    updateNotify();byId('notify-dialog').showModal();
+  }
+  function makeCheckin(kind) {
+    const now=current();
+    const entry={...now,kind,slot:selectedSlot(now)};
+    try {commit((data)=>record(data,entry),'Jelzés rögzítve a naplóban.');}
+    catch(error){report('A jelzés mentése nem sikerült. Az SMS szövege elkészült.');}
+    openNotify(entry);
+  }
+
+  async function copyNotice() {
+    const box=byId('message');
+    const message=box.value.trim();
+    if(!message)return;
+    try {
+      await navigator.clipboard.writeText(message);
+      byId('notify-status').textContent='Üzenet másolva. Beillesztheted az SMS-be.';
+    }catch{
+      box.focus();box.select();
+      byId('notify-status').textContent='A szöveg kijelölve. A telefon Szerkesztés menüjében másolhatod ki.';
+    }
+  }
+
+  function closeContact() {
+    byId('contact-dialog').close();
+    openContacts();
+  }
+
+  function saveContact(event) {
+    event.preventDefault();
+    try {
+      const current=activeContact;
+      const name=read('name');
+      const phone=read('phone');
+      if(!name||!phoneDial(phone))throw new Error('Írd be a nevet és a teljes telefonszámot.');
+      const contact={id:current?.id??newId(),name,phone};
+      const choose=byId('primary').checked;
+      commit((data)=>{
+        if(current)data.contacts=data.contacts.map((item)=>item.id===current.id?contact:item);
+        else data.contacts.push(contact);
+        if(choose||!data.primary)data.primary=contact.id;
+        if(!choose&&data.primary===contact.id)data.primary=data.contacts.find(({id})=>id!==contact.id)?.id??contact.id;
+      },'Telefonszám mentve.');
+      closeContact();
+    }catch(error){byId('contact-error').textContent=error.message||'A mentés nem sikerült.';}
+  }
+
+  function deleteContact() {
+    if(!activeContact||!window.confirm('Törlöd ezt a mentett telefonszámot?'))return;
+    try {
+      const id=activeContact.id;
+      commit((data)=>{
+        data.contacts=data.contacts.filter((person)=>person.id!==id);
+        if(data.primary===id)data.primary=data.contacts[0]?.id??'';
+      },'Telefonszám törölve.');
+      closeContact();
+    }catch(error){byId('contact-error').textContent=error.message||'A törlés nem sikerült.';}
+  }
+
+  function openSettings() {
+    const {signature,times}=model().settings;
+    byId('signature').value=signature;
+    for(const {id} of slots)byId('time-'+id).value=times[id];
+    byId('settings-error').textContent='';
+    byId('settings-dialog').showModal();
+  }
+
+  function saveSettings(event) {
+    event.preventDefault();
+    try {
+      const times=Object.fromEntries(slots.map(({id})=>[id,read('time-'+id)]));
+      if(!validTimes(times))throw new Error('A három időpont sorrendje legyen reggel, délben, este.');
+      manualSlot='';
+      commit((data)=>{data.settings={signature:read('signature'),times};},'A beállítások mentve.');
+      byId('settings-dialog').close();
+    }catch(error){byId('settings-error').textContent=error.message||'A mentés nem sikerült.';}
+  }
+
+  function downloadCalendar() {
+    const data=model();
+    const payload=new Blob([makeCalendar(data)],{type:'text/calendar;charset=utf-8'});
+    const url=URL.createObjectURL(payload);
+    const link=el('a');
+    link.href=url;link.download='nagymama-harom-napi-jelentes.ics';
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    report('A három emlékeztető elkészült. Nyisd meg a letöltött fájlt a naptáradban.');
+  }
+
+  function switchWorkspace() {
+    showingDemo=!showingDemo;
+    manualSlot='';manualDay='';manualBasis='';
+    report('');render();
+  }
+
+  byId('workspace').addEventListener('click',switchWorkspace);
+  byId('ok').addEventListener('click',()=>makeCheckin('ok'));
+  byId('request').addEventListener('click',()=>makeCheckin('call'));
+  byId('unwell').addEventListener('click',()=>makeCheckin('unwell'));
+  byId('recipient').addEventListener('change',updateNotify);
+  byId('message').addEventListener('input',updateNotify);
+  byId('copy').addEventListener('click',copyNotice);
+  byId('notify-add').addEventListener('click',()=>{
+    byId('notify-dialog').close();openContact();
+  });
+  byId('contacts').addEventListener('click',openContacts);
+  byId('add-contact').addEventListener('click',()=>{
+    byId('contact-list-dialog').close();openContact();
+  });
+  byId('contact-cancel').addEventListener('click',closeContact);
+  byId('contact-form').addEventListener('submit',saveContact);
+  byId('delete-contact').addEventListener('click',deleteContact);
+  byId('settings').addEventListener('click',openSettings);
+  byId('settings-form').addEventListener('submit',saveSettings);
+  byId('calendar').addEventListener('click',downloadCalendar);
+  for(const control of document.querySelectorAll('[data-close]')){
+    control.addEventListener('click',()=>control.closest('dialog').close());
+  }
+  function tick() {
+    const now=current();
+    if(lastRenderedMinute!==now.date+'T'+now.time)refreshToday(now);
+  }
+  document.addEventListener('visibilitychange',tick);
+  setInterval(tick,12000);
+  render();
+  </script>
+</body>
+</html>
