@@ -26,7 +26,7 @@ jobs:
   collect:
     if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,27 +36,33 @@ jobs:
           python-version: '3.12'
       - uses: actions/cache@v4
         with:
-          path: ~/.cache/gyuszi-munka-models
-          key: munkakereso-forditomodellek-v1-${{ github.run_id }}
-          restore-keys: munkakereso-forditomodellek-v1-
+          path: ~/.cache/gyuszi-munka-m2m
+          key: munkakereso-m2m-int8-v1
       - name: Nyílt fordítómotor telepítése
         run: python -m pip install 'ctranslate2>=4.5,<5' 'sentencepiece>=0.2,<1'
-      - name: Cégtár és munkák frissítése
+      - name: Ausztriai cégtár begyűjtése
+        continue-on-error: true
         env:
           REFRESH_COMPANIES: ${{ inputs.companies }}
         run: |
-          if [ "$REFRESH_COMPANIES" = true ] || [ "$(date -u +%u-%H)" = 1-05 ]; then
-            python -B munkakereso/collect.py --companies
-          else
-            python -B munkakereso/collect.py
+          if [ "$REFRESH_COMPANIES" != true ] && [ "$(date -u +%d-%H)" != 01-05 ] && python -c 'import json; from pathlib import Path; p=Path("munkakereso/companies.json"); assert p.exists() and sum(len(x["items"]) for x in json.loads(p.read_text())["regions"].values()) >= 300'; then
+            exit 0
           fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq osmium-tool
+          python -m pip install 'osmium>=4,<5' 'shapely>=2,<3'
+          curl --fail --location --retry 2 --max-time 270 --output "$RUNNER_TEMP/austria.osm.pbf" 'https://download.geofabrik.de/europe/austria-latest.osm.pbf'
+          osmium tags-filter "$RUNNER_TEMP/austria.osm.pbf" +            'r/ISO3166-2=AT-1,AT-2,AT-3,AT-4,AT-5,AT-6,AT-7,AT-8,AT-9' +            'nw/craft=builder,construction,carpenter,roofing,roofer,electrician,plumber,hvac,painter,tiler,plasterer,floorer,scaffolder,stonemason,insulation,winery,brewery,beekeeper,agricultural_machinery,agricultural_engines,cleaning' +            'nw/office=employment_agency,recruiting,company,yes' 'nw/amenity=employment_agency' +            'nw/industrial=factory,winery,food,metal,manufacturing,machinery,automotive' 'nw/man_made=works' 'nw/landuse=farmyard' +            -o "$RUNNER_TEMP/ausztriai-cegek.osm.pbf"
+          python -B munkakereso/collect.py --osm-file "$RUNNER_TEMP/ausztriai-cegek.osm.pbf" --companies-only
+      - name: Cégtár és munkák frissítése
+        run: python -B munkakereso/collect.py
       - name: Frissítés közzététele
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name gyuszi-bot
           git config user.email gyuszi-bot@users.noreply.github.com
-          git add munkakereso/companies.json munkakereso/opportunities.json
+          git add --all -- munkakereso/companies.json munkakereso/opportunities.json
           if ! git diff --cached --quiet; then
             git commit -m 'A Munka- és Partnerkereső adatainak frissítése'
             if ! git push origin "HEAD:$GITHUB_REF"; then

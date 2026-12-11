@@ -22,6 +22,7 @@ EU = set("AT BE BG CY CZ DE DK EE ES FI FR GR HR IE IT LT LU LV MT NL PL PT RO S
 REGIONS = {
     "AT-1": "Burgenland", "AT-3": "Alsó-Ausztria", "AT-6": "Stájerország", "AT-9": "Bécs",
     "AT-4": "Felső-Ausztria", "AT-5": "Salzburg",
+    "AT-2": "Karintia", "AT-7": "Tirol", "AT-8": "Vorarlberg",
 }
 BORDER_PLACES = {
     "AT-1": r"burgenland|eisenstadt|oberwart|gussing|jennersdorf|oberpullendorf|pinkafeld|parndorf|neusiedl am see|kittsee|mattersburg|heiligenkreuz im lafnitztal|deutschkreutz|nickelsdorf|kobersdorf|frauenkirchen|podersdorf|oberschutzen|rattersdorf|horitschon",
@@ -61,10 +62,9 @@ LANG_COUNTRY = {"AT": "de", "DE": "de", "HU": "hu", "FR": "fr", "IT": "it", "ES"
                 "NL": "nl", "PT": "pt", "CZ": "cs", "SK": "sk", "RO": "ro", "HR": "hr", "SI": "sl",
                 "EE": "et", "BG": "bg", "GR": "el", "CY": "el", "LV": "lv", "LT": "lt", "SE": "sv",
                 "FI": "fi", "DK": "da"}
-OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter")
 CRAFT_BUILDING = "builder|construction|carpenter|roofing|roofer|electrician|plumber|hvac|painter|tiler|plasterer|floorer|scaffolder|stonemason|insulation"
 AGRICULTURE = "winery|brewery|beekeeper|agricultural_machinery|agricultural_engines"
-OSM_NAMES = "bau|elektro|installat|reinig|hausbetreu|personalbereit|zeitarbeit|arbeitsvermitt|takar[ií]t|[ée]p[ií]t|munkaer|mez[oő]gazd|landwirt|agrar"
+OSM_NAMES = r"bau|elektro|installat|reinig|hausbetreu|personalbereit|zeitarbeit|arbeitsvermitt|landwirt|agrar"
 
 
 def clean(value, maximum=250):
@@ -158,11 +158,19 @@ def ats_rows(feed, identifier, label, today):
         match = re.search(r"alvallalkoz|subunternehm|nachunternehm|subcontractor|selbstandig|freelance|independent contractor", fold(title))
         lang = language_of(record, title, country)
         company = clean((record.get("company") or {}).get("name"), 100) or label
+        employment = clean((record.get("typeOfEmployment") or {}).get("label"))
+        if not employment:
+            employment = clean((record.get("typeOfEmployment") or {}).get("id"))
+        working_time = {
+            "full-time": "Teljes munkaidő", "part-time": "Részmunkaidő", "temporary": "Ideiglenes",
+            "intern": "Gyakornoki állás", "contract": "Szerződéses",
+            "vollzeit": "Teljes munkaidő", "teilzeit": "Részmunkaidő",
+        }.get(fold(employment).replace(" ", "-"), "")
         public_url = f"https://jobs.smartrecruiters.com/{identifier}/{uid}"
         result.append(dict(id=f"sr-{identifier.lower()}-{uid}", type="partner" if match else "job", sector=sector,
                            title=title, lang=lang, company=company, city=city, region=region,
                            regionText=source_region, country=country, url=public_url,
-                           published=published, source="Céges karrieroldal"))
+                           published=published, workingTime=working_time, source="Céges karrieroldal"))
     return result
 
 
@@ -248,18 +256,17 @@ def update_entries(path, sources, now, section="sources"):
     return current
 
 
-def osm_query(region):
-    base = 'nwr(area.searchArea)'
-    fields = {
-        "craft": f"^({CRAFT_BUILDING}|{AGRICULTURE}|cleaning)$", "office": "^(employment_agency|recruiting)$",
-        "industrial": "^(factory|winery|food|metal|manufacturing|machinery|automotive)$",
-        "man_made": "^works$",
-    }
-    selectors = [f'{base}["{key}"~"{pattern}"][~"^(name|operator)$"~"."];' for key, pattern in fields.items()]
-    selectors.append(f'{base}["office"~"^(company|yes)$"]["name"~"{OSM_NAMES}",i];')
-    selectors.append(f'{base}["landuse"="farmyard"]["operator"][~"^(website|contact:website)$"~"."];')
-    selectors.append(f'{base}["amenity"="employment_agency"]["name"];')
-    return f'[out:json][timeout:34];area["ISO3166-2"="{region}"]["boundary"="administrative"]->.searchArea;(' + "".join(selectors) + ');out tags;'
+def eligible_company(tags):
+    name = tags.get("operator") or tags.get("name")
+    return bool(name and (
+        re.fullmatch(f"{CRAFT_BUILDING}|{AGRICULTURE}|cleaning", tags.get("craft", ""))
+        or tags.get("industrial") in {"factory", "winery", "food", "metal", "manufacturing", "machinery", "automotive"}
+        or tags.get("man_made") == "works"
+        or tags.get("office") in {"employment_agency", "recruiting"}
+        or tags.get("amenity") == "employment_agency"
+        or (tags.get("office") in {"company", "yes"} and re.search(OSM_NAMES, fold(name)))
+        or (tags.get("landuse") == "farmyard" and tags.get("operator") and (tags.get("website") or tags.get("contact:website")))
+    ))
 
 
 def osm_sector(tags, name):
@@ -285,16 +292,14 @@ def osm_sector(tags, name):
     return "epites"
 
 
-def osm_rows(data, region):
-    if data.get("remark"):
-        raise ValueError(data["remark"][:150])
+def osm_rows(elements, region):
     seen = {}
     city_keys = ("addr:city", "addr:town", "addr:village", "addr:place")
-    for element in data["elements"]:
+    for element in elements:
         tags = element.get("tags") or {}
-        name = clean(tags.get("operator") or tags.get("brand") or tags.get("name"), 140)
+        name = clean(tags.get("operator") or tags.get("name"), 140)
         oid, kind = element.get("id"), element.get("type")
-        if not name or not isinstance(oid, int) or kind not in {"node", "way", "relation"}:
+        if len(name) < 3 or not isinstance(oid, int) or kind not in {"node", "way", "relation"}:
             continue
         website = safe_url(tags.get("contact:website")) or safe_url(tags.get("website"))
         city = next((clean(tags[key], 80) for key in city_keys if tags.get(key)), "")
@@ -316,17 +321,61 @@ def osm_rows(data, region):
     return results
 
 
-def osm_region(region):
-    last = None
-    for endpoint in OVERPASS:
-        try:
-            rows = osm_rows(json.loads(http(endpoint, {"data": osm_query(region)}, timeout=41)), region)
-            if not rows:
-                raise ValueError("Üres OpenStreetMap-kivonat.")
-            return rows
-        except (ValueError, OSError, KeyError, TypeError) as error:
-            last = error
-    raise ValueError(str(last))
+def companies_from_extract(filename, now):
+    import osmium
+    from shapely import wkb
+    from shapely.geometry import Point
+    from shapely.prepared import prep
+
+    factory = osmium.geom.WKBFactory()
+
+    class Extract(osmium.SimpleHandler):
+        def __init__(self):
+            super().__init__()
+            self.places = []
+            self.boundaries = defaultdict(list)
+
+        def append(self, obj, kind, location):
+            if location and location.valid() and eligible_company(obj.tags):
+                self.places.append((location.lon, location.lat, {"id": obj.id, "type": kind, "tags": dict(obj.tags)}))
+
+        def node(self, node):
+            self.append(node, "node", node.location)
+
+        def way(self, way):
+            location = next((node.location for node in way.nodes if node.location.valid()), None)
+            self.append(way, "way", location)
+
+        def area(self, area):
+            code = area.tags.get("ISO3166-2")
+            if code in REGIONS and area.tags.get("boundary") == "administrative":
+                try:
+                    self.boundaries[code].append(wkb.loads(factory.create_multipolygon(area), hex=True))
+                except (RuntimeError, ValueError) as error:
+                    print(f"{code} határa: {error}", flush=True)
+
+    extract = Extract()
+    extract.apply_file(str(filename), locations=True)
+    shapes = [(code, shape.bounds, prep(shape)) for code, geometries in extract.boundaries.items() for shape in geometries]
+    places = defaultdict(list)
+    for lon, lat, element in extract.places:
+        point = Point(lon, lat)
+        for code, (west, south, east, north), shape in shapes:
+            if west <= lon <= east and south <= lat <= north and shape.covers(point):
+                places[code].append(element)
+                break
+    if not places["AT-1"]:
+        raise ValueError("A kivonatban nem található burgenlandi cég.")
+    path = BASE / "companies.json"
+    previous = read_json(path).get("regions", {})
+    output = {}
+    for code in REGIONS:
+        rows = osm_rows(places[code], code)
+        last = previous.get(code, {})
+        output[code] = {"ok": bool(rows), "updated": now if rows else last.get("updated"),
+                        "items": rows or last.get("items", [])}
+        print(f"{code}: {len(rows)} cég", flush=True)
+    save_json(path, {"schema": 1, "checked": now, "license": "ODbL-1.0", "regions": output})
 
 
 def publish_jobs(now, skip_translation):
@@ -351,16 +400,13 @@ def publish_jobs(now, skip_translation):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--companies", action="store_true")
+    parser.add_argument("--osm-file", type=Path)
     parser.add_argument("--companies-only", action="store_true")
     parser.add_argument("--skip-translation", action="store_true")
     args = parser.parse_args()
     now = dt.datetime.now(TZ).isoformat(timespec="minutes")
-    if args.companies or args.companies_only or not (BASE / "companies.json").exists():
-        path = BASE / "companies.json"
-        tasks = {code: lambda code=code: osm_region(code) for code in REGIONS}
-        data = update_entries(path, tasks, now, section="regions")
-        save_json(path, {"schema": 1, "checked": now, "license": "ODbL-1.0", "regions": data})
+    if args.osm_file:
+        companies_from_extract(args.osm_file, now)
     if not args.companies_only:
         publish_jobs(now, args.skip_translation)
 

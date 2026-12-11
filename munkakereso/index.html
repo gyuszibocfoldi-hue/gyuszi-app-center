@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Munka- és Partnerkereső · Gyuszi App Center</title>
+  <meta name="description" content="Osztrák és uniós állások, alvállalkozói felhívások és kereshető cégtár.">
+  <script src="./app.js?v=1" defer></script>
+  <style>
+    :root { color-scheme:light; font:16px/1.55 system-ui,sans-serif; color:#172d3d; background:#f1f4f3; }
+    * { box-sizing:border-box; }
+    body,h1,h2,h3,p { margin:0; }
+    [hidden] { display:none!important; }
+    .wrap { max-width:1120px; margin:auto; width:calc(100% - 36px); }
+    header { color:#fff; background:#173545; border-top:4px solid #e7bc6f; padding:16px 0 28px; }
+    header a { color:#ffdb94; }
+    a { color:#194d6a; text-decoration-thickness:1px; text-underline-offset:4px; }
+    h1 { font:700 clamp(2rem,6.5vw,3.8rem)/1.08 system-ui,sans-serif; letter-spacing:-.035em; margin:16px 0 7px; max-width:21ch; }
+    h2 { font-size:1.25rem; }
+    h3 { font-size:1.04rem; line-height:1.35; overflow-wrap:anywhere; }
+    .subtitle { color:#e0e9ee; }
+    main { padding:16px 0 40px; }
+    nav,.buttons,.list-head { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .list-head { justify-content:space-between; min-height:36px; }
+    nav { margin-bottom:12px; }
+    button,input,select { font:inherit; }
+    button { border:1px solid #a9bec8; border-radius:8px; padding:8px 14px; min-height:43px; color:#173b4d; background:#fff; cursor:pointer; font-weight:650; }
+    button[aria-pressed="true"] { background:#245a71; color:#fff; border-color:#245a71; }
+    button:hover { border-color:#245a71; }
+    button:disabled { opacity:.5; cursor:default; }
+    :focus-visible { outline:3px solid #b96423; outline-offset:3px; }
+    .box,.card { border:1px solid #cfdddf; background:white; border-radius:11px; padding:14px; }
+    .filter-fields { display:grid; grid-template-columns:minmax(160px,2fr) repeat(3,minmax(120px,1fr)); column-gap:10px; row-gap:8px; }
+    label { min-width:0; display:grid; gap:4px; font-weight:650; }
+    input,select { width:100%; min-height:44px; color:#172d3d; background:#fff; padding:7px 9px; border:1px solid #a9bec8; border-radius:7px; }
+    .muted { color:#4b626f; font-size:.93rem; }
+    .notice { min-height:22px; margin:7px 0; }
+    .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; list-style:none; padding:0; margin:8px 0 12px; }
+    .card { display:flex; flex-direction:column; gap:7px; min-width:0; }
+    .card .foot { margin-top:auto; }
+    .pills { display:flex; gap:4px; flex-wrap:wrap; }
+    .pill { border-radius:4px; background:#edf3f7; padding:2px 6px; color:#254c60; font-size:.84rem; }
+    .near { background:#fbefcf; color:#6b4c14; }
+    .original { overflow-wrap:anywhere; }
+    .bottom { margin:14px 0; display:flex; justify-content:center; }
+    details { margin-top:12px; }
+    summary { cursor:pointer; font-weight:650; }
+    details .links { padding-left:20px; margin:6px 0 0; }
+    @media(max-width:830px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .filter-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:560px) { .wrap { width:calc(100% - 22px); } .grid { grid-template-columns:1fr; } .filter-fields { grid-template-columns:1fr; } nav button { flex-grow:1; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a href="../">← Gyuszi App Center</a>
+      <h1>Munka- és Partnerkereső</h1>
+      <p class="subtitle">Állások, alvállalkozói munkák és cégek Ausztriában és az EU-ban. Burgenland az első.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav aria-label="Kereső nézetei" id="views">
+      <button type="button" data-view="allasok" aria-pressed="true">Állások</button>
+      <button type="button" data-view="alvallalkozok" aria-pressed="false">Alvállalkozói munkák</button>
+      <button type="button" data-view="cegek" aria-pressed="false">Cégtár</button>
+    </nav>
+    <section class="box" aria-label="Szűrők">
+      <div class="filter-fields">
+        <label>Keresés<input type="search" id="query" placeholder="Munka, cég vagy település"></label>
+        <label>Térség<select id="region"></select></label>
+        <label>Ágazat<select id="sector"></select></label>
+        <label>Rendezés<select id="sort"><option value="near">Határhoz közel elöl</option><option value="fresh">Legújabb elöl</option><option value="name">Név szerint</option></select></label>
+      </div>
+    </section>
+    <section aria-labelledby="results-title">
+      <p id="notice" class="notice muted" role="status"></p>
+      <div class="list-head"><h2 id="results-title">Állások</h2><p id="count" class="muted" aria-live="polite"></p></div>
+      <ul id="results" class="grid"></ul>
+      <div class="bottom"><button type="button" id="more" hidden>További találatok</button></div>
+    </section>
+    <p id="osm-attribution" class="muted" hidden>Cégtáradatok © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap közreműködők</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> · <a href="./companies.json">Az adatok letöltése</a></p>
+    <details class="box">
+      <summary>Frissítés és további források</summary>
+      <p id="source-status" class="muted"></p>
+      <p class="muted">Az állások és felhívások naponta háromszor frissülnek. A magyar címek gépi fordítások. A jelentkezés részleteit az eredeti hirdetés tartalmazza. A cégtár olyan vállalkozásokat mutat, amelyeknek külön is írhatsz.</p>
+      <ul class="links">
+        <li><a href="https://www.ams.at/ejobroom" target="_blank" rel="noopener">AMS – osztrák álláskereső</a></li>
+        <li><a href="https://eures.europa.eu/jobseekers_en" target="_blank" rel="noopener">EURES – európai álláskereső</a></li>
+        <li><a href="https://www.burgenland.at/themen/wirtschaft/firmen-von-a-z/" target="_blank" rel="noopener">Burgenlandi Kereskedelmi Kamara – cégtár</a></li>
+        <li><a href="https://een.ec.europa.eu/partnering-opportunities" target="_blank" rel="noopener">Enterprise Europe Network – partnerkeresés</a></li>
+      </ul>
+    </details>
+  </main>
+</body>
+</html>
