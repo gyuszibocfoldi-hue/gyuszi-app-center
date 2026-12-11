@@ -514,7 +514,7 @@
         if (!response.ok) throw new Error('Az adatfájl nem érhető el.');
         const data = await response.json();
         const sources = [['EÉR','eer'], ['NAV','nav-ceg','nav-jarmu','nav-gep','nav-keszlet'],
-          ['TED Magyarország','ted-hu'], ['TED kiemelt magyar térségek','ted-hu-local'], ['TED Ausztria','ted-at'], ['TED EU','ted-eu'], ['EEN','een']];
+          ['TED Magyarország','ted-hu'], ['TED nagyvállalatok','ted-hu-corporate'], ['TED kiemelt magyar térségek','ted-hu-local'], ['TED Ausztria','ted-at'], ['TED EU','ted-eu'], ['EEN','een']];
         const timestamp = sources.map(([name, ...keys]) => {
           const updates = keys.map(key => data[key]?.updated).filter(Boolean).sort();
           return name + ': ' + (dateLabel(updates.at(-1)) || 'közvetlenül a Forrásoknál') +
