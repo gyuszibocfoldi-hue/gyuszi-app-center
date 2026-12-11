@@ -1,1 +1,224 @@
-<!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hírközpont</title><style>body{font:18px system-ui;background:#eef2f6;color:#17283c}main{max-width:850px;margin:auto;padding:12px}article{background:white;padding:16px;margin:12px 0;border-radius:12px}select,button{font:inherit;padding:10px;max-width:100%}a{color:#175b91}</style><main><a href="./">← Információs Központ</a><h1>📰 Hírközpont</h1><p>Reggel 06:00 • Este 20:00 (magyar idő, ütemezési késés lehetséges)</p><p id="status">Betöltés…</p><select id="edition" aria-label="Kiadás"></select> <select id="category" aria-label="Rovat"></select><button onclick="load()">Frissítés</button><div id="rows"></div><p><a href="https://www.met.hu/">Magyar időjárás</a> · <a href="https://www.geosphere.at/">Osztrák időjárás</a></p><p>Automatikus címválogatás, nem AI-fordítás vagy tényellenőrzés.</p></main><script>let data;const $=id=>document.getElementById(id);function render(){let e=data?.editions[Number($('edition').value)];$('rows').replaceChildren();if(!e)return;for(let g of e.groups){let r=g.items[0];if($('category').value!=='Minden rovat'&&r.category!==$('category').value)continue;let a=document.createElement('article'),h=document.createElement('h3');h.textContent=g.title;a.append(h);for(let i of g.items){if(!i.url.startsWith('https://'))continue;let l=document.createElement('a');l.href=i.url;l.textContent=i.source+' – '+i.category;l.target='_blank';l.rel='noopener noreferrer';a.append(l,document.createElement('br'))}$('rows').append(a)}}async function load(){try{let r=await fetch('news.json',{cache:'no-store'});if(!r.ok)throw Error();data=await r.json();$('status').textContent=data.updated?'Utolsó adatgyűjtés: '+new Date(data.updated).toLocaleString('hu-HU')+'; adatot adó csatornák: '+data.working+'/'+data.configured:'Még nincs éles híradás. Beállított csatornák: '+data.configured;$('edition').replaceChildren(...data.editions.map((e,i)=>new Option(new Date(e.slot).toLocaleString('hu-HU',{timeZone:'Europe/Budapest'}),i)));$('category').replaceChildren(...['Minden rovat','Hazai','Uniós','Nemzetközi','Gazdaság','Katonai','Politika','Sport','Időjárás'].map(x=>new Option(x)));render()}catch(e){$('status').textContent='Az adatfájl nem elérhető.'}}$('edition').onchange=$('category').onchange=render;load()</script></html>
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gyuszi Hírközpont</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 18px/1.5 system-ui, sans-serif;
+      color: #172b32;
+      background: #f2f5f3;
+      --accent: #136253;
+      --border: #c8d9d2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 68rem; margin: auto; padding: 1.25rem clamp(1rem, 4vw, 3rem) 2.5rem; }
+    a { color: var(--accent); text-underline-offset: 0.16em; }
+    :focus-visible { outline: 3px solid #a64b09; outline-offset: 3px; }
+    h1, h2, h3 { line-height: 1.23; }
+    h1 { margin: 0.8rem 0 0.2rem; font-size: clamp(2rem, 5vw, 3.15rem); }
+    h2 { margin: 0; font-size: 1.55rem; }
+    header p { margin: 0.4rem 0 0.9rem; }
+    .controls { display: flex; align-items: end; flex-wrap: wrap; gap: 0.65rem; }
+    label { display: grid; gap: 0.25rem; min-width: min(100%, 13rem); }
+    button, select {
+      font: inherit;
+      min-height: 2.7rem;
+      max-width: 100%;
+      border: 1px solid var(--accent);
+      border-radius: 0.45rem;
+      padding: 0.4rem 0.8rem;
+    }
+    select { background: #fff; color: inherit; }
+    button { color: #fff; background: var(--accent); cursor: pointer; }
+    button:disabled { opacity: 0.7; cursor: wait; }
+    #status, footer { font-size: 0.9rem; color: #455e5c; }
+    #sections-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+      gap: 0.5rem;
+      margin: 1.2rem 0 1.75rem;
+    }
+    #sections-nav[hidden] { display: none; }
+    #sections-nav a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.3rem;
+      min-height: 2.9rem;
+      padding: 0.5rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      background: #fff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    #sections-nav a:hover { background: #e5f0eb; text-decoration: underline; }
+    .count {
+      flex-shrink: 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: 2rem;
+      padding: 0.08rem 0.52rem;
+      background: #e5f0eb;
+    }
+    section { margin-block: 0 1.75rem; scroll-margin-top: 0.7rem; }
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 0.45rem;
+    }
+    section:target h2 { color: var(--accent); }
+    article {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      margin-top: 0.6rem;
+      padding: 0.75rem 0.9rem;
+      overflow-wrap: anywhere;
+    }
+    article h3 { margin: 0 0 0.35rem; font-size: 1.12rem; }
+    article p { margin: 0; font-size: 0.85rem; }
+    footer { border-top: 1px solid var(--border); padding-top: 0.65rem; }
+  </style>
+</head>
+<body>
+  <main id="top">
+    <header>
+      <a href="./">← Információs Központ</a>
+      <h1>Gyuszi Hírközpont</h1>
+      <p>Reggeli kiadás 06:00-kor, esti kiadás 20:00-kor, magyar idő szerint.</p>
+      <div class="controls">
+        <label for="edition">Kiadás
+          <select id="edition" disabled><option>Betöltés…</option></select>
+        </label>
+        <button id="refresh" type="button">Frissítés</button>
+      </div>
+      <p id="status" role="status">A hírek betöltése…</p>
+    </header>
+    <nav id="sections-nav" aria-label="Ugrás a rovathoz" hidden></nav>
+    <div id="sections"></div>
+    <footer>
+      <a href="https://www.met.hu/">Magyar időjárás</a> ·
+      <a href="https://www.geosphere.at/">Osztrák időjárás</a>
+      <p>A rovatok automatikus, kulcsszavas válogatással készülnek. Az eredeti címeket közöljük.</p>
+    </footer>
+  </main>
+  <script>
+    const sections = [
+      ['hazai', 'Hazai'], ['unios', 'Uniós'], ['nemzetkozi', 'Nemzetközi'],
+      ['gazdasag', 'Gazdaság'], ['katonai', 'Katonai'], ['politika', 'Politika'],
+      ['sport', 'Sport'], ['idojaras', 'Időjárás'],
+    ];
+    const edition = document.getElementById('edition');
+    const status = document.getElementById('status');
+    const navigation = document.getElementById('sections-nav');
+    const container = document.getElementById('sections');
+    const refresh = document.getElementById('refresh');
+    const zone = 'Europe/Budapest';
+    const day = new Intl.DateTimeFormat('hu-HU', {dateStyle: 'long', timeZone: zone});
+    const dateTime = new Intl.DateTimeFormat('hu-HU', {dateStyle: 'medium', timeStyle: 'short', timeZone: zone});
+    const hour = new Intl.DateTimeFormat('hu-HU', {hour: '2-digit', hourCycle: 'h23', timeZone: zone});
+    let editions = [];
+
+    function element(tag, text) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function anchor(href, text) {
+      const node = element('a', text);
+      node.href = href;
+      return node;
+    }
+
+    function story(group) {
+      const links = group.items.filter(item => typeof item.url === 'string' && item.url.startsWith('https://'));
+      if (!links.length) return null;
+      const card = element('article');
+      const heading = element('h3');
+      heading.append(anchor(links[0].url, group.title));
+      const sources = element('p', 'Forrás: ');
+      links.forEach((item, index) => {
+        if (index) sources.append(' · ');
+        sources.append(anchor(item.url, item.source));
+      });
+      card.append(heading, sources);
+      return card;
+    }
+
+    function render() {
+      const active = editions.find(item => item.slot === edition.value);
+      navigation.replaceChildren();
+      container.replaceChildren();
+      navigation.hidden = !active;
+      if (!active) return;
+
+      for (const [id, name] of sections) {
+        const cards = active.groups
+          .filter(group => (group.category ?? group.items[0]?.category) === name)
+          .map(story).filter(Boolean);
+        const jump = anchor('#' + id, name);
+        const count = element('span', String(cards.length));
+        count.className = 'count';
+        count.setAttribute('aria-label', cards.length + ' hír');
+        jump.append(count);
+        navigation.append(jump);
+
+        const section = element('section');
+        section.id = id;
+        section.setAttribute('aria-labelledby', id + '-title');
+        const heading = element('h2', name);
+        heading.id = id + '-title';
+        const headingRow = element('div');
+        headingRow.className = 'section-heading';
+        headingRow.append(heading, anchor('#sections-nav', 'Rovatok ↑'));
+        section.append(headingRow, ...cards);
+        if (!cards.length) section.append(element('p', 'Ebben a kiadásban nincs hír a rovatban.'));
+        container.append(section);
+      }
+    }
+
+    async function load() {
+      refresh.disabled = true;
+      try {
+        const response = await fetch('news.json', {cache: 'no-store'});
+        if (!response.ok) throw new Error(response.status);
+        const data = await response.json();
+        const previousSlot = edition.value;
+        editions = data.editions;
+        edition.replaceChildren(...editions.map(item => {
+          const date = new Date(item.slot);
+          const label = hour.format(date) === '06' ? 'reggeli' : 'esti';
+          return new Option(day.format(date) + ' · ' + label, item.slot);
+        }));
+        if (editions.some(item => item.slot === previousSlot)) edition.value = previousSlot;
+        edition.disabled = editions.length === 0;
+        if (!editions.length) edition.append(new Option('Nincs kiadás'));
+        status.textContent = data.updated
+          ? 'Utolsó adatgyűjtés: ' + dateTime.format(new Date(data.updated)) +
+            ' · Adatot adó csatornák: ' + data.working + '/' + data.configured
+          : 'Még nincs híradás.';
+        render();
+        if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+      } catch {
+        if (!editions.length) edition.replaceChildren(new Option('Nincs kiadás'));
+        status.textContent = 'Az adatfájl most nem érhető el. Próbáld újra a Frissítés gombbal.';
+      } finally {
+        refresh.disabled = false;
+      }
+    }
+
+    edition.addEventListener('change', render);
+    refresh.addEventListener('click', load);
+    load();
+  </script>
+</body>
+</html>

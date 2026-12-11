@@ -33,10 +33,6 @@
       "https://news.google.com/rss/search?q=site%3Amagyarnemzet.hu%20when%3A2d&hl=hu&gl=HU&ceid=HU:hu"
     ],
     [
-      "portfolio.hu",
-      "https://news.google.com/rss/search?q=site%3Aportfolio.hu%20when%3A2d&hl=hu&gl=HU&ceid=HU:hu"
-    ],
-    [
       "rtl.hu",
       "https://news.google.com/rss/search?q=site%3Artl.hu%20when%3A2d&hl=hu&gl=HU&ceid=HU:hu"
     ],
@@ -51,10 +47,6 @@
     [
       "infostart.hu",
       "https://news.google.com/rss/search?q=site%3Ainfostart.hu%20when%3A2d&hl=hu&gl=HU&ceid=HU:hu"
-    ],
-    [
-      "mfor.hu",
-      "https://news.google.com/rss/search?q=site%3Amfor.hu%20when%3A2d&hl=hu&gl=HU&ceid=HU:hu"
     ],
     [
       "valaszonline.hu",
@@ -155,14 +147,6 @@
       "https://news.google.com/rss/search?q=site%3Aforbes.hu%20when%3A2d&hl=hu&gl=HU&ceid=HU:hu"
     ],
     [
-      "hvg.hu",
-      "https://news.google.com/rss/search?q=site%3Ahvg.hu%20when%3A2d&hl=hu&gl=HU&ceid=HU:hu"
-    ],
-    [
-      "reuters.com",
-      "https://news.google.com/rss/search?q=site%3Areuters.com%20when%3A2d&hl=hu&gl=HU&ceid=HU:hu"
-    ],
-    [
       "ft.com",
       "https://news.google.com/rss/search?q=site%3Aft.com%20when%3A2d&hl=hu&gl=HU&ceid=HU:hu"
     ],
@@ -205,14 +189,6 @@
     [
       "valasztas.hu",
       "https://news.google.com/rss/search?q=site%3Avalasztas.hu%20when%3A2d&hl=hu&gl=HU&ceid=HU:hu"
-    ],
-    [
-      "telex.hu",
-      "https://news.google.com/rss/search?q=site%3Atelex.hu%20when%3A2d&hl=hu&gl=HU&ceid=HU:hu"
-    ],
-    [
-      "hvg.hu",
-      "https://news.google.com/rss/search?q=site%3Ahvg.hu%20when%3A2d&hl=hu&gl=HU&ceid=HU:hu"
     ]
   ],
   "Sport": [
@@ -252,7 +228,7 @@
     ],
     [
       "katasztrofavedelem.hu",
-      "https://news.google.com/rss/search?q=site%3Akatasztrofavedelem.hu%20when%3A2d&hl=hu&gl=HU&ceid=HU:hu"
+      "https://news.google.com/rss/search?q=site%3Akatasztrofavedelem.hu%20%28id%C5%91j%C3%A1r%C3%A1s%20OR%20zivatar%20OR%20vihar%20OR%20j%C3%A9ges%C5%91%20OR%20h%C3%B3es%C3%A9s%29%20when%3A2d&hl=hu&gl=HU&ceid=HU:hu"
     ]
   ]
 }

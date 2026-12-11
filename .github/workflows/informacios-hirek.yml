@@ -2,19 +2,33 @@ name: Információs Központ hírei
 on:
   workflow_dispatch:
   schedule:
-    - cron: '7 4,5,18,19 * * *'
+    - cron: '7 6,20 * * *'
+      timezone: Europe/Budapest
 permissions:
   contents: write
+  pages: write
 concurrency: informacios-hirek
 jobs:
   collect:
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Hírválogatás tesztje
+        run: python3 -m unittest discover -s informacios-kozpont -p 'test_*.py'
       - run: python3 informacios-kozpont/collect.py
-      - run: |
+      - name: Friss híradás mentése és közzététele
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           git config user.name gyuszi-bot
           git config user.email gyuszi-bot@users.noreply.github.com
           git add informacios-kozpont/news.json
-          git diff --cached --quiet || git commit -m 'Híradás frissítése'
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m 'Híradás frissítése'
+            git push origin "HEAD:$GITHUB_REF"
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi
