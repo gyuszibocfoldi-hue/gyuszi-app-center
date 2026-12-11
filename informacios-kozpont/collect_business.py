@@ -457,6 +457,7 @@ def main():
         ("nav-ceg", lambda: collect_nav(now, "uzletresz", 3, 48, "ceg")),
         ("een", collect_een),
         ("ted-hu", lambda: collect_ted(now, "HU", "HUN")),
+        ("ted-hu-corporate", lambda: collect_ted(now, "HU", "HUN", 'buyer-name ~ "MÁV" OR buyer-name ~ "BKV" OR buyer-name ~ "MOL" OR buyer-name ~ "MVM" OR buyer-name ~ "Magyar Posta" OR buyer-name ~ "Budapest Airport"')),
         ("ted-hu-local", lambda: collect_ted(now, "HU", "HUN", 'buyer-name ~ "Zalaegerszeg" OR buyer-name ~ "Zala" OR buyer-name ~ "Budapest" OR buyer-name ~ "Szeged"')),
         ("ted-eu", lambda: collect_ted(now, "EU", EU_COUNTRIES)),
         ("ted-at", lambda: collect_ted(now, "EU", "AUT")),
