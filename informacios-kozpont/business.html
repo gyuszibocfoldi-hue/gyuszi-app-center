@@ -520,7 +520,7 @@
           if(!status)return label+': első adatgyűjtésre vár';
           const updated=Date.parse(status.updated), age=Date.now()-updated;
           const state=status.available!==true?'Sikertelen frissítés':!Number.isFinite(updated)?'Ismeretlen frissítési idő':age>36*3600000?'Elavult adat':'Sikeres frissítés';
-          return label+': '+state+' · '+(Array.isArray(status.items)?status.items.length:0)+' tárolt tétel · utolsó siker: '+(dateLabel(status.updated)||'nincs')+' · ellenőrzés: '+(dateLabel(status.checked)||'nincs');
+          return label+': '+state+(status.available!==true&&status.lastError?' ('+status.lastError+'; egymást követő hibák: '+(status.consecutiveFailures||1)+')':'')+' · '+(Array.isArray(status.items)?status.items.length:0)+' tárolt tétel · utolsó siker: '+(dateLabel(status.updated)||'nincs')+' · ellenőrzés: '+(dateLabel(status.checked)||'nincs');
         }));
         const items = sources.flatMap(([, ...keys]) => keys.flatMap(key => {
           const status = data[key];
