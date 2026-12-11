@@ -148,7 +148,7 @@
       </details>
       <p class="note">A mentett tételek ebben a böngészőben maradnak.</p>
       <p id="deadline-summary" class="note" role="status"></p><p id="saved-status" class="note" role="status"></p>
-      <div id="saved-list"></div>
+      <div class="field"><label for="saved-sort">Mentett tételek sorrendje</label><select id="saved-sort"><option value="deadline">Határidő</option><option value="profit">Becsült nyereség – legnagyobb elöl</option><option value="roi">Becsült megtérülés – legnagyobb elöl</option></select></div><div id="saved-list"></div>
     </section>
 
     <section id="kalkulator" aria-labelledby="kalkulator-cim">
@@ -259,7 +259,7 @@
     const languageCodes = { bul:'bg', ces:'cs', dan:'da', deu:'de', ell:'el', eng:'en', est:'et', fin:'fi', fra:'fr',
       gle:'ga', hrv:'hr', ita:'it', lav:'lv', lit:'lt', mlt:'mt', nld:'nl', pol:'pl', por:'pt', ron:'ro', slk:'sk',
       slv:'sl', spa:'es', swe:'sv' };
-    const readKey='gyuszi-business-read-v1'; let readIds=new Set(); function syncRead(){try{const a=JSON.parse(localStorage.getItem(readKey)||'[]');if(Array.isArray(a))readIds=new Set(a.filter(x=>typeof x==='string'))}catch{}} syncRead(); const ratingKey='gyuszi-business-ratings-v1';let ratings=new Map();try{const a=JSON.parse(localStorage.getItem(ratingKey)||'[]');if(Array.isArray(a))ratings=new Map(a.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&['good','later','reject'].includes(x[1])))}catch{} function setRating(id,value){const next=new Map(ratings);if(value)next.set(id,value);else next.delete(id);try{localStorage.setItem(ratingKey,JSON.stringify([...next]));ratings=next;renderResults();renderSaved()}catch{alert('Az értékelés mentése nem sikerült.')}} let feed = [];
+    const readKey='gyuszi-business-read-v1'; let readIds=new Set(); function syncRead(){try{const a=JSON.parse(localStorage.getItem(readKey)||'[]');if(Array.isArray(a))readIds=new Set(a.filter(x=>typeof x==='string'))}catch{}} syncRead(); const ratingKey='gyuszi-business-ratings-v1';let ratings=new Map();try{const a=JSON.parse(localStorage.getItem(ratingKey)||'[]');if(Array.isArray(a))ratings=new Map(a.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&['good','later','reject'].includes(x[1])))}catch{} function setRating(id,value){const next=new Map(ratings);if(value)next.set(id,value);else next.delete(id);try{localStorage.setItem(ratingKey,JSON.stringify([...next]));ratings=next;renderResults();renderSaved()}catch{alert('Az értékelés mentése nem sikerült.')}} const estimateKey='gyuszi-business-estimates-v1';let estimates=new Map();try{const a=JSON.parse(localStorage.getItem(estimateKey)||'[]');if(Array.isArray(a))estimates=new Map(a.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&Array.isArray(x[1])&&x[1].length===4&&x[1].every(v=>Number.isFinite(v)&&v>=0)))}catch{} function estimate(id){const a=estimates.get(id);if(!a)return null;const cost=a[0]+a[2]+a[3],profit=a[1]-cost;return {cost,profit,roi:cost>0?profit/cost:null}} function saveEstimate(id,a){const next=new Map(estimates);if(a)next.set(id,a);else next.delete(id);try{localStorage.setItem(estimateKey,JSON.stringify([...next]));estimates=next;renderSaved();renderResults()}catch{alert('A becslés mentése sikertelen.')}} let feed = [];
     let limit = 14;
     let saved = [];
     try {
@@ -422,7 +422,7 @@
         }));
       }
       titleActions(item, original, actions);
-      const rating=element('select');rating.setAttribute('aria-label','Saját értékelés: '+item.title);for(const [v,t] of [['','Még nem értékelt'],['good','★ Ígéretes'],['later','◷ Később'],['reject','× Nem érdekes']])rating.add(new Option(t,v));rating.value=ratings.get(idOf(item))||'';rating.addEventListener('change',()=>setRating(idOf(item),rating.value));const ratingField=element('div');ratingField.className='field';ratingField.style.marginTop='.6rem';ratingField.append(element('p','Saját értékelés'),rating);article.append(actions,ratingField);
+      const rating=element('select');rating.setAttribute('aria-label','Saját értékelés: '+item.title);for(const [v,t] of [['','Még nem értékelt'],['good','★ Ígéretes'],['later','◷ Később'],['reject','× Nem érdekes']])rating.add(new Option(t,v));rating.value=ratings.get(idOf(item))||'';rating.addEventListener('change',()=>setRating(idOf(item),rating.value));const ratingField=element('div');ratingField.className='field';ratingField.style.marginTop='.6rem';ratingField.append(element('p','Saját értékelés'),rating);article.append(actions,ratingField);if(isSaved){const details=element('details');details.style.marginTop='.6rem';details.append(element('summary','Saját nyereségbecslés (Ft)'));const fields=element('div');fields.className='form-grid';const prev=estimates.get(idOf(item));const inputs=['Vételár / közvetlen költség','Várható bevétel','Szállítás','Egyéb költség, adó és díj'].map((label,i)=>{const wrap=element('label',label),input=element('input');input.type='number';input.min='0';input.step='any';input.value=prev?prev[i]:i===0&&Number.isFinite(item.price)&&item.price>=0?item.price:i>=2?0:'';wrap.append(input);fields.append(wrap);return input});details.append(fields,button('Becslés mentése',()=>{const a=inputs.map(x=>x.valueAsNumber);if(a.some(v=>!Number.isFinite(v)||v<0)){alert('Minden mezőbe adj meg nem negatív összeget.');return}saveEstimate(idOf(item),a)}),button('Becslés törlése',()=>{if(confirm('Törlöd a becslést?'))saveEstimate(idOf(item),null)}));const e=estimate(idOf(item));if(e)details.append(element('p','Teljes költség: '+money.format(e.cost)+' · Becsült nyereség: '+money.format(e.profit)+' · Költségarányos megtérülés: '+(e.roi===null?'nem számítható':percent.format(e.roi))));article.append(details);}
       return article;
     }
 
@@ -450,7 +450,7 @@
     }
 
     function renderSaved() { const urgent=saved.filter(i=>!expired(i.deadline)&&daysLeft(i.deadline)!==null&&daysLeft(i.deadline)>=0&&daysLeft(i.deadline)<=7).length;byId('deadline-summary').textContent='Mentett tételek: '+saved.length+' · 7 napon belül lejár: '+urgent+' · Lejárt: '+saved.filter(i=>expired(i.deadline)).length;
-      const sorted = [...saved].sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999'));
+      const mode=byId('saved-sort').value;const sorted=[...saved].sort((a,b)=>{if(mode!=='deadline'){const x=estimate(idOf(a))?.[mode],y=estimate(idOf(b))?.[mode];if(Number.isFinite(x)&&Number.isFinite(y))return y-x;if(Number.isFinite(x))return -1;if(Number.isFinite(y))return 1}return (a.deadline||'9999').localeCompare(b.deadline||'9999')});
       savedList.replaceChildren(...(sorted.length ? sorted.map(card) : [element('p', 'Még nincs mentett tétel.')]));
     }
 
@@ -535,7 +535,7 @@
       }
     }
 
-    refresh.addEventListener('click', load);
+    byId('saved-sort').addEventListener('change',renderSaved);refresh.addEventListener('click', load);
     renderSaved();
     load();
   </script>
