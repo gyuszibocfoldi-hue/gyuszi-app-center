@@ -298,7 +298,7 @@
           <h3>Járványok és betegségek</h3>
           <ul>
             <li><a data-foreign data-source href="https://www.ecdc.europa.eu/en/current-threats" target="_blank" rel="noopener">ECDC – aktuális európai járványügyi helyzet</a></li>
-            <li><a data-foreign data-source href="https://www.who.int/emergencies/disease-outbreak-news" target="_blank" rel="noopener">WHO – friss nemzetközi járványügyi közlemények</a></li>
+            <li><a data-source href="https://www.who.int/emergencies/disease-outbreak-news" target="_blank" rel="noopener">WHO – friss nemzetközi járványügyi közlemények</a></li>
           </ul>
         </div>
       </div>
@@ -664,13 +664,14 @@
     });
     document.getElementById('county-controls').hidden = false;
 
-    function translationLink(url) {
+    function translationLink(url, headline) {
       const translated = document.createElement('a');
-      translated.href = 'https://translate.google.com/translate?' +
-        new URLSearchParams({ sl: 'auto', tl: 'hu', u: url });
+      translated.href = headline
+        ? 'https://translate.google.com/?' + new URLSearchParams({ sl: 'en', tl: 'hu', text: headline, op: 'translate' })
+        : 'https://translate.google.com/translate?' + new URLSearchParams({ sl: 'auto', tl: 'hu', u: url });
       translated.target = '_blank';
       translated.rel = 'noopener';
-      translated.textContent = 'Magyar fordítás';
+      translated.textContent = headline ? 'Cím magyarul' : 'Magyar fordítás';
       return translated;
     }
 
@@ -711,7 +712,7 @@
         original.rel = 'noopener';
         original.textContent = name === 'earthquake' ? 'M ' + mag.format(item.magnitude) + ' · ' + item.title : item.title;
         li.append(original, ' · ' + timestamp.format(new Date(item.date)));
-        if (name !== 'vesz') li.append(' · ', translationLink(item.url));
+        if (name !== 'vesz') li.append(' · ', translationLink(item.url, item.title));
         if (name === 'who') {
           original.lang = 'en';
           original.className = 'who-headline';
