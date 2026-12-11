@@ -410,10 +410,13 @@ def ted_items(data, now, region):
     return sorted(rows.values(), key=lambda row: row["deadline"])
 
 
-def collect_ted(now, region, countries):
+def collect_ted(now, region, countries, buyer_filter=None):
     lookback = (now - dt.timedelta(days=21)).strftime("%Y%m%d")
     query = (f"publication-date = ({lookback} <> {now:%Y%m%d}) AND notice-type IN (cn-standard cn-social cn-desg) "
-             f"AND buyer-country IN ({countries}) SORT BY publication-date DESC")
+             f"AND buyer-country IN ({countries})")
+    if buyer_filter:
+        query += " AND (" + buyer_filter + ")"
+    query += " SORT BY publication-date DESC"
     rows = {}
     for page in range(1, 4):
         data = json.loads(fetch(TED, {
@@ -454,6 +457,7 @@ def main():
         ("nav-ceg", lambda: collect_nav(now, "uzletresz", 3, 48, "ceg")),
         ("een", collect_een),
         ("ted-hu", lambda: collect_ted(now, "HU", "HUN")),
+        ("ted-hu-local", lambda: collect_ted(now, "HU", "HUN", 'buyer-name ~ "Zalaegerszeg" OR buyer-name ~ "Zala" OR buyer-name ~ "Budapest" OR buyer-name ~ "Szeged"')),
         ("ted-eu", lambda: collect_ted(now, "EU", EU_COUNTRIES)),
         ("ted-at", lambda: collect_ted(now, "EU", "AUT")),
     ]
