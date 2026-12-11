@@ -73,7 +73,7 @@
     <header>
       <a href="./">← Információs Központ</a>
       <h1>Gyuszi Üzleti Figyelő</h1>
-      <p class="intro">Árverések, felszámolási értékesítések és magyarországi, uniós felhívások.</p>
+      <p class="intro">Árverések, eladó üzletrészek, céges munkák és alvállalkozói megkeresések Magyarországról és az EU-ból.</p>
       <nav aria-label="Oldalszakaszok">
         <a class="button primary" href="#hirdetmenyek">Hirdetmények</a>
         <a class="button" href="#mentettek">Mentett tételek</a>
@@ -88,7 +88,7 @@
         <div class="controls">
           <div class="field">
             <label for="query">Kulcsszó</label>
-            <input id="query" type="search" placeholder="Pl. targonca, takarítás">
+            <input id="query" type="search" placeholder="Pl. takarítás, kivitelezés, targonca">
           </div>
           <div class="field">
             <label for="region">Terület</label>
@@ -96,19 +96,24 @@
           </div>
           <div class="field">
             <label for="kind">Típus</label>
-            <select id="kind"><option value="">Mind</option><option value="arveres">Felszámolási árverés</option><option value="ertekesites">Felszámolási pályázat</option><option value="tender">Közbeszerzés</option></select>
+            <select id="kind"><option value="">Mind</option><option value="munka">Cégeknek kiírt munkák</option><option value="alvallalkozo">Alvállalkozót keresnek</option><option value="tender">Minden közbeszerzés</option><option value="nav">NAV-árverés</option><option value="arveres">Felszámolási árverés</option><option value="ertekesites">Felszámolási pályázat</option></select>
           </div>
           <div class="field">
             <label for="topic">Téma</label>
             <select id="topic">
               <option value="">Mind</option><option value="jarmu">Jármű és flotta</option>
               <option value="gep">Gép, berendezés</option><option value="keszlet">Készlet, áru</option>
-              <option value="ingatlan">Ingatlan</option><option value="takaritas">Takarítás</option>
+              <option value="ingatlan">Ingatlan</option><option value="ceg">Cégek és üzletrészek</option>
+              <option value="epites">Építőipar és kivitelezés</option><option value="takaritas">Takarítás</option>
+              <option value="karbantartas">Karbantartás</option><option value="szallitas">Szállítás és logisztika</option>
               <option value="egyeb">Egyéb</option>
             </select>
           </div>
         </div>
         <div class="quick" aria-label="Gyorskeresés">
+          <button class="button" type="button" data-kind="munka">Cégeknek kiírt munkák</button>
+          <button class="button" type="button" data-kind="alvallalkozo">Alvállalkozót keresnek</button>
+          <button class="button" type="button" data-quick="ceg">Eladó cégek és üzletrészek</button>
           <button class="button" type="button" data-quick="jarmu">Jármű és flotta</button>
           <button class="button" type="button" data-quick="gep">Munkagépek</button>
           <button class="button" type="button" data-quick="keszlet">Készletkiárusítás</button>
@@ -117,7 +122,8 @@
           <button class="button" type="button" id="refresh">Lista frissítése</button>
         </div>
         <p id="source-status" class="note" role="status">Betöltés…</p>
-        <p id="match-status" class="note"></p>
+        <p id="match-status" class="note" role="status"></p>
+        <p id="filter-note" class="note" hidden></p>
         <noscript><p>Az összevont listához engedélyezd a JavaScriptet. A hivatalos oldalak a Források részből közvetlenül megnyithatók.</p></noscript>
       </div>
       <div id="results"></div>
@@ -133,6 +139,7 @@
             <div class="field wide"><label for="manual-title">Megnevezés</label><input id="manual-title" maxlength="180" required></div>
             <div class="field wide"><label for="manual-url">Hirdetmény vagy felhívás hivatkozása</label><input id="manual-url" type="url" maxlength="800" placeholder="https://…" required></div>
             <div class="field"><label for="manual-deadline">Határidő <span class="note">(opcionális)</span></label><input id="manual-deadline" type="date"></div>
+            <div class="field"><label for="manual-ownership">Eladó üzletrész % <span class="note">(opcionális)</span></label><input id="manual-ownership" type="number" min="0.01" max="100" step="any" inputmode="decimal"></div>
           </div>
           <div class="actions"><button class="button primary" type="submit">Tétel mentése</button></div>
         </form>
@@ -167,8 +174,10 @@
           <h3>Árverés és felszámolás</h3>
           <ul>
             <li><a href="https://eer.sztfh.hu/" target="_blank" rel="noopener">EÉR – felszámolási hirdetmények</a></li>
-            <li><a href="https://arveres.mbvk.hu/" target="_blank" rel="noopener">MBVK – végrehajtási árverések</a></li>
+            <li><a href="https://arveres.mbvk.hu/arveresi-hirdetmenyek" target="_blank" rel="noopener">MBVK – végrehajtási árverések</a></li>
             <li><a href="https://arveres.nav.gov.hu/e-arveres/index.html" target="_blank" rel="noopener">NAV – ingó- és ingatlanárverések</a></li>
+            <li><a href="https://nav.gov.hu/ugyfeliranytu/arveres/arveres_hagyomanyos" target="_blank" rel="noopener">NAV – hagyományos árverések</a></li>
+            <li><a href="https://nav.gov.hu/ugyfeliranytu/arveres/foldarveresi-hirdetmenyek" target="_blank" rel="noopener">NAV – földárverések</a></li>
             <li><a href="https://e-arveres.mnv.hu/" target="_blank" rel="noopener">MNV – állami vagyon értékesítése</a></li>
             <li><a href="https://www.cegkozlony.hu/" target="_blank" rel="noopener">Cégközlöny – felszámolási közlemények</a></li>
             <li><a href="https://arveres.bkv.hu/hu" target="_blank" rel="noopener">BKV – vállalati eszközárverések</a></li>
@@ -185,9 +194,29 @@
             <li><a href="https://ec.europa.eu/info/funding-tenders/opportunities/portal/" target="_blank" rel="noopener">EU Funding &amp; Tenders – uniós pályázatok</a></li>
           </ul>
         </div>
+        <div class="panel" id="cegforrasok">
+          <h3>Eladó cégek és üzletrészek</h3>
+          <ul>
+            <li><a href="https://arveres.nav.gov.hu/index-meghirdetesek-uzletresz.html?.actionId=action.auction.FilterAction&amp;fi=kategoriaFilter&amp;fk=auctionFilterData_3&amp;v=48&amp;FRAME_SKIP_DEJAVU=1" target="_blank" rel="noopener">NAV – meghirdetett üzletrészárverések</a></li>
+            <li><a href="https://assisto.hu/hirdetesek" target="_blank" rel="noopener">Assisto – eladó vállalkozások, magánhirdetések</a></li>
+            <li><a href="https://intercontact.hu/cegborze/" target="_blank" rel="noopener">Intercontact Cégbörze – magánhirdetések</a></li>
+            <li><a href="https://www.e-cegjegyzek.hu/" target="_blank" rel="noopener">E-cégjegyzék – cégadatok ellenőrzése</a></li>
+          </ul>
+        </div>
+        <div class="panel" id="munkaforrasok">
+          <h3>Céges munkák és alvállalkozói keresések</h3>
+          <ul>
+            <li><a href="https://enterpriseeurope.hu/uzleti-ajanlatok/" target="_blank" rel="noopener">Enterprise Europe Network Magyarország – partnerkereső</a></li>
+            <li><a href="https://een.ec.europa.eu/partnering-opportunities?node_partnering_opportunities_profile_type%5B0%5D=4294&amp;node_partnering_opportunities_partnership_type%5B0%5D=4346&amp;f%5B0%5D=p%3A4294&amp;f%5B1%5D=tp%3A4346" target="_blank" rel="noopener">EEN – kiszervezésre partnert kereső cégek</a></li>
+            <li><a href="https://imperialholding.hu/alvallalkozokepitoipariallasok" target="_blank" rel="noopener">Imperial Holding – építőipari alvállalkozói jelentkezés</a></li>
+            <li><a href="https://zalaegerszeg.hu/hirdetmenyek-palyazatok/hirdetmenyek-2-2/" target="_blank" rel="noopener">Zalaegerszeg – önkormányzati hirdetmények</a></li>
+          </ul>
+        </div>
         <div class="panel">
           <h3>Európai gép-, jármű- és készletaukciók</h3>
           <ul>
+            <li><a href="https://e-justice.europa.eu/topics/court-procedures/judicial-auctions/at_hu" target="_blank" rel="noopener">Európai igazságügyi portál – bírósági árverések országonként</a></li>
+            <li><a href="https://e-justice.europa.eu/topics/registers-business-insolvency-land/bankruptcy-insolvency-registers-search-insolvent-debtors-eu_hu?language=hu" target="_blank" rel="noopener">EU – fizetésképtelenségi nyilvántartások</a></li>
             <li><a href="https://www.zoll-auktion.de/" target="_blank" rel="noopener">Zoll-Auktion – német hatósági árverések</a></li>
             <li><a href="https://www.surplex.com/" target="_blank" rel="noopener">Surplex – ipari gépaukciók</a></li>
             <li><a href="https://www.troostwijkauctions.com/" target="_blank" rel="noopener">Troostwijk – gépek, járművek és készletek</a></li>
@@ -204,6 +233,7 @@
     const more = byId('more');
     const refresh = byId('refresh');
     const matchStatus = byId('match-status');
+    const filterNote = byId('filter-note');
     const sourceStatus = byId('source-status');
     const savedList = byId('saved-list');
     const savedStatus = byId('saved-status');
@@ -212,11 +242,13 @@
     const dateTime = new Intl.DateTimeFormat('hu-HU', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Budapest' });
     const money = new Intl.NumberFormat('hu-HU', { style: 'currency', currency: 'HUF', maximumFractionDigits: 0 });
     const percent = new Intl.NumberFormat('hu-HU', { style: 'percent', maximumFractionDigits: 1 });
+    const ownershipPercent = new Intl.NumberFormat('hu-HU', { style: 'percent', maximumFractionDigits: 8 });
     const regionNames = new Intl.DisplayNames(['hu'], { type: 'region' });
     const countryCodes = { AUT:'AT', BEL:'BE', BGR:'BG', CYP:'CY', CZE:'CZ', DEU:'DE', DNK:'DK', ESP:'ES', EST:'EE',
       FIN:'FI', FRA:'FR', GRC:'GR', HRV:'HR', HUN:'HU', IRL:'IE', ITA:'IT', LTU:'LT', LUX:'LU', LVA:'LV', MLT:'MT',
       NLD:'NL', POL:'PL', PRT:'PT', ROU:'RO', SVK:'SK', SVN:'SI', SWE:'SE' };
-    const kindNames = { arveres:'Felszámolási árverés', ertekesites:'Felszámolási pályázat', tender:'Közbeszerzés' };
+    const kindNames = { arveres:'Felszámolási árverés', ertekesites:'Felszámolási pályázat', tender:'Közbeszerzés',
+      nav:'NAV-árverés', alvallalkozo:'Alvállalkozói partnerkeresés' };
     const languageCodes = { bul:'bg', ces:'cs', dan:'da', deu:'de', ell:'el', eng:'en', est:'et', fin:'fi', fra:'fr',
       gle:'ga', hrv:'hr', ita:'it', lav:'lv', lit:'lt', mlt:'mt', nld:'nl', pol:'pl', por:'pt', ron:'ro', slk:'sk',
       slv:'sl', spa:'es', swe:'sv' };
@@ -303,7 +335,7 @@
     }
 
     function titleActions(item, heading, actions) {
-      if (item.source !== 'TED' || item.titleLang === 'hun' || item.titleLang === 'hu') return;
+      if (!item.titleLang || item.titleLang === 'hun' || item.titleLang === 'hu') return;
       const config = new URLSearchParams({ sl: 'auto', tl: 'hu', text: item.title, op: 'translate' });
       const google = link('https://translate.google.com/?' + config, 'Cím magyarul ↗');
       google.className = 'button';
@@ -333,7 +365,7 @@
 
     function card(item) {
       const article = element('article');
-      const country = countryCodes[item.country];
+      const country = countryCodes[item.country] || (/^[A-Z]{2}$/.test(item.country) ? item.country : '');
       const location = country ? regionNames.of(country) : item.region === 'HU' ? 'Magyarország' : item.region === 'EU' ? 'EU' : '';
       const meta = element('p', [item.source, kindNames[item.kind], location].filter(Boolean).join(' · '));
       meta.className = 'metadata';
@@ -358,7 +390,9 @@
       const late = expired(item.deadline);
       const end = dateLabel(item.deadline);
       pair(item.deadlineLabel || 'Határidő', end && end + (late ? ' · lejárt' : ''), late);
+      pair('Árverés kezdete', dateLabel(item.starts));
       pair('Értékesítés vége', dateLabel(item.ends));
+      pair('Eladó üzletrész', item.ownership > 0 && item.ownership <= 100 ? ownershipPercent.format(item.ownership / 100) : '');
       pair(item.priceLabel || 'Ár', item.priceText || (Number.isFinite(item.price) ? money.format(item.price) : ''));
       article.append(data);
       const actions = element('div');
@@ -381,12 +415,22 @@
       const terms = normalized(query.value).trim().split(/\s+/).filter(Boolean);
       const matches = feed.filter(item => {
         const haystack = normalized([item.title, item.company, item.id, item.source].filter(Boolean).join(' '));
-        return (!region.value || item.region === region.value) && (!kind.value || item.kind === kind.value) &&
+        const typeMatches = kind.value === 'munka' ? item.kind === 'tender' && item.isWork : !kind.value || item.kind === kind.value;
+        return (!region.value || item.region === region.value) && typeMatches &&
           (!topic.value || item.topic === topic.value) && terms.every(term => haystack.includes(term));
       });
       results.replaceChildren(...matches.slice(0, limit).map(card));
-      matchStatus.textContent = matches.length ? matches.length + ' találat. A legközelebbi határidő van elöl.'
+      matchStatus.textContent = matches.length ? matches.length + ' találat.'
         : 'A betöltött hirdetmények között nincs ilyen találat. A Források részből a teljes listák is megnyithatók.';
+      filterNote.replaceChildren();
+      filterNote.hidden = true;
+      if (kind.value === 'alvallalkozo' || topic.value === 'ceg') {
+        filterNote.hidden = false;
+        const companies = topic.value === 'ceg';
+        const shortcut = element('a', companies ? 'További cégeladási források' : 'További hazai és uniós partnerkeresők');
+        shortcut.href = companies ? '#cegforrasok' : '#munkaforrasok';
+        filterNote.append(companies ? 'Az üzletrész százaléka akkor látható, ha a hirdetmény közli. ' : 'Az EEN-felhívások partnerkeresések. A feltételeket és az esetleges határidőt nézd meg az eredeti hirdetményben. ', shortcut);
+      }
       more.hidden = matches.length <= limit;
     }
 
@@ -409,9 +453,10 @@
 
     function onFilter() { limit = 14; renderResults(); }
     controls.forEach(control => control.addEventListener('input', onFilter));
-    document.querySelectorAll('[data-quick]').forEach(control => control.addEventListener('click', () => {
+    document.querySelectorAll('[data-quick], [data-kind]').forEach(control => control.addEventListener('click', () => {
       controls.forEach(field => { field.value = ''; });
-      topic.value = control.dataset.quick;
+      topic.value = control.dataset.quick || '';
+      kind.value = control.dataset.kind || '';
       onFilter();
     }));
     byId('clear').addEventListener('click', () => {
@@ -432,7 +477,9 @@
         savedStatus.textContent = 'Ez a hivatkozás már szerepel a mentések között.';
         return;
       }
-      const item = { id: url, source: 'Saját tétel', url, title, deadline: byId('manual-deadline').value };
+      const ownership = byId('manual-ownership').valueAsNumber;
+      const item = { id: url, source: 'Saját tétel', url, title, deadline: byId('manual-deadline').value,
+        ownership: Number.isFinite(ownership) ? ownership : null };
       if (remember([...saved, item])) {
         event.currentTarget.reset();
         savedStatus.textContent = 'Tétel elmentve.';
@@ -450,13 +497,18 @@
         const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
         if (!response.ok) throw new Error('Az adatfájl nem érhető el.');
         const data = await response.json();
-        const sources = [['eer','EÉR'],['ted-hu','TED Magyarország'],['ted-eu','TED EU']];
-        const timestamp = sources.map(([key, name]) => {
-          const status = data[key];
-          return name + ': ' + (dateLabel(status?.updated) || 'közvetlenül a Forrásoknál') +
-            (status?.updated && !status.available ? ' (korábbi lista)' : '');
+        const sources = [['EÉR','eer'], ['NAV','nav-ceg','nav-jarmu','nav-gep','nav-keszlet'],
+          ['TED Magyarország','ted-hu'], ['TED EU','ted-eu'], ['EEN','een']];
+        const timestamp = sources.map(([name, ...keys]) => {
+          const updates = keys.map(key => data[key]?.updated).filter(Boolean).sort();
+          return name + ': ' + (dateLabel(updates.at(-1)) || 'közvetlenül a Forrásoknál') +
+            (updates.length && keys.some(key => !data[key]?.available) ? ' (részben vagy korábban frissítve)' : '');
         });
-        const items = sources.flatMap(([key]) => (data[key]?.items || []));
+        const items = sources.flatMap(([, ...keys]) => keys.flatMap(key => {
+          const status = data[key];
+          if (key === 'een' && Date.now() - Date.parse(status?.updated) > 7 * 86400000) return [];
+          return status?.items || [];
+        }));
         feed = items.filter(item => safeUrl(item.url) && !expired(item.deadline))
           .sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999'));
         sourceStatus.textContent = timestamp.join(' · ');
