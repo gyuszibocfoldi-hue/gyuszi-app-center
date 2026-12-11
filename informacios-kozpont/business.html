@@ -123,7 +123,7 @@
           <button class="button" type="button" id="clear">Szűrők törlése</button>
           <button class="button" type="button" id="refresh">Lista frissítése</button>
         </div>
-        <div class="field" style="margin-top:.7rem"><label for="deadline-filter">Határidő szerinti szűrés</label><select id="deadline-filter"><option value="">Minden aktív tétel</option><option value="3">Következő 3 nap</option><option value="7">Következő 7 nap</option><option value="30">Következő 30 nap</option><option value="unknown">Nincs megadott határidő</option></select></div><div class="panel" style="margin-top:.7rem"><h3>Saját keresési profil</h3><div class="field"><label for="profile-name">Profil neve</label><input id="profile-name" maxlength="80" placeholder="Pl. GREEN WORLD – Ausztria"></div><div class="field"><label for="profile-list">Mentett profilok</label><select id="profile-list"><option value="">Válassz profilt</option></select></div><div class="actions"><button type="button" class="button" id="profile-save">Aktuális szűrők mentése</button><button type="button" class="button" id="profile-load">Profil alkalmazása</button><button type="button" class="button" id="profile-delete">Profil törlése</button></div><p id="profile-status" class="note" role="status"></p></div><div class="field" style="margin-top:.7rem"><label for="view-filter">Megtekintési állapot</label><select id="view-filter"><option value="">Minden hirdetmény</option><option value="unread">Még nem megnyitott</option><option value="read">Már megnyitott</option></select></div><p id="source-status" class="note" role="status">Betöltés…</p>
+        <div class="field" style="margin-top:.7rem"><label for="deadline-filter">Határidő szerinti szűrés</label><select id="deadline-filter"><option value="">Minden aktív tétel</option><option value="3">Következő 3 nap</option><option value="7">Következő 7 nap</option><option value="30">Következő 30 nap</option><option value="unknown">Nincs megadott határidő</option></select></div><div class="panel" style="margin-top:.7rem"><h3>Saját keresési profil</h3><div class="field"><label for="profile-name">Profil neve</label><input id="profile-name" maxlength="80" placeholder="Pl. GREEN WORLD – Ausztria"></div><div class="field"><label for="profile-list">Mentett profilok</label><select id="profile-list"><option value="">Válassz profilt</option></select></div><div class="actions"><button type="button" class="button" id="profile-save">Aktuális szűrők mentése</button><button type="button" class="button" id="profile-load">Profil alkalmazása</button><button type="button" class="button" id="profile-delete">Profil törlése</button></div><p id="profile-status" class="note" role="status"></p></div><div class="field" style="margin-top:.7rem"><label for="view-filter">Megtekintési állapot</label><select id="view-filter"><option value="">Minden hirdetmény</option><option value="unread">Még nem megnyitott</option><option value="read">Már megnyitott</option></select></div><div class="field" style="margin-top:.7rem"><label for="rating-filter">Saját üzleti értékelés</label><select id="rating-filter"><option value="">Minden értékelés</option><option value="good">Ígéretes</option><option value="later">Később</option><option value="reject">Nem érdekes</option><option value="none">Még nem értékelt</option></select></div><p id="source-status" class="note" role="status">Betöltés…</p>
         <p id="match-status" class="note" role="status"></p>
         <p id="filter-note" class="note" hidden></p><p class="note">Az ország szerinti szűrés a hirdetményben megadott országkódon alapul; a hiányzó országadatú uniós tételek külön választhatók.</p>
         <noscript><p>Az összevont listához engedélyezd a JavaScriptet. A hivatalos oldalak a Források részből közvetlenül megnyithatók.</p></noscript>
@@ -259,7 +259,7 @@
     const languageCodes = { bul:'bg', ces:'cs', dan:'da', deu:'de', ell:'el', eng:'en', est:'et', fin:'fi', fra:'fr',
       gle:'ga', hrv:'hr', ita:'it', lav:'lv', lit:'lt', mlt:'mt', nld:'nl', pol:'pl', por:'pt', ron:'ro', slk:'sk',
       slv:'sl', spa:'es', swe:'sv' };
-    const readKey='gyuszi-business-read-v1'; let readIds=new Set(); function syncRead(){try{const a=JSON.parse(localStorage.getItem(readKey)||'[]');if(Array.isArray(a))readIds=new Set(a.filter(x=>typeof x==='string'))}catch{}} syncRead(); let feed = [];
+    const readKey='gyuszi-business-read-v1'; let readIds=new Set(); function syncRead(){try{const a=JSON.parse(localStorage.getItem(readKey)||'[]');if(Array.isArray(a))readIds=new Set(a.filter(x=>typeof x==='string'))}catch{}} syncRead(); const ratingKey='gyuszi-business-ratings-v1';let ratings=new Map();try{const a=JSON.parse(localStorage.getItem(ratingKey)||'[]');if(Array.isArray(a))ratings=new Map(a.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&['good','later','reject'].includes(x[1])))}catch{} function setRating(id,value){const next=new Map(ratings);if(value)next.set(id,value);else next.delete(id);try{localStorage.setItem(ratingKey,JSON.stringify([...next]));ratings=next;renderResults();renderSaved()}catch{alert('Az értékelés mentése nem sikerült.')}} let feed = [];
     let limit = 14;
     let saved = [];
     try {
@@ -422,7 +422,7 @@
         }));
       }
       titleActions(item, original, actions);
-      article.append(actions);
+      const rating=element('select');rating.setAttribute('aria-label','Saját értékelés: '+item.title);for(const [v,t] of [['','Még nem értékelt'],['good','★ Ígéretes'],['later','◷ Később'],['reject','× Nem érdekes']])rating.add(new Option(t,v));rating.value=ratings.get(idOf(item))||'';rating.addEventListener('change',()=>setRating(idOf(item),rating.value));const ratingField=element('div');ratingField.className='field';ratingField.style.marginTop='.6rem';ratingField.append(element('p','Saját értékelés'),rating);article.append(actions,ratingField);
       return article;
     }
 
@@ -431,7 +431,7 @@
       const matches = feed.filter(item => {
         const haystack = normalized([item.title, item.company, item.id, item.source].filter(Boolean).join(' '));
         const typeMatches = kind.value === 'munka' ? item.kind === 'tender' && item.isWork : !kind.value || item.kind === kind.value;
-        const vf=byId('view-filter').value; if(vf==='read'&&!readIds.has(idOf(item))||vf==='unread'&&readIds.has(idOf(item)))return false; const df=byId('deadline-filter').value,d=daysLeft(item.deadline); const deadlineMatches=!df||(df==='unknown'?d===null:d!==null&&d>=0&&d<=Number(df)&&!expired(item.deadline)); const country=countryCodes[item.country] || (/^[A-Z]{2}$/.test(item.country)?item.country:''); const regionMatches=!region.value || (region.value==='HU'?item.region==='HU'||country==='HU':region.value==='EU'?item.region==='EU':region.value==='unknown'?item.region==='EU'&&!country:country===region.value); return deadlineMatches && regionMatches && typeMatches &&
+        const rf=byId('rating-filter').value,rv=ratings.get(idOf(item))||'';if(rf&&(rf==='none'?!!rv:rv!==rf))return false; const vf=byId('view-filter').value; if(vf==='read'&&!readIds.has(idOf(item))||vf==='unread'&&readIds.has(idOf(item)))return false; const df=byId('deadline-filter').value,d=daysLeft(item.deadline); const deadlineMatches=!df||(df==='unknown'?d===null:d!==null&&d>=0&&d<=Number(df)&&!expired(item.deadline)); const country=countryCodes[item.country] || (/^[A-Z]{2}$/.test(item.country)?item.country:''); const regionMatches=!region.value || (region.value==='HU'?item.region==='HU'||country==='HU':region.value==='EU'?item.region==='EU':region.value==='unknown'?item.region==='EU'&&!country:country===region.value); return deadlineMatches && regionMatches && typeMatches &&
           (!topic.value || item.topic === topic.value) && terms.every(term => haystack.includes(term));
       });
       results.replaceChildren(...matches.slice(0, limit).map(card));
@@ -467,15 +467,15 @@
     }
 
     function onFilter() { limit = 14; renderResults(); }
-    controls.forEach(control => control.addEventListener('input', onFilter)); byId('deadline-filter').addEventListener('change',onFilter); byId('view-filter').addEventListener('change',onFilter); window.addEventListener('pageshow',()=>{syncRead();renderResults();renderSaved()});window.addEventListener('storage',e=>{if(e.key===readKey){syncRead();renderResults();renderSaved()}});
+    controls.forEach(control => control.addEventListener('input', onFilter)); byId('deadline-filter').addEventListener('change',onFilter); byId('view-filter').addEventListener('change',onFilter);byId('rating-filter').addEventListener('change',onFilter); window.addEventListener('pageshow',()=>{syncRead();renderResults();renderSaved()});window.addEventListener('storage',e=>{if(e.key===readKey){syncRead();renderResults();renderSaved()}});
     document.querySelectorAll('[data-quick], [data-kind]').forEach(control => control.addEventListener('click', () => {
-      controls.forEach(field => { field.value = ''; }); byId('deadline-filter').value='';byId('view-filter').value='';
+      controls.forEach(field => { field.value = ''; }); byId('deadline-filter').value='';byId('view-filter').value='';byId('rating-filter').value='';
       topic.value = control.dataset.quick || '';
       kind.value = control.dataset.kind || '';
       onFilter();
     }));
     byId('clear').addEventListener('click', () => {
-      controls.forEach(field => { field.value = ''; }); byId('deadline-filter').value='';byId('view-filter').value='';
+      controls.forEach(field => { field.value = ''; }); byId('deadline-filter').value='';byId('view-filter').value='';byId('rating-filter').value='';
       onFilter();
     });
     more.addEventListener('click', () => { limit += 14; renderResults(); });
