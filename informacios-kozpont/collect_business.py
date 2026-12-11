@@ -1,5 +1,6 @@
 import datetime as dt
 import json
+import time
 import re
 import unicodedata
 import urllib.error
@@ -31,9 +32,22 @@ def fetch(url, data=None, *, open_request=urllib.request.urlopen, default_encodi
     if data is not None:
         body = json.dumps(data).encode("utf-8")
         headers["Content-Type"] = "application/json"
-    with open_request(urllib.request.Request(url, data=body, headers=headers), timeout=20) as response:
-        encoding = response.headers.get_content_charset() or default_encoding
-        return response.read(5_000_000).decode(encoding)
+    for attempt in range(2):
+        try:
+            with open_request(urllib.request.Request(url, data=body, headers=headers), timeout=15) as response:
+                encoding = response.headers.get_content_charset() or default_encoding
+                return response.read(5_000_000).decode(encoding)
+        except urllib.error.HTTPError as error:
+            if attempt or error.code not in {408, 429, 500, 502, 503, 504}:
+                raise
+            delay = error.headers.get("Retry-After", "")
+            if error.code == 429 and (not delay.isdecimal() or int(delay) > 10):
+                raise
+            time.sleep(max(2, int(delay)) if delay.isdecimal() and int(delay) <= 10 else 2)
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt:
+                raise
+            time.sleep(2)
 
 
 def normalized(value):
