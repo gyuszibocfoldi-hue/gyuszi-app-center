@@ -86,7 +86,7 @@
     article h3 { margin: 0 0 0.35rem; font-size: 1.12rem; }
     article p { margin: 0; font-size: 0.85rem; }
     footer { border-top: 1px solid var(--border); padding-top: 0.65rem; }
-  </style>
+  article.read h3 a{color:#64748b}article.read{border-left:4px solid #94a3b8}article.read .readmark{color:#526174;font-weight:600}.readmark{margin-top:.3rem!important}</style>
 </head>
 <body>
   <main id="top">
@@ -128,6 +128,10 @@
     const dateTime = new Intl.DateTimeFormat('hu-HU', {dateStyle: 'medium', timeStyle: 'short', timeZone: zone});
     const hour = new Intl.DateTimeFormat('hu-HU', {hour: '2-digit', hourCycle: 'h23', timeZone: zone});
     let editions = [];
+    const readKey='gyuszi-news-read-v1';
+    let readHistory={};try{readHistory=JSON.parse(localStorage.getItem(readKey)||'{}')||{}}catch{}
+    function storyKeys(group,links){return ['title:'+String(group.title).normalize('NFC').toLocaleLowerCase('hu').replace(/\s+/g,' ').trim(),...links.map(i=>{const u=new URL(i.url);u.hash='';for(const k of [...u.searchParams.keys()])if(/^utm_|^(fbclid|gclid)$/i.test(k))u.searchParams.delete(k);return 'url:'+u.href})]}
+    function remember(keys){for(const k of keys)readHistory[k]=Date.now();readHistory=Object.fromEntries(Object.entries(readHistory).sort((a,b)=>b[1]-a[1]).slice(0,6000));try{localStorage.setItem(readKey,JSON.stringify(readHistory))}catch{}}
 
     function element(tag, text) {
       const node = document.createElement(tag);
@@ -153,7 +157,12 @@
         sources.append(anchor(item.url, item.source));
       });
       const n = new Set(links.map(i=>i.source)).size;
-      card.append(heading, element('p', n>1 ? n+' különböző forrás – összevethető tudósítások' : 'Egy forrásból származó hír'), sources);
+      const keys=storyKeys(group,links);
+      const mark=element('p','✓ Korábban megnyitva');mark.className='readmark';
+      function paint(){const seen=keys.some(k=>Object.hasOwn(readHistory,k));card.classList.toggle('read',seen);mark.hidden=!seen}
+      card.append(heading, element('p', n>1 ? n+' különböző forrás – összevethető tudósítások' : 'Egy forrásból származó hír'), sources,mark);
+      for(const a of card.querySelectorAll('a')){a.addEventListener('click',()=>{remember(keys);paint()});a.addEventListener('auxclick',e=>{if(e.button===1){remember(keys);paint()}})}
+      paint();
       return card;
     }
 
@@ -220,6 +229,7 @@
       }
     }
 
+    window.addEventListener('pageshow',render);
     edition.addEventListener('change', render);
     filter.addEventListener('input', render);
     multi.addEventListener('change', render);
