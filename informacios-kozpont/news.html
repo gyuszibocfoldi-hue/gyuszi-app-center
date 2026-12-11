@@ -100,7 +100,7 @@
         </label>
         <button id="refresh" type="button">Frissítés</button>
       </div>
-      <label for="filter">Keresés a hírekben<input id="filter" type="search" placeholder="Téma, cím vagy forrás"></label><label style="display:flex;align-items:center;gap:.5rem"><input id="multi" type="checkbox" style="min-height:auto;width:1.2rem;height:1.2rem"> Csak több forrásból származó hírek</label><p id="status" role="status">A hírek betöltése…</p>
+      <label for="filter">Keresés a hírekben<input id="filter" type="search" placeholder="Téma, cím vagy forrás"></label><label style="display:flex;align-items:center;gap:.5rem"><input id="multi" type="checkbox" style="min-height:auto;width:1.2rem;height:1.2rem"> Csak több forrásból származó hírek</label><label style="display:flex;align-items:center;gap:.5rem"><input id="unread" type="checkbox" style="min-height:auto;width:1.2rem;height:1.2rem"> Csak még meg nem nyitott hírek</label><p id="status" role="status">A hírek betöltése…</p>
     </header>
     <nav id="sections-nav" aria-label="Ugrás a rovathoz" hidden></nav>
     <div id="sections"></div>
@@ -123,6 +123,7 @@
     const refresh = document.getElementById('refresh');
     const filter = document.getElementById('filter');
     const multi = document.getElementById('multi');
+    const unread = document.getElementById('unread');
     const zone = 'Europe/Budapest';
     const day = new Intl.DateTimeFormat('hu-HU', {dateStyle: 'long', timeZone: zone});
     const dateTime = new Intl.DateTimeFormat('hu-HU', {dateStyle: 'medium', timeStyle: 'short', timeZone: zone});
@@ -176,7 +177,7 @@
       for (const [id, name] of sections) {
         const cards = active.groups
           .filter(group => (group.category ?? group.items[0]?.category) === name)
-          .filter(group => !multi.checked || new Set(group.items.map(i=>i.source)).size>1).filter(group => {const q=filter.value.trim().toLocaleLowerCase('hu');return !q || [group.title,...group.items.map(i=>i.source)].join(' ').toLocaleLowerCase('hu').includes(q);}).map(story).filter(Boolean);
+          .filter(group => !multi.checked || new Set(group.items.map(i=>i.source)).size>1).filter(group => {const q=filter.value.trim().toLocaleLowerCase('hu');return !q || [group.title,...group.items.map(i=>i.source)].join(' ').toLocaleLowerCase('hu').includes(q);}).map(story).filter(Boolean).filter(card=>!unread.checked || !card.classList.contains("read"));
         const jump = anchor('#' + id, name);
         const count = element('span', String(cards.length));
         count.className = 'count';
@@ -229,10 +230,12 @@
       }
     }
 
-    window.addEventListener('pageshow',render);
+    window.addEventListener('pageshow',()=>{try{readHistory=JSON.parse(localStorage.getItem(readKey)||'{}')||{}}catch{}render()});
+    window.addEventListener('storage',e=>{if(e.key===readKey){try{readHistory=JSON.parse(e.newValue||'{}')||{}}catch{}render()}});
     edition.addEventListener('change', render);
     filter.addEventListener('input', render);
     multi.addEventListener('change', render);
+    unread.addEventListener('change',render);
     refresh.addEventListener('click', load);
     load();
   </script>
