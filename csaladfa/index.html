@@ -101,6 +101,7 @@ body.family-no-portraits .graphviewport svg image{visibility:hidden}
   <a id="centerHome" href="../">← GYUSZI APP CENTER</a>
   <label class="open-family">Családfafájl betöltése<input id="familyImport" type="file" accept=".html,.htm,.json"></label>
   <button id="familyBackup" type="button">Biztonsági mentés letöltése</button>
+  <p id="familyTransferHelp" class="relhelp" hidden>Telefonos átvétel: a Családfafájl betöltése gombbal válaszd ki a Letöltések mappából a titkosított mentést.</p>
 </div>
 <div id="status" role="status" aria-live="polite"></div><nav id="nav" aria-label="Családfa menü">
 <button type="button" data-view="family">Családom</button>
@@ -963,6 +964,43 @@ function parseFamilyFile(text){
   return data;
 }
 
+let familyTransferKey;
+function receiveFamilyKey(){
+  const match=location.hash.match(/^#atvetel=([A-Za-z0-9_-]{43})$/);
+  if(!match)return;
+  familyTransferKey=match[1];
+  history.replaceState(null,'',location.pathname+location.search);
+  $('familyTransferHelp').hidden=false;
+}
+receiveFamilyKey();
+window.addEventListener('hashchange',receiveFamilyKey);
+
+function transferBytes(text,max,padding=false){
+  if(typeof text!=='string'||text.length>max||!(/^[A-Za-z0-9+/_-]+={0,2}$/.test(text)))throw new Error('A titkosított mentés nem olvasható.');
+  const normal=text.replace(/-/g,'+').replace(/_/g,'/');
+  return Uint8Array.from(atob(padding?normal.padEnd(Math.ceil(normal.length/4)*4,'='):normal),c=>c.charCodeAt(0));
+}
+
+async function openFamilyTransfer(file){
+  const text=await file.text();
+  if(!text.trimStart().startsWith('{'))return parseFamilyFile(text);
+  let box;
+  try{box=JSON.parse(text)}catch{return parseFamilyFile(text)}
+  if(box?.format!=='gyuszi-family-transfer')return parseFamilyFile(text);
+  if(box.version!==1)throw new Error('Ennek a titkosított mentésnek a verziója nem támogatott.');
+  if(!familyTransferKey)throw new Error('A titkosított mentéshez nyisd meg az átvételi linket, majd válaszd ki újra a letöltött fájlt.');
+  const raw=transferBytes(familyTransferKey,44,true);
+  const iv=transferBytes(box.iv,24);
+  const encrypted=transferBytes(box.ciphertext,120000000);
+  if(raw.length!==32||iv.length!==12||encrypted.length<17)throw new Error('A titkosított mentés hiányos.');
+  let clear;
+  try{
+    const key=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
+    clear=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,encrypted);
+  }catch{throw new Error('A fájl és az átvételi link nem tartozik össze, vagy a fájl megsérült.')}
+  return parseFamilyFile(new TextDecoder('utf-8',{fatal:true}).decode(clear));
+}
+
 let importingFamily=false;
 $('familyImport').addEventListener('change',async event=>{
   const input=event.currentTarget;
@@ -973,7 +1011,7 @@ $('familyImport').addEventListener('change',async event=>{
   input.disabled=true;
   try{
     if(file.size>120000000)throw new Error('Ez a családfa-mentés túl nagy a betöltéshez.');
-    const data=parseFamilyFile(await file.text());
+    const data=await openFamilyTransfer(file);
     if(D.people.length&&!confirm('A betöltés lecseréli az itt megnyitott családfát. Ha ezt meg szeretnéd tartani, előbb tölts le róla mentést. Folytatod?'))return;
     D=data;
     focus=homePersonId();
@@ -985,6 +1023,7 @@ $('familyImport').addEventListener('change',async event=>{
     activePageState=null;
     persist();
     await saveQueue;
+    if(familyTransferKey&&saveState==='saved')$('familyTransferHelp').hidden=true;
     msg(saveState==='saved'?'A családfa betöltve és elmentve ebben a böngészőben.':'A családfa betöltve. A tartós mentéshez tölts le egy biztonsági másolatot.');
   }catch(error){msg(error.message)}
   finally{importingFamily=false;input.disabled=false}
