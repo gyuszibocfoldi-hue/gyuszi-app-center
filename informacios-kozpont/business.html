@@ -75,7 +75,7 @@
       <h1>Gyuszi Üzleti Figyelő</h1>
       <p class="intro">Árverések, eladó üzletrészek, céges munkák és alvállalkozói megkeresések Magyarországról és az EU-ból.</p>
       <nav aria-label="Oldalszakaszok">
-        <a class="button primary" href="#hirdetmenyek">Hirdetmények</a>
+        <a class="button primary" href="#daily-summary">Napi összefoglaló</a><a class="button" href="#hirdetmenyek">Hirdetmények</a>
         <a class="button" href="#mentettek">Mentett tételek</a>
         <a class="button" href="#kalkulator">Költségkalkulátor</a>
         <a class="button" href="#forrasok">Források</a><a class="button" href="#hu-sources-0">🇭🇺 Hazai kiírások</a><a class="button" href="#hu-sources-1">Nagyvállalatok</a><a class="button" href="#austria-sources">🇦🇹 Osztrák kiírások</a>
@@ -84,7 +84,7 @@
       </nav>
     </header>
 
-    <section id="hirdetmenyek" aria-labelledby="hirdetmenyek-cim">
+    <section id="daily-summary"><h2>Napi üzleti összefoglaló</h2><div class="panel"><p id="daily-date" class="note"></p><div id="daily-metrics" class="quick"></div><p id="daily-note" class="note">A betöltött listából és a helyi mentésekből számolva. Nem automatikus napi értesítés.</p><h3 style="margin-top:1rem">Sürgős mentett tételek</h3><div id="daily-urgent"></div></div></section><section id="hirdetmenyek" aria-labelledby="hirdetmenyek-cim">
       <h2 id="hirdetmenyek-cim">Friss hirdetmények</h2>
       <div class="panel">
         <div class="controls">
@@ -426,7 +426,8 @@
       return article;
     }
 
-    function renderResults() {
+    function renderDaily(){byId('daily-date').textContent='Mai áttekintés: '+todayLocal();const urgent=saved.filter(i=>!expired(i.deadline)&&daysLeft(i.deadline)!==null&&daysLeft(i.deadline)>=0&&daysLeft(i.deadline)<=3).sort((a,b)=>a.deadline.localeCompare(b.deadline));const metrics=[['Aktív betöltött ajánlat',feed.length,'',''],['Újonnan észlelt (24 óra)',feed.filter(i=>fresh(i,24)).length,'fresh-filter','24'],['Még nem megnyitott',feed.filter(i=>!readIds.has(idOf(i))).length,'view-filter','unread'],['Ígéretes aktív ajánlat',feed.filter(i=>ratings.get(idOf(i))==='good').length,'rating-filter','good'],['Aktív, 3 napon belül lejár',feed.filter(i=>!expired(i.deadline)&&daysLeft(i.deadline)!==null&&daysLeft(i.deadline)>=0&&daysLeft(i.deadline)<=3).length,'deadline-filter','3']];byId('daily-metrics').replaceChildren(...metrics.map(([label,count,id,value])=>button(label+': '+count,()=>{controls.forEach(x=>x.value='');['deadline-filter','view-filter','rating-filter','fresh-filter'].forEach(x=>byId(x).value='');if(id)byId(id).value=value;onFilter();byId('hirdetmenyek').scrollIntoView()})));byId('daily-urgent').replaceChildren(...(urgent.length?urgent.slice(0,10).map(i=>{const p=element('p');p.append(link(i.url,i.title),document.createTextNode(' · '+dateLabel(i.deadline)));return p}):[element('p','Nincs 3 napon belül lejáró mentett tétel.')]));}
+    function renderResults() { renderDaily();
       const terms = normalized(query.value).trim().split(/\s+/).filter(Boolean);
       const matches = feed.filter(item => {
         const haystack = normalized([item.title, item.company, item.id, item.source].filter(Boolean).join(' '));
@@ -449,7 +450,7 @@
       more.hidden = matches.length <= limit;
     }
 
-    function renderSaved() { const urgent=saved.filter(i=>!expired(i.deadline)&&daysLeft(i.deadline)!==null&&daysLeft(i.deadline)>=0&&daysLeft(i.deadline)<=7).length;byId('deadline-summary').textContent='Mentett tételek: '+saved.length+' · 7 napon belül lejár: '+urgent+' · Lejárt: '+saved.filter(i=>expired(i.deadline)).length;
+    function renderSaved() { renderDaily(); const urgent=saved.filter(i=>!expired(i.deadline)&&daysLeft(i.deadline)!==null&&daysLeft(i.deadline)>=0&&daysLeft(i.deadline)<=7).length;byId('deadline-summary').textContent='Mentett tételek: '+saved.length+' · 7 napon belül lejár: '+urgent+' · Lejárt: '+saved.filter(i=>expired(i.deadline)).length;
       const mode=byId('saved-sort').value;const sorted=[...saved].sort((a,b)=>{if(mode!=='deadline'){const x=estimate(idOf(a))?.[mode],y=estimate(idOf(b))?.[mode];if(Number.isFinite(x)&&Number.isFinite(y))return y-x;if(Number.isFinite(x))return -1;if(Number.isFinite(y))return 1}return (a.deadline||'9999').localeCompare(b.deadline||'9999')});
       savedList.replaceChildren(...(sorted.length ? sorted.map(card) : [element('p', 'Még nincs mentett tétel.')]));
     }
