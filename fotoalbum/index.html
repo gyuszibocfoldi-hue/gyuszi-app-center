@@ -120,7 +120,7 @@
       <div class="head">
         <h2 id="album-heading">Nézetek</h2>
         <div class="actions">
-          <button class="btn quiet" type="button" id="import-family" hidden>Családfa vagy fotó-ZIP betöltése</button>
+          <button class="btn quiet" type="button" id="import-family" hidden>Mentett album, családfa vagy ZIP betöltése</button>
           <input type="file" id="family-photo-file" accept=".html,.htm,.json,.zip" hidden>
           <button class="btn soft" type="button" id="add-album" hidden>Új album</button>
         </div>
@@ -626,7 +626,7 @@
     star.setAttribute('aria-pressed',String(photo.favorite));
     tools.append(star,button('Képaláírás és adatok',()=>{
       byId('viewer').close();openPhotoEditor(photo);
-    },'quiet'),button('Eredeti letöltése',()=>downloadPhoto(photo),'quiet'));
+    },'quiet'),button(photo.resizedCopy?'Kép letöltése':'Eredeti letöltése',()=>downloadPhoto(photo),'quiet'));
     const album=findAlbum(photo.albumId);
     if(album){
       const cover=coverFor(album)?.id===photo.id;
@@ -902,6 +902,7 @@
   async function libraryPictureDigests() {
     const known=new Set();
     for(const photo of mine.photos){
+      if(photo.portableDigest)known.add(photo.portableDigest);
       if(photo.digest){known.add(photo.digest);continue;}
       const stored=await readStore(database,'images',photo.id);
       if(stored?.original)known.add(await pictureDigest(stored.original));
@@ -1023,6 +1024,80 @@
       +(invalid?' '+invalid+' fájl nem olvasható.':''));
   }
 
+  async function importPortableAlbum(text,startRevision) {
+    const payload=text.match(/<script\b[^>]*\bid="offline-library"[^>]*>([\s\S]*?)<\/script\s*>/i)?.[1];
+    let library;
+    try{library=JSON.parse(payload??'');}
+    catch{throw new Error('A mentett album adatai nem olvashatók.');}
+    if(library?.version!==1||library.albums?.length!==1||!Array.isArray(library.photos)||!library.photos.length||library.photos.length>10000)
+      throw new Error('A mentett album formátuma hibás.');
+    const string=(value,limit)=>typeof value==='string'?value.trim().slice(0,limit):'';
+    const name=string(library.albums[0]?.name,120);
+    const index=new Map(library.photos.map(item=>[item?.id,item]));
+    if(!name||index.size!==library.photos.length||library.photos.some(item=>!item||!/^p-[a-f0-9]{64}$/.test(item.id)||item.id!=='p-'+item.digest))
+      throw new Error('A mentett albumban hibás adatok vannak.');
+    const known=await libraryPictureDigests();
+    const seen=new Set();
+    const existing=mine.albums.find(item=>exactName(item.name)===exactName(name));
+    const target=existing??{id:newId(),name,description:string(library.albums[0].description,1600),coverId:''};
+    let added=0,duplicates=0,invalid=0,expected=startRevision,created=Boolean(existing);
+    let prepared=[];
+    async function flush(){
+      if(!prepared.length)return;
+      if(revision!==expected)throw new Error('Közben változott az album. Indítsd újra a betöltést.');
+      const coverId=prepared.find(item=>!item.image.mediaType)?.id??prepared[0].id;
+      await mutate(data=>{
+        if(!created)data.albums.push({...target,coverId});
+        data.photos.push(...prepared.map(item=>item.image));
+      },(added+prepared.length)+' fájl elmentve. A betöltés folytatódik…',{puts:prepared,refreshView:false});
+      expected=revision;
+      created=true;
+      added+=prepared.length;
+      prepared=[];
+    }
+    for(const match of text.matchAll(/<script type="application\/octet-stream" id="media-(p-[a-f0-9]{64})" data-mime="(image\/jpeg|video\/mp4)">([A-Za-z0-9+/]+=*)<\/script>/g)){
+      const [,id,mime,base64]=match;
+      const row=index.get(id);
+      if(!row||seen.has(id))continue;
+      seen.add(id);
+      if(known.has(row.digest)){duplicates++;continue;}
+      try{
+        const original=new Blob([Uint8Array.from(atob(base64),letter=>letter.charCodeAt(0))],{type:mime});
+        const digest=await pictureDigest(original);
+        const video=mime==='video/mp4';
+        if((row.mediaType==='video')!==video||video&&digest!==row.digest||await mediaType(original)!==mime){invalid++;continue;}
+        if(known.has(digest)){duplicates++;continue;}
+        const thumb=video?null:await makeThumbnail(original);
+        const id=newId();
+        const date=string(row.date,10);
+        const hasDate=Boolean(date)&&validDate(date);
+        const personCount=[0,1,2].includes(row.personCount)?row.personCount:null;
+        const detectedFaces=Number.isInteger(row.detectedFaces)&&row.detectedFaces>=0&&row.detectedFaces<=1000?row.detectedFaces:null;
+        const title=string(row.name,150)||(video?'Családi videó':'Családi fénykép');
+        const labels=(Array.isArray(row.people)?row.people:[]).slice(0,100).map(person=>string(person,150)).filter(Boolean);
+        const image={id,albumId:target.id,name:title,filename:string(row.filename,200)||(title+(video?'.mp4':'.jpg')),
+          location:string(row.location,160),date:hasDate?date:'',time:hasDate&&/^\d{2}:\d{2}$/.test(row.time)?row.time:'',
+          approxDate:string(row.approxDate,120),people:[...new Set(labels)],caption:string(row.caption,3000),
+          favorite:row.favorite===true,created:nowStamp(),digest:row.digest,portableDigest:digest,detectedFaces,personCount,
+          resizedCopy:!video&&digest!==row.digest};
+        if(video)image.mediaType='video';
+        prepared.push({id,original,thumb,image});
+        known.add(digest);
+        known.add(row.digest);
+      }catch{invalid++;}
+      if(prepared.length>=32)await flush();
+    }
+    invalid+=index.size-seen.size;
+    await flush();
+    if(created){
+      byId('search').value='';
+      selectedPerson='';
+      choose(target.id);
+    }
+    report(added+' fájl hozzáadva a mentett albumból. '+duplicates+' ismétlődő fájl kihagyva.'
+      +(invalid?' '+invalid+' fájl nem olvasható.':''));
+  }
+
   async function applyPhotoCategories(counts,startRevision) {
     if(!counts||typeof counts!=='object'||Array.isArray(counts))throw new Error('Ez a képrendezési fájl hibás.');
     const rows=Object.entries(counts);
@@ -1061,9 +1136,13 @@
         await importPhotoZip(file);
         return;
       }
-      if(file.size>120000000)throw new Error('A családfafájl túl nagy a betöltéshez.');
+      if(file.size>230000000)throw new Error('A mentett album túl nagy a betöltéshez.');
       const startRevision=revision;
       const text=await file.text();
+      if(text.includes('id="offline-library"')){
+        await importPortableAlbum(text,startRevision);
+        return;
+      }
       if(text.trimStart().startsWith('{')){
         let saved;
         try{saved=JSON.parse(text);}catch{}
@@ -1158,6 +1237,34 @@
     dialog.addEventListener('cancel',(event)=>{if(dialog.getAttribute('aria-busy')==='true')event.preventDefault();});
   }
 
+  function receiveLocalAlbum() {
+    const match=location.hash.match(/^#helyi-album=([0-9a-f-]{36})$/);
+    const opener=window.opener;
+    if(!match||!opener)return;
+    const token=match[1];
+    history.replaceState(null,'',location.pathname+location.search);
+    const listener=async event=>{
+      if(event.source!==opener||event.origin!=='null'||event.data?.type!=='gyuszi-album-file'||event.data.token!==token)return;
+      const file=event.data.file;
+      if(!(file instanceof Blob)||!file.size||file.size>230000000)return;
+      window.removeEventListener('message',listener);
+      clearTimeout(timer);
+      if(!database){report('Ebben a böngészőben a helyi album nem menthető.');return;}
+      if(showingDemo)switchWorkspace();
+      const startRevision=revision;
+      const control=byId('import-family');
+      control.disabled=true;
+      try{
+        report('A helyi album betöltése folyamatban van…');
+        await importPortableAlbum(await file.text(),startRevision);
+      }catch(error){report(failure(error));}
+      finally{control.disabled=false;}
+    };
+    window.addEventListener('message',listener);
+    const timer=setTimeout(()=>window.removeEventListener('message',listener),90000);
+    opener.postMessage({type:'gyuszi-album-ready',token},'*');
+  }
+
   async function start() {
     const workspace=byId('workspace');
     workspace.disabled=true;
@@ -1176,6 +1283,7 @@
       workspace.disabled=false;
       document.querySelector('main').setAttribute('aria-busy','false');
       refresh();
+      receiveLocalAlbum();
     }
   }
   start();
