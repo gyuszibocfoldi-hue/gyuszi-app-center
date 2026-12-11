@@ -99,6 +99,27 @@
     .hint { color: #4b555a; font-size: 0.88rem; margin: 0 0 0.75rem; }
     .actions { margin-top: 0.8rem; }
     #feedback { min-height: 1.5em; color: #344a55; margin-top: 0.35rem; }
+    .weather-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 0.55rem; }
+    .weather-controls .field { flex: 1 1 14rem; }
+    #town-result { margin-top: 0.65rem; }
+    #town-status, #weather-status { color: #4b555a; margin: 0.55rem 0 0; }
+    #town-status:empty { display: none; }
+    .weather-current { margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--line); }
+    .weather-now { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.3rem 0.65rem; }
+    .weather-now strong { font-size: 2rem; line-height: 1.15; }
+    .weather-current .hint { margin: 0.35rem 0 0; }
+    .forecast-title { margin: 0.95rem 0 0; }
+    .forecast-days {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.65rem), 1fr));
+      gap: 0.55rem;
+      list-style: none;
+      margin: 0.85rem 0;
+      padding: 0;
+    }
+    .forecast-days li { padding: 0.6rem; background: #f3f6f6; border-radius: 0.45rem; }
+    .forecast-days p { font-size: 0.88rem; margin-top: 0.12rem; }
+    .weather-credit { margin: 0.75rem 0 0; }
     @media (max-width: 39rem) { .fields { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -114,6 +135,7 @@
       <p class="scope">Ez az oldal a hivatalos forrásokhoz vezet. Automatikus riasztást a hivatalos szolgáltatások küldenek.</p>
       <nav aria-label="Oldalszakaszok">
         <a class="button" href="#forrasok">Hivatalos források</a>
+        <a class="button" href="#idojaras">Időjárás</a>
         <a class="button" href="#csaladi-uzenet">Családi üzenet</a>
       </nav>
     </header>
@@ -145,6 +167,46 @@
             <li><a data-source href="https://www.meteoalarm.org/hu/live/" target="_blank" rel="noopener">MeteoAlarm – veszélyjelzési térkép</a></li>
           </ul>
         </div>
+      </div>
+    </section>
+
+    <section id="idojaras" aria-labelledby="idojaras-cim">
+      <h2 id="idojaras-cim">Időjárás</h2>
+      <div class="panel">
+        <noscript><p>Az előrejelzés betöltéséhez engedélyezd a JavaScriptet a böngészőben.</p></noscript>
+        <form id="town-form" class="weather-controls" autocomplete="off" hidden>
+          <div class="field">
+            <label for="town">Település neve</label>
+            <input id="town" type="search" minlength="2" maxlength="80" required>
+          </div>
+          <button class="button primary" id="town-find" type="submit">Keresés</button>
+          <button class="button" id="weather-refresh" type="button">Időjárás frissítése</button>
+        </form>
+        <div class="field" id="town-result" hidden>
+          <label for="town-choice">Válassz a találatok közül</label>
+          <select id="town-choice"></select>
+        </div>
+        <p id="town-status" role="status"></p>
+        <p id="weather-status" role="status"></p>
+        <div id="weather-readings" hidden>
+          <div class="weather-current">
+            <h3 id="weather-place"></h3>
+            <div class="weather-now">
+              <strong id="weather-temperature"></strong>
+              <span id="weather-description"></span>
+            </div>
+            <p id="weather-details"></p>
+            <p class="hint" id="weather-time"></p>
+          </div>
+          <h3 class="forecast-title" id="forecast-title">Ötnapos előrejelzés</h3>
+          <ul class="forecast-days" id="weather-days" aria-labelledby="forecast-title"></ul>
+        </div>
+        <p class="hint weather-credit">
+          Modellalapú előrejelzés: <a href="https://open-meteo.com/">Open-Meteo</a>
+          (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).
+          A településadatok forrása a <a href="https://www.geonames.org/">GeoNames</a>.
+          <a href="#forrasok">Hivatalos veszélyjelzések</a>
+        </p>
       </div>
     </section>
 
@@ -256,6 +318,162 @@
 
     updatePreview();
     form.hidden = false;
+  </script>
+  <script>
+    (() => {
+      const field = id => document.getElementById(id);
+      const form = field('town-form');
+      const town = field('town');
+      const find = field('town-find');
+      const refresh = field('weather-refresh');
+      const results = field('town-result');
+      const choice = field('town-choice');
+      const townStatus = field('town-status');
+      const status = field('weather-status');
+      const readings = field('weather-readings');
+      const days = field('weather-days');
+      const date = new Intl.DateTimeFormat('hu-HU', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+      const number = new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 0 });
+      const descriptions = {
+        0: 'Derült', 1: 'Többnyire derült', 2: 'Részben felhős', 3: 'Borult',
+        45: 'Köd', 48: 'Zúzmarás köd',
+        51: 'Gyenge szitálás', 53: 'Szitálás', 55: 'Erős szitálás',
+        56: 'Gyenge ónos szitálás', 57: 'Erős ónos szitálás',
+        61: 'Gyenge eső', 63: 'Eső', 65: 'Erős eső',
+        66: 'Gyenge ónos eső', 67: 'Erős ónos eső',
+        71: 'Gyenge havazás', 73: 'Havazás', 75: 'Erős havazás', 77: 'Hószemcsék',
+        80: 'Gyenge zápor', 81: 'Zápor', 82: 'Heves zápor',
+        85: 'Gyenge hózápor', 86: 'Erős hózápor',
+        95: 'Zivatar', 96: 'Zivatar jégesővel', 99: 'Heves zivatar jégesővel',
+      };
+      let place = { name: 'Budapest', latitude: 47.4979, longitude: 19.0402 };
+      let matches = [];
+      let forecastRequest;
+
+      function label(location) {
+        return [...new Set([location.name, location.admin1, location.country].filter(Boolean))].join(', ');
+      }
+
+      function metric(value, unit) {
+        return Number.isFinite(value) ? number.format(value) + ' ' + unit : '–';
+      }
+
+      function text(tag, value) {
+        const element = document.createElement(tag);
+        element.textContent = value;
+        return element;
+      }
+
+      async function json(url, params, request = new AbortController()) {
+        const endpoint = new URL(url);
+        endpoint.search = new URLSearchParams(params);
+        const timeout = setTimeout(() => request.abort(), 9000);
+        try {
+          const response = await fetch(endpoint, { signal: request.signal, cache: 'no-store', credentials: 'omit' });
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          return await response.json();
+        } finally {
+          clearTimeout(timeout);
+        }
+      }
+
+      function renderWeather(data) {
+        const { current, daily } = data;
+        if (!current || !Number.isFinite(current.temperature_2m) || !daily?.time?.length) {
+          throw new Error('Hiányos előrejelzés');
+        }
+        field('weather-place').textContent = label(place);
+        field('weather-temperature').textContent = metric(current.temperature_2m, '°C');
+        field('weather-description').textContent = descriptions[current.weather_code] ?? '';
+        field('weather-details').textContent =
+          'Hőérzet ' + metric(current.apparent_temperature, '°C') + ' · Szél ' + metric(current.wind_speed_10m, 'km/h');
+        field('weather-time').textContent = current.time
+          ? 'Adat időpontja (helyi idő): ' + current.time.replace('T', ' ') : '';
+        days.replaceChildren(...daily.time.map((day, i) => {
+          const card = document.createElement('li');
+          const title = text('strong', date.format(new Date(day + 'T00:00:00Z')));
+          const description = text('p', descriptions[daily.weather_code?.[i]] ?? '–');
+          const temperatures = text('p', 'Min. ' + metric(daily.temperature_2m_min?.[i], '°C') +
+            ' · Max. ' + metric(daily.temperature_2m_max?.[i], '°C'));
+          const precipitation = text('p', 'Csapadék esélye ' + metric(daily.precipitation_probability_max?.[i], '%'));
+          card.append(title, description, temperatures, precipitation);
+          return card;
+        }));
+        readings.hidden = false;
+      }
+
+      async function loadWeather() {
+        forecastRequest?.abort();
+        const request = new AbortController();
+        forecastRequest = request;
+        refresh.disabled = true;
+        readings.hidden = true;
+        status.textContent = 'Időjárás betöltése – ' + place.name + '…';
+        try {
+          const data = await json('https://api.open-meteo.com/v1/forecast', {
+            latitude: place.latitude, longitude: place.longitude, timezone: 'auto', forecast_days: 5,
+            current: 'temperature_2m,apparent_temperature,weather_code,wind_speed_10m',
+            daily: 'weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max',
+          }, request);
+          if (forecastRequest !== request) return;
+          renderWeather(data);
+          status.textContent = '';
+        } catch {
+          if (forecastRequest !== request) return;
+          status.textContent = 'Az előrejelzés most nem érhető el. Próbáld újra az Időjárás frissítése gombbal.';
+        } finally {
+          if (forecastRequest === request) refresh.disabled = false;
+        }
+      }
+
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const name = town.value.trim();
+        if (name.length < 2) {
+          townStatus.textContent = 'Adj meg legalább két betűt a település nevéből.';
+          return;
+        }
+        find.disabled = true;
+        results.hidden = true;
+        townStatus.textContent = 'Település keresése…';
+        try {
+          const data = await json('https://geocoding-api.open-meteo.com/v1/search', {
+            name, language: 'hu', count: 7,
+          });
+          if (town.value.trim() !== name) {
+            townStatus.textContent = '';
+            return;
+          }
+          matches = (data.results ?? []).filter(item =>
+            item.name && Number.isFinite(item.latitude) && Number.isFinite(item.longitude));
+          if (matches.length === 1) {
+            place = matches[0];
+            townStatus.textContent = '';
+            loadWeather();
+          } else if (matches.length) {
+            choice.replaceChildren(new Option('Válassz települést', ''), ...matches.map((item, i) => new Option(label(item), i)));
+            results.hidden = false;
+            townStatus.textContent = '';
+            choice.focus();
+          } else {
+            townStatus.textContent = 'Nincs ilyen találat. Próbáld a település teljes nevével.';
+          }
+        } catch {
+          townStatus.textContent = 'A településkereső most nem érhető el.';
+        } finally {
+          find.disabled = false;
+        }
+      });
+
+      choice.addEventListener('change', () => {
+        if (choice.value === '') return;
+        place = matches[Number(choice.value)];
+        loadWeather();
+      });
+      refresh.addEventListener('click', loadWeather);
+      form.hidden = false;
+      loadWeather();
+    })();
   </script>
 </body>
 </html>
