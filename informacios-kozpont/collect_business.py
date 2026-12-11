@@ -3,6 +3,7 @@ import json
 import re
 import unicodedata
 import urllib.error
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
@@ -12,9 +13,15 @@ from zoneinfo import ZoneInfo
 BASE = Path(__file__).parent
 TZ = ZoneInfo("Europe/Budapest")
 EER = "https://eer.sztfh.hu"
+NAV = "https://arveres.nav.gov.hu"
+EEN = "https://een.ec.europa.eu"
+EEN_SEARCH = EEN + ("/partnering-opportunities?node_partnering_opportunities_profile_type%5B0%5D=4294"
+                    "&node_partnering_opportunities_partnership_type%5B0%5D=4346&f%5B0%5D=p%3A4294&f%5B1%5D=tp%3A4346")
 TED = "https://api.ted.europa.eu/v3/notices/search"
 EU_COUNTRIES = ("AUT BEL BGR CYP CZE DEU DNK ESP EST FIN FRA GRC HRV IRL ITA LTU LUX "
                 "LVA MLT NLD POL PRT ROU SVK SVN SWE")
+EU_ISO2 = set("AT BE BG CY CZ DE DK ES EE FI FR GR HR IE IT LT LU LV MT NL PL PT RO SE SI SK".split())
+COMPANY_SHARE = r"uzletresz|tarsasagi reszesedes|cegreszesedes|cegeladas|elado ceg|elado vallalkozas"
 
 
 def fetch(url, data=None):
@@ -34,15 +41,37 @@ def normalized(value):
 def topic(title):
     value = normalized(title)
     for key, words in (
+        ("ceg", COMPANY_SHARE),
+        ("epites", r"epitesi munk|epitoipar|kivitelez|felujit|nyilaszar|construction|renovation|building works|bauarbeiten|sanierung|travaux"),
         ("ingatlan", r"ingatlan|telephely|raktarhelyiseg|garazs|parkolo|beallohely|tulajdoni|lakohaz|lakas|irodahaz|telek|tanya|belterulet|kulterulet"),
         ("takaritas", r"takarit|cleaning|reinigung|nettoyage|hazmester"),
         ("jarmu", r"jarmu|gepkocsi|teherauto|szemelyauto|flotta|motorkerekpar|\bbmw\b|\bskoda\b|\bpiaggio\b|\bvolkswagen\b|\btoyota\b|\bford\b|\bmercedes\b"),
         ("keszlet", r"keszlet|ruhazat|textil|raklap|csomagoloanyag|konyv|nagyker"),
         ("gep", r"gepsor|munkagep|eszterga|targonca|kompresszor|marogep|ipari gep|berendezes|szerszam"),
+        ("szallitas", r"fuvar|szallitas|logisztik|logistic|freight|transportation"),
+        ("karbantartas", r"karbantart|maintenance|wartung|uzemeltetes"),
     ):
         if re.search(words, value):
             return key
     return "egyeb"
+
+
+def ownership(title, known_company=False):
+    value = normalized(title)
+    if not known_company and not re.search(COMPANY_SHARE, value):
+        return None
+    matches = list(re.finditer(r"(?<![\d,.+−-])(\d{1,3}(?:[,.]\d+)?)\s*%", value))
+    if len(matches) != 1:
+        return None
+    match = matches[0]
+    before = value[max(0, match.start() - 40):match.start()]
+    after = value[match.end():match.end() + 40]
+    if re.match(r"(?:-(?:os|es|as|ban|ben|nak|nek))?\s*(?:afa|kedvezmeny|arengedmeny|ingatlan)", after):
+        return None
+    if not known_company and not (re.search(COMPANY_SHARE, before) or re.search(COMPANY_SHARE, after)):
+        return None
+    result = float(match[1].replace(",", "."))
+    return result if 0 < result <= 100 else None
 
 
 class EerCards(HTMLParser):
@@ -139,6 +168,7 @@ def eer_items(html, now):
             "id": path.rsplit("/", 1)[-1], "title": title, "url": EER + path, "source": "EÉR",
             "kind": "arveres" if path.startswith("/arveres/") else "ertekesites",
             "region": "HU", "topic": topic(title), "company": card.get("company"),
+            "ownership": ownership(title),
             "deadline": cutoff.isoformat(), "deadlineLabel": "Jelentkezés" if application else "Eljárás vége",
             "ends": ends.isoformat() if ends and application and ends != application else None,
             "price": int(price[1].replace(" ", "")) if price else None,
@@ -154,6 +184,171 @@ def collect_eer(now):
         for row in eer_items(fetch(url), now):
             rows.setdefault(row["id"], row)
     return sorted(rows.values(), key=lambda row: row["deadline"])
+
+
+class NavRows(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.rows = []
+        self.row = None
+        self.cell = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "tr" and set(attrs.get("class", "").split()) & {"Bg1", "Bg2"}:
+            self.row = {"cells": []}
+        if self.row is None:
+            return
+        if tag == "td":
+            self.cell = []
+        if tag == "a" and "action.auction.AuctionSummaryAction" in attrs.get("href", ""):
+            self.row["path"] = attrs["href"]
+
+    def handle_data(self, value):
+        if self.cell is not None:
+            self.cell.append(value)
+
+    def handle_endtag(self, tag):
+        if self.row is None:
+            return
+        if tag == "td" and self.cell is not None:
+            self.row["cells"].append(" ".join("".join(self.cell).split()))
+            self.cell = None
+        if tag == "tr":
+            self.rows.append(self.row)
+            self.row = None
+
+
+def nav_datetime(value):
+    try:
+        return dt.datetime.strptime(value, "%Y.%m.%d. %H:%M").replace(tzinfo=TZ)
+    except ValueError:
+        return None
+
+
+def nav_items(html, now, group):
+    parser = NavRows()
+    parser.feed(html)
+    parser.close()
+    if not parser.rows and not re.search(r"nincs.{0,80}(?:árverés|találat)|(?:Árverések|Árverési kategóriák).{0,3000}\(0\)", html, re.I | re.S):
+        raise ValueError("A NAV válaszában nem található felismerhető árverési lista.")
+    rows = {}
+    for row in parser.rows:
+        if len(row["cells"]) != 8 or "path" not in row:
+            continue
+        _, reference, title, amount, _, start, end, _ = row["cells"]
+        url = urllib.parse.urljoin(NAV, row["path"])
+        parsed = urllib.parse.urlsplit(url)
+        ident = urllib.parse.parse_qs(parsed.query).get("auctionId", [""])[0]
+        ends = nav_datetime(end)
+        starts = nav_datetime(start)
+        if parsed.netloc != urllib.parse.urlsplit(NAV).netloc or not ident.isdecimal() or not title or not ends or now >= ends:
+            continue
+        price = amount.replace(" ", "")
+        rows[ident] = {
+            "id": reference or ident, "title": title, "url": url, "source": "NAV", "kind": "nav",
+            "region": "HU", "topic": group, "ownership": ownership(title, group == "ceg"),
+            "deadline": ends.isoformat(), "deadlineLabel": "Árverés vége",
+            "starts": starts.isoformat() if starts else None,
+            "price": int(price) if price.isdecimal() else None, "priceLabel": "Becsérték",
+        }
+    return sorted(rows.values(), key=lambda row: row["deadline"])
+
+
+def collect_nav(now, group, category, code, topic_name):
+    rows = {}
+    readable = False
+    for stage in ("meghirdetesek", "futo_arveresek"):
+        url = (f"{NAV}/index-{stage}-{group}.html?.actionId=action.auction.FilterAction"
+               f"&fi=kategoriaFilter&fk=auctionFilterData_{category}&v={code}&FRAME_SKIP_DEJAVU=1")
+        page = safely_collect(f"NAV {topic_name} {stage}", lambda: nav_items(fetch(url), now, topic_name))
+        if page is None:
+            continue
+        readable = True
+        for row in page[:15]:
+            rows[row["id"]] = row
+    if not readable:
+        raise ValueError("A NAV árverési listája nem érhető el.")
+    return list(rows.values())
+
+
+class EenCards(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.rows = []
+        self.card = None
+        self.field = None
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        classes = attrs.get("class", "").split()
+        if tag == "article" and "ecl-card" in classes:
+            self.card = {"meta": []}
+        if self.card is None:
+            return
+        if tag == "a" and attrs.get("href", "").startswith("/partnering-opportunities/"):
+            self.card["path"] = attrs["href"]
+            self.field, self.parts = (tag, "title"), []
+        if tag == "li" and "ecl-content-block__primary-meta-item" in classes:
+            self.field, self.parts = (tag, "meta"), []
+        if tag == "p" and "title" in self.card and "description" not in self.card:
+            self.field, self.parts = (tag, "description"), []
+
+    def handle_data(self, value):
+        if self.field:
+            self.parts.append(value)
+
+    def handle_endtag(self, tag):
+        if self.card is not None and self.field and tag == self.field[0]:
+            key = self.field[1]
+            value = " ".join("".join(self.parts).split())
+            if key == "meta":
+                self.card[key].append(value)
+            else:
+                self.card[key] = value
+            self.field = None
+        if tag == "article" and self.card is not None:
+            self.rows.append(self.card)
+            self.card = None
+            self.field = None
+
+
+def een_items(html):
+    parser = EenCards()
+    parser.feed(html)
+    parser.close()
+    if not parser.rows and not re.search(r"Partnering opportunities\s*\(0\)", html):
+        raise ValueError("Az EEN válaszában nem található felismerhető partnerkereső lista.")
+    results = []
+    for card in parser.rows:
+        if len(card["meta"]) < 2 or card["meta"][0].casefold() != "business request":
+            continue
+        ident, title = card["meta"][1], card.get("title", "")
+        match = re.fullmatch(r"BR([A-Z]{2})\d{11}", ident)
+        if not match or not title or not re.fullmatch(r"/partnering-opportunities/[a-z0-9-]+", card.get("path", "")):
+            continue
+        country = match[1]
+        description = card.get("description", "")
+        text = title + " " + description
+        looking = r"\b(?:seeks?|seeking|looks? for|looking for|searching for|in search of|needs?|wanted|required)\b"
+        work = r"\b(?:subcontract\w*|outsourc\w*|contract manufactur\w*|manufacturing partner\w*|service provider\w*|production partner\w*)\b"
+        if country not in (EU_ISO2 | {"HU"}) or not re.search(looking, title, re.I) or not re.search(work, text, re.I):
+            continue
+        results.append({
+            "id": ident, "title": title, "titleLang": "en", "url": EEN + card["path"],
+            "source": "EEN", "kind": "alvallalkozo", "region": "HU" if country == "HU" else "EU",
+            "country": country, "topic": topic(text),
+        })
+    return results
+
+
+def collect_een():
+    rows = {}
+    for page in range(5):
+        for row in een_items(fetch(EEN_SEARCH + (f"&page={page}" if page else ""))):
+            rows.setdefault(row["id"], row)
+    return list(rows.values())
 
 
 def first_text(value):
@@ -188,10 +383,15 @@ def ted_items(data, now, region):
         if not title or not dates:
             continue
         company, _ = localized(notice.get("buyer-name"))
+        nature = first_text(notice.get("contract-nature-main-proc"))
+        category = topic(title)
+        if nature == "works" and category in {"egyeb", "ingatlan"}:
+            category = "epites"
         rows[ident] = {
             "id": ident, "title": title, "titleLang": lang,
             "url": "https://ted.europa.eu/hu/notice/-/detail/" + ident, "source": "TED",
-            "kind": "tender", "region": region, "topic": topic(title), "company": company,
+            "kind": "tender", "region": region, "topic": category, "company": company,
+            "isWork": nature in {"works", "services"},
             "country": first_text(notice.get("buyer-country")), "deadline": min(dates),
             "deadlineLabel": "Következő ajánlati dátum",
         }
@@ -205,7 +405,7 @@ def collect_ted(now, region, countries):
     data = fetch(TED, {
         "query": query,
         "fields": ["publication-number", "notice-title", "buyer-name", "buyer-country",
-                   "deadline-receipt-tender-date-lot"],
+                   "deadline-receipt-tender-date-lot", "contract-nature-main-proc"],
         "limit": 100, "page": 1, "scope": "ACTIVE", "onlyLatestVersions": True,
     })
     return ted_items(json.loads(data), now, region)
@@ -230,6 +430,11 @@ def main():
     now = dt.datetime.now(TZ)
     sources = [
         ("eer", lambda: collect_eer(now)),
+        ("nav-jarmu", lambda: collect_nav(now, "ingosag", 1, 2, "jarmu")),
+        ("nav-gep", lambda: collect_nav(now, "ingosag", 1, 5, "gep")),
+        ("nav-keszlet", lambda: collect_nav(now, "ingosag", 1, 12, "keszlet")),
+        ("nav-ceg", lambda: collect_nav(now, "uzletresz", 3, 48, "ceg")),
+        ("een", collect_een),
         ("ted-hu", lambda: collect_ted(now, "HU", "HUN")),
         ("ted-eu", lambda: collect_ted(now, "EU", EU_COUNTRIES)),
     ]
