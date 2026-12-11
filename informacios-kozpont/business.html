@@ -515,11 +515,13 @@
         const data = await response.json();
         const sources = [['EÉR','eer'], ['NAV','nav-ceg','nav-jarmu','nav-gep','nav-keszlet'],
           ['TED Magyarország','ted-hu'], ['TED nagyvállalatok','ted-hu-corporate'], ['TED kiemelt magyar térségek','ted-hu-local'], ['TED Ausztria','ted-at'], ['TED EU','ted-eu'], ['EEN','een']];
-        const timestamp = sources.map(([name, ...keys]) => {
-          const updates = keys.map(key => data[key]?.updated).filter(Boolean).sort();
-          return name + ': ' + (dateLabel(updates.at(-1)) || 'közvetlenül a Forrásoknál') +
-            (updates.length && keys.some(key => !data[key]?.available) ? ' (részben vagy korábban frissítve)' : '');
-        });
+        const timestamp = sources.flatMap(([name,...keys])=>keys.map(key=>{
+          const status=data[key], label=keys.length>1?name+' / '+key:name;
+          if(!status)return label+': első adatgyűjtésre vár';
+          const updated=Date.parse(status.updated), age=Date.now()-updated;
+          const state=status.available!==true?'Sikertelen frissítés':!Number.isFinite(updated)?'Ismeretlen frissítési idő':age>36*3600000?'Elavult adat':'Sikeres frissítés';
+          return label+': '+state+' · '+(Array.isArray(status.items)?status.items.length:0)+' tárolt tétel · utolsó siker: '+(dateLabel(status.updated)||'nincs')+' · ellenőrzés: '+(dateLabel(status.checked)||'nincs');
+        }));
         const items = sources.flatMap(([, ...keys]) => keys.flatMap(key => {
           const status = data[key];
           if (key === 'een' && Date.now() - Date.parse(status?.updated) > 7 * 86400000) return [];
@@ -527,7 +529,7 @@
         }));
         const unique=new Map();for(const entry of items){const item=entry.item;if(!item||!item.id||!item.source||!safeUrl(item.url)||expired(item.deadline))continue;const key=idOf(item),old=unique.get(key);if(!old||entry.updated>old.updated)unique.set(key,entry)}const duplicates=items.filter(e=>e.item&&e.item.id&&e.item.source&&safeUrl(e.item.url)&&!expired(e.item.deadline)).length-unique.size;feed = [...unique.values()].map(e=>e.item)
           .sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999'));
-        recordSeen(feed);sourceStatus.textContent = timestamp.join(' · ')+' · '+duplicates+' ismétlődő aktív tétel kiszűrve.';
+        recordSeen(feed);sourceStatus.style.whiteSpace='pre-line';sourceStatus.textContent = timestamp.join('\n')+'\n'+duplicates+' ismétlődő aktív tétel kiszűrve.';
       } catch {
         sourceStatus.textContent = 'A lista most nem tölthető be. A hivatalos oldalak a Források részből megnyithatók.';
       } finally {
