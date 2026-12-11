@@ -24,7 +24,7 @@
     header p { margin: 0.4rem 0 0.9rem; }
     .controls { display: flex; align-items: end; flex-wrap: wrap; gap: 0.65rem; }
     label { display: grid; gap: 0.25rem; min-width: min(100%, 13rem); }
-    button, select {
+    button, select, input {
       font: inherit;
       min-height: 2.7rem;
       max-width: 100%;
@@ -91,7 +91,7 @@
 <body>
   <main id="top">
     <header>
-      <a href="./">← Információs Központ</a>
+      <a href="../">← GYUSZI APP CENTER</a> · <a href="./">Információs Központ</a>
       <h1>Gyuszi Hírközpont</h1>
       <p>Reggeli kiadás 06:00-kor, esti kiadás 20:00-kor, magyar idő szerint.</p>
       <div class="controls">
@@ -100,7 +100,7 @@
         </label>
         <button id="refresh" type="button">Frissítés</button>
       </div>
-      <p id="status" role="status">A hírek betöltése…</p>
+      <label for="filter">Keresés a hírekben<input id="filter" type="search" placeholder="Téma, cím vagy forrás"></label><p id="status" role="status">A hírek betöltése…</p>
     </header>
     <nav id="sections-nav" aria-label="Ugrás a rovathoz" hidden></nav>
     <div id="sections"></div>
@@ -121,6 +121,7 @@
     const navigation = document.getElementById('sections-nav');
     const container = document.getElementById('sections');
     const refresh = document.getElementById('refresh');
+    const filter = document.getElementById('filter');
     const zone = 'Europe/Budapest';
     const day = new Intl.DateTimeFormat('hu-HU', {dateStyle: 'long', timeZone: zone});
     const dateTime = new Intl.DateTimeFormat('hu-HU', {dateStyle: 'medium', timeStyle: 'short', timeZone: zone});
@@ -164,7 +165,7 @@
       for (const [id, name] of sections) {
         const cards = active.groups
           .filter(group => (group.category ?? group.items[0]?.category) === name)
-          .map(story).filter(Boolean);
+          .filter(group => {const q=filter.value.trim().toLocaleLowerCase('hu');return !q || [group.title,...group.items.map(i=>i.source)].join(' ').toLocaleLowerCase('hu').includes(q);}).map(story).filter(Boolean);
         const jump = anchor('#' + id, name);
         const count = element('span', String(cards.length));
         count.className = 'count';
@@ -181,7 +182,7 @@
         headingRow.className = 'section-heading';
         headingRow.append(heading, anchor('#sections-nav', 'Rovatok ↑'));
         section.append(headingRow, ...cards);
-        if (!cards.length) section.append(element('p', 'Ebben a kiadásban nincs hír a rovatban.'));
+        if (!cards.length) section.append(element('p', 'Nincs megjeleníthető hír ebben a rovatban.'));
         container.append(section);
       }
     }
@@ -206,6 +207,7 @@
           ? 'Utolsó adatgyűjtés: ' + dateTime.format(new Date(data.updated)) +
             ' · Adatot adó csatornák: ' + data.working + '/' + data.configured
           : 'Még nincs híradás.';
+        if(data.updated && Date.now()-Date.parse(data.updated)>26*3600000) status.textContent += ' · Figyelem: az adatgyűjtés több mint 26 órája történt.';
         render();
         if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
       } catch {
@@ -217,6 +219,7 @@
     }
 
     edition.addEventListener('change', render);
+    filter.addEventListener('input', render);
     refresh.addEventListener('click', load);
     load();
   </script>
