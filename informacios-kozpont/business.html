@@ -71,7 +71,7 @@
 <body>
   <main>
     <header>
-      <a href="./">← Információs Központ</a>
+      <a href="../">← GYUSZI APP CENTER</a> · <a href="./">Információs Központ</a>
       <h1>Gyuszi Üzleti Figyelő</h1>
       <p class="intro">Árverések, eladó üzletrészek, céges munkák és alvállalkozói megkeresések Magyarországról és az EU-ból.</p>
       <nav aria-label="Oldalszakaszok">
@@ -123,7 +123,7 @@
           <button class="button" type="button" id="clear">Szűrők törlése</button>
           <button class="button" type="button" id="refresh">Lista frissítése</button>
         </div>
-        <p id="source-status" class="note" role="status">Betöltés…</p>
+        <div class="field" style="margin-top:.7rem"><label for="deadline-filter">Határidő szerinti szűrés</label><select id="deadline-filter"><option value="">Minden aktív tétel</option><option value="3">Következő 3 nap</option><option value="7">Következő 7 nap</option><option value="30">Következő 30 nap</option><option value="unknown">Nincs megadott határidő</option></select></div><p id="source-status" class="note" role="status">Betöltés…</p>
         <p id="match-status" class="note" role="status"></p>
         <p id="filter-note" class="note" hidden></p>
         <noscript><p>Az összevont listához engedélyezd a JavaScriptet. A hivatalos oldalak a Források részből közvetlenül megnyithatók.</p></noscript>
@@ -147,7 +147,7 @@
         </form>
       </details>
       <p class="note">A mentett tételek ebben a böngészőben maradnak.</p>
-      <p id="saved-status" class="note" role="status"></p>
+      <p id="deadline-summary" class="note" role="status"></p><p id="saved-status" class="note" role="status"></p>
       <div id="saved-list"></div>
     </section>
 
@@ -320,6 +320,7 @@
       return String(value || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('hu-HU');
     }
 
+    function daysLeft(value) { if(!dateLabel(value)) return null; const day=value.length===10?value:new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Budapest',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));return Math.round((Date.parse(day)-Date.parse(todayLocal()))/86400000); }
     function idOf(item) { return item.source + ':' + item.id; }
 
     function remember(items) {
@@ -394,7 +395,7 @@
         row.append(element('dt', label), description);
         data.append(row);
       };
-      const late = expired(item.deadline);
+      const late = expired(item.deadline); const days=daysLeft(item.deadline); if(!late&&days!==null&&days>=0&&days<=3){const urgent=element('p',days===0?'⚠ Ma jár le':'⚠ '+days+' nap múlva jár le');urgent.className='expired';article.append(urgent);}
       const end = dateLabel(item.deadline);
       pair(item.deadlineLabel || 'Határidő', end && end + (late ? ' · lejárt' : ''), late);
       pair('Árverés kezdete', dateLabel(item.starts));
@@ -430,7 +431,7 @@
       const matches = feed.filter(item => {
         const haystack = normalized([item.title, item.company, item.id, item.source].filter(Boolean).join(' '));
         const typeMatches = kind.value === 'munka' ? item.kind === 'tender' && item.isWork : !kind.value || item.kind === kind.value;
-        return (!region.value || item.region === region.value) && typeMatches &&
+        const df=byId('deadline-filter').value,d=daysLeft(item.deadline); const deadlineMatches=!df||(df==='unknown'?d===null:d!==null&&d>=0&&d<=Number(df)&&!expired(item.deadline)); return deadlineMatches && (!region.value || item.region === region.value) && typeMatches &&
           (!topic.value || item.topic === topic.value) && terms.every(term => haystack.includes(term));
       });
       results.replaceChildren(...matches.slice(0, limit).map(card));
@@ -448,7 +449,7 @@
       more.hidden = matches.length <= limit;
     }
 
-    function renderSaved() {
+    function renderSaved() { const urgent=saved.filter(i=>!expired(i.deadline)&&daysLeft(i.deadline)!==null&&daysLeft(i.deadline)>=0&&daysLeft(i.deadline)<=7).length;byId('deadline-summary').textContent='Mentett tételek: '+saved.length+' · 7 napon belül lejár: '+urgent+' · Lejárt: '+saved.filter(i=>expired(i.deadline)).length;
       const sorted = [...saved].sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999'));
       savedList.replaceChildren(...(sorted.length ? sorted.map(card) : [element('p', 'Még nincs mentett tétel.')]));
     }
@@ -466,15 +467,15 @@
     }
 
     function onFilter() { limit = 14; renderResults(); }
-    controls.forEach(control => control.addEventListener('input', onFilter));
+    controls.forEach(control => control.addEventListener('input', onFilter)); byId('deadline-filter').addEventListener('change',onFilter);
     document.querySelectorAll('[data-quick], [data-kind]').forEach(control => control.addEventListener('click', () => {
-      controls.forEach(field => { field.value = ''; });
+      controls.forEach(field => { field.value = ''; }); byId('deadline-filter').value='';
       topic.value = control.dataset.quick || '';
       kind.value = control.dataset.kind || '';
       onFilter();
     }));
     byId('clear').addEventListener('click', () => {
-      controls.forEach(field => { field.value = ''; });
+      controls.forEach(field => { field.value = ''; }); byId('deadline-filter').value='';
       onFilter();
     });
     more.addEventListener('click', () => { limit += 14; renderResults(); });
