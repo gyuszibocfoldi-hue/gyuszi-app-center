@@ -79,6 +79,7 @@
         <a class="button" href="#mentettek">Mentett tételek</a>
         <a class="button" href="#kalkulator">Költségkalkulátor</a>
         <a class="button" href="#forrasok">Források</a>
+        <a class="button" id="quote-tool" href="../ajanlat/">Ajánlat és Munkalap</a>
       </nav>
     </header>
 
@@ -237,6 +238,8 @@
     const sourceStatus = byId('source-status');
     const savedList = byId('saved-list');
     const savedStatus = byId('saved-status');
+    const quoteTool = byId('quote-tool');
+    if (location.protocol === 'file:') quoteTool.href = 'https://gyuszibocfoldi-hue.github.io/gyuszi-app-center/ajanlat/';
     const storeKey = 'gyuszi-uzleti-figyelo-mentett-v1';
     const dateOnly = new Intl.DateTimeFormat('hu-HU', { dateStyle: 'medium', timeZone: 'UTC' });
     const dateTime = new Intl.DateTimeFormat('hu-HU', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Budapest' });
@@ -399,6 +402,13 @@
       actions.className = 'actions';
       const isSaved = saved.some(value => idOf(value) === idOf(item));
       actions.append(button(isSaved ? 'Kivétel a mentésekből' : 'Mentés', () => toggleSaved(item)));
+      if (item.kind === 'tender' || item.kind === 'alvallalkozo' || item.source === 'Saját tétel') {
+        const url = new URL(quoteTool.href);
+        url.hash = new URLSearchParams({ felhivas:item.title, forras:item.url, hatarido:item.deadline || '' });
+        const quote = link(url.href, 'Ajánlat készítése ↗');
+        quote.className = 'button';
+        actions.append(quote);
+      }
       if (Number.isFinite(item.price)) {
         actions.append(button('Vételár a kalkulátorba', () => {
           byId('buy').value = item.price;
