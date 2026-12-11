@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-11T09:48:24.378367+01:00",
-  "configured": 60,
-  "working": 39,
+  "updated": "2026-12-11T10:22:56.532264+01:00",
+  "configured": 54,
+  "working": 33,
   "editions": [
     {
       "slot": "2026-12-11T06:00:00+01:00",
@@ -733,6 +733,1207 @@
               "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5Dd0lvcnZmdVRrVjBDRHN3c3lsZ1FMVlplaHVxSzBybzBheTZqdU1RSGJva0J1Sm1pb0NlVjRQQUYxUFNISHMtTVRIRzBrS2pqakc2RVhiNGpfQVhIM1V3Y0daTnpWQzUzZHRYekU2QWljd2lreVlYTjdn?oc=5",
               "source": "euronews.com",
               "published": "2026-12-11T00:00:00+00:00",
+              "category": "Időjárás"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot": "2026-12-10T20:00:00+01:00",
+      "groups": [
+        {
+          "title": "Újabb részletek derültek ki a mezőkövesdi vonatbaleset előzményeiről",
+          "category": "Hazai",
+          "items": [
+            {
+              "title": "Újabb részletek derültek ki a mezőkövesdi vonatbaleset előzményeiről",
+              "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPRWJDb2Nwa05DMGpvZldWM3ZnTzEzZTlkS0tOU3BiUy02OW5mai1ya1JzSVRWcHNaMWctQjVETGliY2pkd3hCWER2OW1IQVNTVFRkZzRYdlhKaWVMYmNVNC1saVp6MGJYbXI3UWpMVVNGWlBPbnBPWGNGclVjTng2eXhSLXBvdlVuSU5NRHRac2FsSWpJOHlyLTlhTEtGam85Z1E?oc=5",
+              "source": "rtl.hu",
+              "published": "2026-12-10T19:00:00+00:00",
+              "category": "Hazai"
+            }
+          ]
+        },
+        {
+          "title": "Az AH megfigyelhette a tanártüntetéseket, a Tanítanék Mozgalom feljelentést tesz",
+          "category": "Hazai",
+          "items": [
+            {
+              "title": "Az AH megfigyelhette a tanártüntetéseket, a Tanítanék Mozgalom feljelentést tesz",
+              "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPT0ljQm01MHA4eUd4TzhMZ3YyUE15RGRxamJjM2pfNWJKblRDYmNyalU2SzVuU0NIbC1pZFFxUU1WNDNlSVhWOWU1aUJQbW9fd2JQaHB3Uy1kRHZaSl9GR3JPaEZMRlJLeVFUVE1fdWJNb1g3cnpucC03VUhwdEVsSUtiekpaamZyTDNCSUFvRDNMTjVSNWI4?oc=5",
+              "source": "telex.hu",
+              "published": "2026-12-10T18:58:17+00:00",
+              "category": "Hazai"
+            }
+          ]
+        },
+        {
+          "title": "Mamutot találtak Nyíregyházán – fotók",
+          "category": "Hazai",
+          "items": [
+            {
+              "title": "Mamutot találtak Nyíregyházán – fotók",
+              "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOUC14SERwLWd3Y0ItNnF3SjFUQXlqLTFkSVd4dk91clIzSzFaNm5oZFpyQVBoVnV6MHhsXzJMOFBlcDM1U2gyZWw5Y29JWTIzcWVFTGh1V0hGSEZZdGNFNmRUNXJ4VE94TUNzU0xVZFJaclB4UFJEM2g1S1ZRY1dFekRTUWJKZHlh?oc=5",
+              "source": "infostart.hu",
+              "published": "2026-12-10T18:57:00+00:00",
+              "category": "Hazai"
+            }
+          ]
+        },
+        {
+          "title": "Két elefántot is bevetnek Indiában, hogy megtalálják a szökésben lévő bengáli tigrist",
+          "category": "Hazai",
+          "items": [
+            {
+              "title": "Két elefántot is bevetnek Indiában, hogy megtalálják a szökésben lévő bengáli tigrist",
+              "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOTlZCZXZpMkNUYlFSS0EzTzYtUnJWT1BkTUw4cGxKNnFmTFYzdHItaVltSWM3TlFLbUpWbUUwdTlEQUhVQS1zNHZFNmFfZDRtNEZLRkdxTmxsM3llWVVhRUl3akZqNHA4c2ZTTEl0ODBjYWhEQTQwcjA2eWt2ekxKSk8wa3NGd3JnNVBzTk5FbUZ1dExNc3FSbVdxZHpPOGF4M0NtSkRfcVBHNzV2cHBz?oc=5",
+              "source": "444.hu",
+              "published": "2026-12-10T18:55:09+00:00",
+              "category": "Hazai"
+            }
+          ]
+        },
+        {
+          "title": "Belföld - A NAV is az adatvédelmi hatósághoz fordult, eljárást kezdeményezett az ÁVH-figyelő miatt",
+          "category": "Hazai",
+          "items": [
+            {
+              "title": "Belföld - A NAV is az adatvédelmi hatósághoz fordult, eljárást kezdeményezett az ÁVH-figyelő miatt",
+              "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPSUJWZEx1YjEyVjh4YzNSa1EyR1NIQnR2bnVkVjVhNDdGMkxVc21NVE9INm9qUmlsY1hXUFZQZzFpVEloNlJMS0RUSm9WRzd3a0F6M1dmNXFFNVNqcGlZZWF3SVByQzQ3Szh1ZVRqWERNam0ydVI2NUVydk1XQmhIZEt5aWFkblFmMURVeHlIUnRudG56Q2c?oc=5",
+              "source": "index.hu",
+              "published": "2026-12-10T18:55:00+00:00",
+              "category": "Hazai"
+            }
+          ]
+        },
+        {
+          "title": "AFRIKAI HARCSA",
+          "category": "Hazai",
+          "items": [
+            {
+              "title": "AFRIKAI HARCSA",
+              "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE5TYU5KMzdEZk9jdjhfY081NVJ6aTV4QnBUX2c2RFRwdUk3SFVlR0twb1hPU3lsNGRKeWhvYk9yWFl5WjNHYk02bW1WTQ?oc=5",
+              "source": "rtl.hu",
+              "published": "2026-12-10T18:50:01+00:00",
+              "category": "Hazai"
+            }
+          ]
+        },
+        {
+          "title": "Idegentest maradt egy betegben a műtét után, az Onkológiai Intézet bocsánatot kért",
+          "category": "Hazai",
+          "items": [
+            {
+              "title": "Idegentest maradt egy betegben a műtét után, az Onkológiai Intézet bocsánatot kért",
+              "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTFB0RWl4elZNdDJBY09sN3Q3Q3F3aVZ3MkVZY1huUFpyaWFDQjRlSTFEUDFwWVlMYnhFTG91cC1TVThQdV92TDZkS0tWWlBMMnl2dlZIRlJJVlBVeTlkLXk3dThzX2pIRTBiRXo0YnpSNHlHN0x5Q2ozbV9Zcm8?oc=5",
+              "source": "atv.hu",
+              "published": "2026-12-10T18:49:00+00:00",
+              "category": "Hazai"
+            }
+          ]
+        },
+        {
+          "title": "Félbemaradt Pázmány Campus: így vághatják át a gordiuszi csomót",
+          "category": "Hazai",
+          "items": [
+            {
+              "title": "Félbemaradt Pázmány Campus: így vághatják át a gordiuszi csomót",
+              "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQdlBZMjAtaTFmZXBOcnhBU0I4WGJ1eUVPc1NybjYxY1BfTHZYNmJma0RmUEVDRVZXMDJmNFo5ZmI0YjBPaUtvak9ja3FpMFNKMUw4aEMzQkpWSHViMVZJcTViNUlkTW15ZUw2UlFPTXEwVlprWmVaNzBQd3FzYV9CM0tXczRGS045R18zZWJnZHlWd19lOXJ1Z2gwTW1QN1YxYjhlRA?oc=5",
+              "source": "infostart.hu",
+              "published": "2026-12-10T18:35:00+00:00",
+              "category": "Hazai"
+            }
+          ]
+        },
+        {
+          "title": "műholdlány",
+          "category": "Hazai",
+          "items": [
+            {
+              "title": "műholdlány",
+              "url": "https://news.google.com/rss/articles/CBMiQ0FVX3lxTFBvbHZ3dm82SmRaUS0yMXg1aGlmN2lPai05WWtZY1JIa2tkOTR3LUtENURzb2xnSkZJOXJDSjQxT3pBLXM?oc=5",
+              "source": "444.hu",
+              "published": "2026-12-10T18:32:23+00:00",
+              "category": "Hazai"
+            }
+          ]
+        },
+        {
+          "title": "Itt az igazság Zsolt bácsiról – Pikk Bayerrel és Ambrózyval + videó",
+          "category": "Hazai",
+          "items": [
+            {
+              "title": "Itt az igazság Zsolt bácsiról – Pikk Bayerrel és Ambrózyval + videó",
+              "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNVVpzQklZaFFKWnBtdHRudUtrNS1sRWlzUVNKbXE1aTFoeFJmVEhQV1ZtbWcxV3hxc3R5Slp2WXJ6SFota3dRazgwWnFJY2JJNTNCX05jTUV0VGZCYWpybXRnM2lINGJpanp5MnlLMTRRdkpWVGZJRDVrQXFQTG1rUVBCbnRhR1Y3dzZQVURUVTdlZTZ1Szc4eWNGRTlLOGoyQUstWEZB?oc=5",
+              "source": "magyarnemzet.hu",
+              "published": "2026-12-10T18:31:51+00:00",
+              "category": "Hazai"
+            }
+          ]
+        },
+        {
+          "title": "A tökéletes babka titka – Cserháti Tamara a sütésről és a tévhitekről",
+          "category": "Hazai",
+          "items": [
+            {
+              "title": "A tökéletes babka titka – Cserháti Tamara a sütésről és a tévhitekről",
+              "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQQnB5ZVZBa3gyOEFNdVRPX3VWZHZEbUM1U0h0T09nSU1KT19yYVFBZUxXbFEzZGNIejBNaG82aURJVHFmdW1Bd2lOa0NfWG96T0ZWVGoxOXZRczJoZFduOW41WXBFOUcwamtQUGJwWUZFY01QSEtpZnVNRUoyaHdZc0NhNlVkOHpwTXlES2RFaGw?oc=5",
+              "source": "rtl.hu",
+              "published": "2026-12-10T18:30:00+00:00",
+              "category": "Hazai"
+            }
+          ]
+        },
+        {
+          "title": "A Vegyesúszás magazin 2026. december 10-i adása",
+          "category": "Hazai",
+          "items": [
+            {
+              "title": "A Vegyesúszás magazin 2026. december 10-i adása",
+              "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNV1RQejU4RjI2SFNFdW5KNi1XUFhGN0ZHcDFjOUpZWXZCeWozSnpQb2l4Wk5uaWtReWlLbGN5N1lZQ3RTMDd5MjRKbER4QnR0WW5sc2FmUGhIeHlOZEZDemNQZGNfMHA5eVhUZnBpRU9UdTZGa3daSmFYMkx4QXVtZ29QaHR3UnBUZDM3U2xlVl9qZnJzb01GQjR5RzI5TzdYRnQ5azZiRGZ0RGM?oc=5",
+              "source": "infostart.hu",
+              "published": "2026-12-10T18:30:00+00:00",
+              "category": "Hazai"
+            }
+          ]
+        },
+        {
+          "title": "Átvette Navi Pillay, az ENSZ volt emberi jogi főbiztosa a Nobel-békedíjat Oslóban",
+          "category": "Uniós",
+          "items": [
+            {
+              "title": "Átvette Navi Pillay, az ENSZ volt emberi jogi főbiztosa a Nobel-békedíjat Oslóban",
+              "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNR2hLakZFZTY0TVlWaDFXbl9Qa2YwZGh0Y3F1XzVyWkFQYTRBd1dHMEpoRHp2bzctY3J6OXhWYTBkOU9fWjFwalh4UG9NVTFwZmpmSk9WWmhXUFl0REtuVlhBWUhKZE9WNTdnMVZKaDJlOWFKWkkxVV9nT0ZrYXhjX0VTVVdncjEzVkU5Qk1vaUVKWVA4czdHd2VvU3ZxUGg4X2tHdmhkZ0JEeWY1ZldSZXFyV1BLZw?oc=5",
+              "source": "hu.euronews.com",
+              "published": "2026-12-10T18:44:38+00:00",
+              "category": "Uniós"
+            }
+          ]
+        },
+        {
+          "title": "Inés Fernández-Ordóñez lett a RAE első női igazgatója 1713 óta",
+          "category": "Uniós",
+          "items": [
+            {
+              "title": "Inés Fernández-Ordóñez lett a RAE első női igazgatója 1713 óta",
+              "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNSjh0czJRNFdpNlU5ODVMQm85Y1ZLMWZGZkJaaHhJTzktSVhNcGIwUEdkMzZpNXpEeW1mT0NvYlU1X3VJNG00T1hjU2RxSmNFQmktVXhOVFJKUUhTbWUxejdGUU1sbDdLR2ZKVFZTRHJGVVp5NDNQbGlieDdZc1oyeHN5NWdPWTZDdzhFaWcwTmxTUVhfODB5akxEY2xXZw?oc=5",
+              "source": "hu.euronews.com",
+              "published": "2026-12-10T18:32:38+00:00",
+              "category": "Uniós"
+            }
+          ]
+        },
+        {
+          "title": "A Real Academia Española első női igazgatója Inés Fernández-Ordóñez",
+          "category": "Uniós",
+          "items": [
+            {
+              "title": "A Real Academia Española első női igazgatója Inés Fernández-Ordóñez",
+              "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQWFcwVGt3bE1vQThLUzdFazFqTVQ0X0ptWGwtSkR6NVE1MzIxeEk5YmJJdGUwOE5zVUNiRTJ4RExTdnN5S041aUZoZ1ZCSzJqZ21kbFBlTFl0Nk9wWFZ0NWY5aHBGRUoxQ19sZU1kTHY0M0lIbk9YVDFlR2JVbUlRWldwblRacnZFRUQyc0RoN3Y3UkViOGRyQWM4cVI0VmpxTE5oVw?oc=5",
+              "source": "hu.euronews.com",
+              "published": "2026-12-10T18:32:38+00:00",
+              "category": "Uniós"
+            }
+          ]
+        },
+        {
+          "title": "Verbal Reasoning Test-AST-PL",
+          "category": "Uniós",
+          "items": [
+            {
+              "title": "Verbal Reasoning Test-AST-PL",
+              "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOc0ROWDFCZDcyTml6NWpXWW5kVk1XOGVFMHlKRzRSaVRRZjFIc01JTVJIY0ZNQkhPeWRmRmFNSjRHRWlkREdhUldQRDdKT0tHb1Z6QzNObHcxLW42NFE4Z1R6b1Y1MFdXUHA3MWZVRTJlbWpFeUxfckloT1VzbzRadg?oc=5",
+              "source": "selection.eu-careers.europa.eu",
+              "published": "2026-12-10T18:18:15+00:00",
+              "category": "Uniós"
+            }
+          ]
+        },
+        {
+          "title": "Monthly Highlights December 2026 | Think Tank | Európai Parlament",
+          "category": "Uniós",
+          "items": [
+            {
+              "title": "Monthly Highlights December 2026 | Think Tank | Európai Parlament",
+              "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE5TMmxac0RsZTdPd2ZlbDctQ01aNElfNXVKaTdTcko1aVRUTkxKSjZ5bWFrTzRwWGtMSFNRM0hQcXZNUTRhdjlNX0NRTGdhakhOVFd5cXZYczRucVl0eF9IQnV4OFlmYnluR0JBckZrSy1aU1VrUzlEcHZjTkltUQ?oc=5",
+              "source": "europarl.europa.eu",
+              "published": "2026-12-10T18:10:26+00:00",
+              "category": "Uniós"
+            }
+          ]
+        },
+        {
+          "title": "Strengthening the European Labour Authority | Think Tank | Európai Parlament",
+          "category": "Uniós",
+          "items": [
+            {
+              "title": "Strengthening the European Labour Authority | Think Tank | Európai Parlament",
+              "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE9sdHZWYXphalk3VFI0TnpuNlBhWDFHWnJRVnNGM1Q1bHBQblNaNlNPMlktbVpJbTlvQXh0U195bmw1MnhIc29aT3dqMzNfR2tNblRGLUxUbi1LMU10a01BbHN6anZBcWtCTzI5c2RoR3NQTzVwZ3JRdERYV2IyZw?oc=5",
+              "source": "europarl.europa.eu",
+              "published": "2026-12-10T18:10:26+00:00",
+              "category": "Uniós"
+            }
+          ]
+        },
+        {
+          "title": "Az innováció ösztönzése a biztonságos orvostechnikai eszközök érdekében | 14-12-2026 | Hírek | Európai Parlament",
+          "category": "Uniós",
+          "items": [
+            {
+              "title": "Az innováció ösztönzése a biztonságos orvostechnikai eszközök érdekében | 14-12-2026 | Hírek | Európai Parlament",
+              "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxNZEd0anJXLVdDRi0zd0xwZzlwUkZpZFZEOW9YX0JndFVEN0ZJMzVHcFljazJGSzY5Rnd6MEk3RkN4ekpMRzJMUFNyTUxrWE9YQmFUQTM0bVhzLUJuTEsyU2RneHF0VVNFaW5sU3oxaWo0bVFUMnd5RDJVSjMxcnFwYThqZ0toTmxxaXhXblRzVS1tM2RyRWotVkE5YmxPRG5zdGZNUjB0a2JWOVJ6cXFLblliOEZxWnZkcF9KZmtJT0VONVRxbm9IYmpGNjVxNDY4Z0R1VzcxcmFtYkE?oc=5",
+              "source": "europarl.europa.eu",
+              "published": "2026-12-10T17:02:33+00:00",
+              "category": "Uniós"
+            }
+          ]
+        },
+        {
+          "title": "Szennyezés – Eldobott egy kulcsfontosságú határidőt az EU",
+          "category": "Uniós",
+          "items": [
+            {
+              "title": "Szennyezés – Eldobott egy kulcsfontosságú határidőt az EU",
+              "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOUFMyTFotNl9jSWJ1UGQ2Y1ZibUpPRkNBN25ZYnIxY2o1V3JZdC0xTUpnTkRHZHhNVmJfYlFtNURveXFyaUpxM2RsMF9ER25HNHlCQ0lsem4xWWhjSVhsd3dnLUxOV2tOSVV4MDJrMUptajc1bHhENjlVeE9LeEdHZzRaOVdGNVNhc2NOanRGUm1SYlN4c2lOTFVpZHY?oc=5",
+              "source": "infostart.hu",
+              "published": "2026-12-10T16:38:00+00:00",
+              "category": "Uniós"
+            }
+          ]
+        },
+        {
+          "title": "Orbán Viktor nem is kell ehhez: keleti EU-tag blokkolja a szankciós csomagot Oroszország ellen – egy kis „baráti\" könnyítést várnak cserében?",
+          "category": "Uniós",
+          "items": [
+            {
+              "title": "Orbán Viktor nem is kell ehhez: keleti EU-tag blokkolja a szankciós csomagot Oroszország ellen – egy kis „baráti\" könnyítést várnak cserében?",
+              "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1PdW5aY1BiZzVmYWhNRHY3U19IcEJ4ZTdNSWVXLTNIZkRXRHhqNmtLSkozQlNGZ1BfVW1RYkpfeTViUWZkdDNzSlhYUEdVMWlqQnhWbm9vdFFCUkxYMU5YeXpqNzVjX2dKOHd4SmQzXzFjZU1fdm1nOQ?oc=5",
+              "source": "vg.hu",
+              "published": "2026-12-10T16:13:33+00:00",
+              "category": "Uniós"
+            }
+          ]
+        },
+        {
+          "title": "Media advisory - Environment Council of 11 December 2026",
+          "category": "Uniós",
+          "items": [
+            {
+              "title": "Media advisory - Environment Council of 11 December 2026",
+              "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOS19nckFacWE1OXdkdV92TnZhNVdYaW9MUDRHNlVHY2ZZdHlNNGd5UmQ1aWx5bHpqdEZaNGxBaEJHUkhHaHpTV2xmaGdjdDRsd00wcUhtT2tPamVmb3pXdDI0d3FMd0xEWnVyYXJJT3hhMzVZYzJsdVU5eVZRTkNycWNWVERrQUZKYjVlQXl4cUxkQVhPeE9rSjhWODdobDc4R3JySDh5VThCS2ZsM3haekZJT2wyRmdNZm02LWo5QQ?oc=5",
+              "source": "consilium.europa.eu",
+              "published": "2026-12-10T16:05:48+00:00",
+              "category": "Uniós"
+            }
+          ]
+        },
+        {
+          "title": "Feladták, hogy idén megállapodjanak az EU hétéves költségvetéséről",
+          "category": "Uniós",
+          "items": [
+            {
+              "title": "Feladták, hogy idén megállapodjanak az EU hétéves költségvetéséről",
+              "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQX0hMRFVzXzdOTVNuZU5BeVpkQ3lCSklaNXh3aUQ5Y29hVGJHMEtRU1ZuNnlRSWVMUU5yQ0VGa1RNRGMtTDF4OVlkWlFUNUdNNWtxOUYtMWlvWGw1SVN1Z2ZvZURUUVA2dHFmdmdCMEpYS0ZJN3B2d0s3VDFVLU4xRV9B?oc=5",
+              "source": "telex.hu",
+              "published": "2026-12-10T16:04:02+00:00",
+              "category": "Uniós"
+            }
+          ]
+        },
+        {
+          "title": "Arte: Spanyolország jobbra fordul, de mit jelent ez az EU-nak?",
+          "category": "Uniós",
+          "items": [
+            {
+              "title": "Arte: Spanyolország jobbra fordul, de mit jelent ez az EU-nak?",
+              "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOS2lVS3UwUzlxT2lQeFFIV2xSeEtORUNYT1BDQWJMUzlaZ0FtZ2lTbVVDeF9pY3BPTTA3VmFNemdwdF8tdGpQOWcyZUhzbkhiMjBodE4xZEZ0dzh5QjdqUkdNQlJIOTBENkRjVmhzNC1LdE95OFFRWHFaRm5iYkVBQTJwY2gxVEQ2RlFBY1FZZkRyVTZOeUdGaVI4NTJxVkFMQ3pzQ0FIbnZMNV96LTBsSW92dTV5aDgx?oc=5",
+              "source": "telex.hu",
+              "published": "2026-12-10T15:17:59+00:00",
+              "category": "Uniós"
+            }
+          ]
+        },
+        {
+          "title": "Bukhatja az amerikai piacot a Maserati, kínai technológiával turbózzák fel az új modelleket",
+          "category": "Nemzetközi",
+          "items": [
+            {
+              "title": "Bukhatja az amerikai piacot a Maserati, kínai technológiával turbózzák fel az új modelleket",
+              "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNSkY3WkZtVHdlQWNoNy0zbjBKR19fb1B3Z0FoWXJwODkyQ1Q5UEIwNmJoUHBrZGZLbVlyQ0ZDTWZ0emFZczRFTkNuMXRxMUhfaDFrM1BycWNMc2NkS2FrLUlLSHpsZ3BVZXAyZFNFZDl5XzFURkFiOTdvOUdFN1RDcDMtQkp1dUk?oc=5",
+              "source": "vg.hu",
+              "published": "2026-12-10T18:20:38+00:00",
+              "category": "Nemzetközi"
+            }
+          ]
+        },
+        {
+          "title": "Oroszország 40 ezer fős haderőt vinne a Kalinyingrádi területre az ukrán hírszerzés szerint",
+          "category": "Nemzetközi",
+          "items": [
+            {
+              "title": "Oroszország 40 ezer fős haderőt vinne a Kalinyingrádi területre az ukrán hírszerzés szerint",
+              "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNYV9Va1NfQUV1OHNCeXkxV3RBQTBGWG41YVNYT1dlOFByUDFhazg1RnZoaFBCcXk3ZXlfX1JDRXJBeTdlVWlsdTcxaWdFZEFWUGItUTk4cGVEdlRObjZYamJpZE1zQkFTeXdoM2lxa19HX0VZTTRtZWYyVkY3bm05SGtuUklBU0lVT3pqcnhWSGViMk0xa3VOeGdMbFJnTzg0OGpRQmx0T0NmWU9B?oc=5",
+              "source": "telex.hu",
+              "published": "2026-12-10T18:20:28+00:00",
+              "category": "Nemzetközi"
+            }
+          ]
+        },
+        {
+          "title": "Tech-Tudomány - Ukrajnában már bevetették, de másnak is exportálná Moszkva az új csapásmérő drónját",
+          "category": "Nemzetközi",
+          "items": [
+            {
+              "title": "Tech-Tudomány - Ukrajnában már bevetették, de másnak is exportálná Moszkva az új csapásmérő drónját",
+              "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQNThFMXRfb0poVll5aXNGS0QtQTFfbXFsQ0c3OXBScnJGWktKd1hPa0pkdlFjaFNGUUJtVG9sX0VITVJtbVRIa0E4RnlRZXAwdENjblpHYklwcTdLV0E5aTNOeDVLcU03OXJmbHNEUTZtdy1HYmlicjBWcVlkYUpFYnBDOTQ?oc=5",
+              "source": "index.hu",
+              "published": "2026-12-10T17:57:00+00:00",
+              "category": "Nemzetközi"
+            }
+          ]
+        },
+        {
+          "title": "Soha nem látott méretű társadalmi összefogás a metróban halálra taposott kínai szakács családjáért",
+          "category": "Nemzetközi",
+          "items": [
+            {
+              "title": "Soha nem látott méretű társadalmi összefogás a metróban halálra taposott kínai szakács családjáért",
+              "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPOWl3M0hlOXhFeG9LZmQ1c2R1NUZIbjdYSm40V0ZrcE1pQm5ibXhtV0NxYVVDNkJIOGd6TXZQRDJWYUxHelo2ZFBIVDlLcmU1OHlmQWRMWTdybzY2bjdrcHg3VjllQk5RenVoMllGckZDZFU1Z1RjWXNqTVZRM1l4M3lNTnc2VkF6R0MyYnltNmRnRzBILWZQNWtsM3hhZ2xYUzBtaA?oc=5",
+              "source": "index.hu",
+              "published": "2026-12-10T17:10:00+00:00",
+              "category": "Nemzetközi"
+            }
+          ]
+        },
+        {
+          "title": "Netanjahu után jöhet a hideg zuhany a telepeseknek, így rajzolná át a Közel-Keletet az új izraeli vezetés",
+          "category": "Nemzetközi",
+          "items": [
+            {
+              "title": "Netanjahu után jöhet a hideg zuhany a telepeseknek, így rajzolná át a Közel-Keletet az új izraeli vezetés",
+              "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOb2oxWXBRVGtaeGM5bFY0TUJSYnVmMWkxSlAzLTJzdEdWV3JybVg4M2xSVTdFNnk3Qkc0WmJBcHVyMUhRbHFBZzlnZEdsdmtTMXMwbTlTOXM3cjluUXJ3ZnpvdEpBWHZyclRST2hMeFJpZzhoc21RdDVleVlCdEptR2l3RE1YdWswV3labVhCZ1NPUGVGNWMya0xvRUVqNkZ0WnZnYmh4anRFYlNQYl9QRnR3?oc=5",
+              "source": "index.hu",
+              "published": "2026-12-10T16:27:00+00:00",
+              "category": "Nemzetközi"
+            }
+          ]
+        },
+        {
+          "title": "Sosem látott struktúrát azonosított a Naprendszer körül egy amerikai űrszonda",
+          "category": "Nemzetközi",
+          "items": [
+            {
+              "title": "Sosem látott struktúrát azonosított a Naprendszer körül egy amerikai űrszonda",
+              "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOaFhXblRmczN6YkNtOC03LUp0N1VzTjNWZ1FYZ2Y1Wks4eW5jWVpKdGhrcGp5MVRkcy1Vd1ZiNzN2c09sdGVfRXN1Zi04VUdYRjliZ2F4R1lDc3J6ZUNoSVdlX0Q1V0h5R0ZKUWczYjBYNGszcVlKOF8xc1laREtiZDQzcVQ3MGtYOE04QWhieWdMd3FhUXREbjJ5Z01ZUm02ZHVZOGtZTnZzeXpjY1lNU2ZPOERuV0V0clluMjdUcnJlU3dYUWfSAcsBQVVfeXFMTlRielZCdi1mc1hCTnhzd0FqcTVMQkNWLUE2b0pVNlE1WGZSWFdZeXF4MXhjQ0dCMUZUMk40S0tfcnQ2eUtKRVp2MFZ0NmotT1ZoVml5TDRWS2hSRTdBZjdtZmdKV0E1bDdDa2RfWklBYm9SVFJTMXBkdjVjXzZEOVVicGU4dzBzYVFaMmh2RUplMHR3cDRCS2M1VnRjRktmbTE5WF9Mek8zNjZkV25fZkEzX3liRFhLd2g2X0JzODFYU3cwM0tLM2lFQms?oc=5",
+              "source": "portfolio.hu",
+              "published": "2026-12-10T13:46:00+00:00",
+              "category": "Nemzetközi"
+            }
+          ]
+        },
+        {
+          "title": "Megugrott az amerikai maginfláció",
+          "category": "Nemzetközi",
+          "items": [
+            {
+              "title": "Megugrott az amerikai maginfláció",
+              "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPX1hUcnhOcmxQTGVQVmV5UmdxMHRrNmstOTBtUGowZndLYlJUT1RkbVFONkF3eVhfcFU4aUtSZUR6S2s1Mk5yN0FIcllVUnFJSG13ZENKZ3ZGeHFvdUJwYTRCY1NCOE9HWTQteE5na1E2bEF2M3I4VnMtczV0VnpOcG5qT1NEOEVv0gGOAUFVX3lxTFBGMkZLU2hqQlJCTG1xTkVnQmMxa2E2Q0EzQUNibGFJcFpUdWF3d2tuaWN2T1kxTXAzOUt4RmxZOEpScG40bExQUjZWMzNZNWxQVUZhdGxlQUNOTTF2VDB6M3h1eVlsTFZBRVFIeTMxanRVTDVYenJQVUhaaWZCTm1TSXpJVWhNbGFMM2hPWGc?oc=5",
+              "source": "portfolio.hu",
+              "published": "2026-12-10T13:32:00+00:00",
+              "category": "Nemzetközi"
+            }
+          ]
+        },
+        {
+          "title": "Több mint öt év börtönbüntetésre ítélték Oleg Roldugin újságírót Oroszországban",
+          "category": "Nemzetközi",
+          "items": [
+            {
+              "title": "Több mint öt év börtönbüntetésre ítélték Oleg Roldugin újságírót Oroszországban",
+              "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNd2VaUTByWG9DS0liRVg2RTJVRGVZQ3NfbXMxWnFNSXF4ZnlVU0pIcGs2WWhKa0FrOXFxWmN3Q3ZLOXp5SGQtMk9WVTJQR19tSk1mOUR3Q21sNUNscnFmWU16TjhRc3RGY3JLbnBtakF3cjkxUVlpNWl5RmJaM3dwUm4temhKbHZDamRRZWZiYnhoYndXcEYtb0JuSjRLZ0E3Q0dKdzZqd3c?oc=5",
+              "source": "444.hu",
+              "published": "2026-12-10T13:28:32+00:00",
+              "category": "Nemzetközi"
+            }
+          ]
+        },
+        {
+          "title": "Putyin elárulta, hogy Donald Trump megkérte, ne államosítsa a Coca-Cola oroszországi vagyonát",
+          "category": "Nemzetközi",
+          "items": [
+            {
+              "title": "Putyin elárulta, hogy Donald Trump megkérte, ne államosítsa a Coca-Cola oroszországi vagyonát",
+              "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOaWtUMlktajlDT29iRHhkM0w5T25Pa253dXAxUU0yaGJpTmRHSDA2LUdpMGlNYUdVNjdNN3JHS0VVYWJCendyX05wejAzLS1tTWtKYzAtSWE4eTB5ckp2NGg5S25wbW5wNU9zcTJ6ZWo5MjZ2LTdxdERidHpwenc1a1F4Z0tHaDNDUVpuRm5qQmlyNG9qaFpHVkpPRV9PZHV4SGg5Zk1uYw?oc=5",
+              "source": "telex.hu",
+              "published": "2026-12-10T12:47:20+00:00",
+              "category": "Nemzetközi"
+            }
+          ]
+        },
+        {
+          "title": "Elképesztő fotók készültek Kína titkos űrrepülőgépéről",
+          "category": "Nemzetközi",
+          "items": [
+            {
+              "title": "Elképesztő fotók készültek Kína titkos űrrepülőgépéről",
+              "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE15QVhpdy13Tno4U0hPcXRuRmVoaWFpUGJiWjg4bGFmbWdaU0VLM3lNNDBCWmVCdjdiYkJjMHhDMlVPNk9ZeDFWNnZLa1lUaFdoZjdsLUVpRGdubWx5NC1fc2NwV2REcDZOeFE?oc=5",
+              "source": "24.hu",
+              "published": "2026-12-10T12:44:00+00:00",
+              "category": "Nemzetközi"
+            }
+          ]
+        },
+        {
+          "title": "241 induló a BMKE kreatívversenyén - Magyarok - Aktuális",
+          "category": "Nemzetközi",
+          "items": [
+            {
+              "title": "241 induló a BMKE kreatívversenyén - Magyarok - Aktuális",
+              "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE1fWm82S1E3eVoyRUN6eE1ZaE1nZnM2V0tOQ1pJQWZTbWduRGc3bWJ1QVdoT0lmRGgwLUdKbzY5dVAzcGRxN3dDZ21hM3BiTlIzQ1hrNndRZlNxRkFPRHRpSms2UQ?oc=5",
+              "source": "volksgruppen.orf.at",
+              "published": "2026-12-10T12:15:47+00:00",
+              "category": "Nemzetközi"
+            }
+          ]
+        },
+        {
+          "title": "Putyin megkezdte a Lengyelország és Litvánia közé beékelődött kalinyingrádi orosz területek felfegyverzését",
+          "category": "Nemzetközi",
+          "items": [
+            {
+              "title": "Putyin megkezdte a Lengyelország és Litvánia közé beékelődött kalinyingrádi orosz területek felfegyverzését",
+              "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxNaHN3Wnp1OXJKZEJBcHNGNUYweXltU01wUGVRb1lNZFJZODJONE5sYXJMNUdESDVCLWR3eks5WkRUc2xGdHpRODJiQ3lNZk1VUmFVeVE0MVBUR0ZkdDBLUkE1aDJVRG5CdXRGM21ZV2Itd29RU2cxXzlXZXJsVjhzMEx5VktyUWRqZXNxNUU5QnBtSVg3dW1pemFkMS1qRjl5SzFid1E4UXpYZXJ6cW9vWTZ2QkRGeThIaWU0LXMtSGlSaG1YUUdybzdpelB3Zw?oc=5",
+              "source": "444.hu",
+              "published": "2026-12-10T11:54:58+00:00",
+              "category": "Nemzetközi"
+            }
+          ]
+        },
+        {
+          "title": "Szép csendben nyilvánossá váltak a szerződések az M6-os sztráda koncessziójáról",
+          "category": "Gazdaság",
+          "items": [
+            {
+              "title": "Szép csendben nyilvánossá váltak a szerződések az M6-os sztráda koncessziójáról",
+              "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOY2psd0FGUnQyQ0syMjh0dmFDQnRhZHRQaVdDVV9zMHhiQXpscVN0eTFvc2w2bWJ1bkt3UGVjNnhfNEZhQjM3S3JPM3Y2X0x0Y290Z1luRjJ2X2ZKeVJzelJhOExLZ01qY2Rqc09Fa0NkRWNHSGlNZThhM3dsb3p2clp1V1A3eDRIOE5WZG5TdWxHd215NkFjaFl2TWlKLXV4cEdDQTFXWVFXM3REVXhHYnBkT3I0bjVsZ0FGQU9oa0RVUjRfY0ZEbNIBzgFBVV95cUxQWHFqNm9nTUpDcFlTbC0wNjJGd0tBeTUxLW5KX2RQOFdDTVVwYTFuVkxjeFVNdFBEekRvZzYxV2IzdEN2d3hxNmJFRTZVQzVGbjRvTzVDeTY4WUNPM1JFc1NWbjRwdXRIZk5oQm16OFVsTTVnQ3FjTkpqTTlydnVhQnBYbGxGa3p5b3M4NmVCWGUxMU14UXp5d0JxdFcxeXNhdTZ6SmJFX1AtWElMLWdiTlRkMHJaa24yVGJETVAtZ0I4Wmo5MlRRSkgtX0RNQQ?oc=5",
+              "source": "portfolio.hu",
+              "published": "2026-12-10T18:48:00+00:00",
+              "category": "Gazdaság"
+            }
+          ]
+        },
+        {
+          "title": "Elesett az M0-s: öt autó karambolozott a körgyűrűn",
+          "category": "Gazdaság",
+          "items": [
+            {
+              "title": "Elesett az M0-s: öt autó karambolozott a körgyűrűn",
+              "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNblRKVnJzZzJhdkNEYk85a1cteXYzX0J0eHJCYjJKWG9JMDlJeFhBNFU4YXNQNm1ab29feXdWdWVZeVFMVnlSZ2pEV3VkeTgzNlJCZjA2clJNc3BlZ0lwVG83NjQ3eGkxckRrRzVQbTNTSmRXVmhILWFOcHJXa3RUekwzUlFmZkpsYklyeHpRamJtbHpTcDRmNGEtcWZuZ9IBowFBVV95cUxOanRQSF9ud2hTbVZxU3hNekhSZDhKZjFTVFVvZktLTFJhOHFyUGlmVWprcjJYOTFEekVmZWdmTldOYkpPRTZIQTk5ZUp0YVNROTNoN1k0VWZvRlFGcXFPV0otdXloaDZpbEdTd3p1VmxCNlZpNlpTY1hHNXlRMzhFUDZhbF9McVJmVkIzVHJ4dHp4Sl9zUHdDdU5wVUExMGxaUkh3?oc=5",
+              "source": "portfolio.hu",
+              "published": "2026-12-10T18:37:00+00:00",
+              "category": "Gazdaság"
+            }
+          ]
+        },
+        {
+          "title": "Háromszintű irányítás, hat vidéki régió, 2034-ig szóló terv – így alakítaná át az egészségügyet Hegedűs Zsolt",
+          "category": "Gazdaság",
+          "items": [
+            {
+              "title": "Háromszintű irányítás, hat vidéki régió, 2034-ig szóló terv – így alakítaná át az egészségügyet Hegedűs Zsolt",
+              "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPM2VfbTJHU3dPVi1ULTUwLUxBNUpGdzVPN19QMHo2U0ZnTGRUbGpkNFQ4c1ptT2tuZTh4aGtCN2ZWdU9CMUJfMDU5cmVaVC1WejdyQlRheGQtaXNmRjRrZkVxSjdiZmxpNTlXQWpucWtiWFBLMV9zLUx4OW94MHdoc1FKd1ZRb29XLTlBX3VUTFU1S1VLRWZDR1JwVnBHYUh5SzhfblFZVnN3S3FmOVE?oc=5",
+              "source": "vg.hu",
+              "published": "2026-12-10T18:35:58+00:00",
+              "category": "Gazdaság"
+            }
+          ]
+        },
+        {
+          "title": "Akár évekig is eltarthat a jegybankügy Moszkvában elfogott gyanúsítottjának kiadatása",
+          "category": "Gazdaság",
+          "items": [
+            {
+              "title": "Akár évekig is eltarthat a jegybankügy Moszkvában elfogott gyanúsítottjának kiadatása",
+              "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQUTM1b0J3Zi1JbHpTUDRBSG9vNmE0eWlrbW0xY0RPRU9TYlB2dkFFMy1hdnZGempzWVh6VU9OdnhVOW5KNU1vZ3FUa0FPVUg1SFgtVWQ2UUNqbFg5cVNrZWFWaTctMENpcmxHR1ZvWlEtSkRlYjFyb1pXVkFBYVhOc0JnNVpHQWw3Vi1SaFVxb3JmYjFMdmc?oc=5",
+              "source": "rtl.hu",
+              "published": "2026-12-10T18:35:47+00:00",
+              "category": "Gazdaság"
+            }
+          ]
+        },
+        {
+          "title": "Gazdaság: Windisch László: Sosem vesztette el az alapítványi vagyon a közpénz jellegét, a baj az, hogy a vagyon jellegét viszont igen",
+          "category": "Gazdaság",
+          "items": [
+            {
+              "title": "Gazdaság: Windisch László: Sosem vesztette el az alapítványi vagyon a közpénz jellegét, a baj az, hogy a vagyon jellegét viszont igen",
+              "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE1ncEQza3BUY0s0TU1vc0pScno3MElJbDl3Nmd3ZE1oek1vUnVfaVp1TE11R2VsZ3JiX2FQQk85ZXV2dFItbzA0Y3NEbjl2NnBud3RmekVRX1ZjUmcxS2FaMmNiRHlMRlNWTU4zbl9HbHNjRnZWYWxzS0o0SQ?oc=5",
+              "source": "hvg.hu",
+              "published": "2026-12-10T18:16:34+00:00",
+              "category": "Gazdaság"
+            }
+          ]
+        },
+        {
+          "title": "Nemcsak a pártokat, nagyvállalatok és és médiacégek vezetőit is ellenőrizte az Alkotmányvédelmi Hivatal",
+          "category": "Gazdaság",
+          "items": [
+            {
+              "title": "Nemcsak a pártokat, nagyvállalatok és és médiacégek vezetőit is ellenőrizte az Alkotmányvédelmi Hivatal",
+              "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNWnI2bS1zYlJCM19lY2RveXNqRDFuRnpzRWlnX1VUa18wVlQxdnkwZ015VHZFdm95b0tPcnp3TEtiWmtnOC0xMVBndkN6cWtHaXNnTzdFMHUyeHVhN29KUzdLVzlqVVJRQ280VHJpcWs5UXgzS2F3Tml0NzRxRkQ0b05nb2xVUmpERU5kRk5nNHVYX1FOT3hIVDZvZUcxYkxJYW05c3Y5OUtkZU1DcTBqUnRSUThURzdUemYxek9sVjJ1Q1ZYcG1ZNzR0WkRjclJJY1Z4UUlJS3kxbno3OW9hV1dzcmx6cTDSAewBQVVfeXFMT29KZTFzMDEwNWpCVUNUQ2RlZWR5ZTEtT201NEttR0dPZU1jV3RQcm1wYnYtaW1tMUJyQVgxWG4tTTByMXcwMWhPY2dIZFV1eTZvQUZNd3U2cldoUlZzYlRoNXBqV2pkT3Y1UTJKMzdyb0JudThSRXJuQ0FzV1BBeFh6MDFxaU1tekE0ZDNKb0F4RzhicFZOTnpuQndTYk5ocUpYOHdZa0FLOUhVenFidlFDTXVmNkRRbUlLVVRVM1RYVEppWjR0Wm9WZGplWUtMcnk0QURxVDB3enlENWhsejNpZnNIT25sQVlFZmo?oc=5",
+              "source": "portfolio.hu",
+              "published": "2026-12-10T18:15:00+00:00",
+              "category": "Gazdaság"
+            }
+          ]
+        },
+        {
+          "title": "Prabowo Balin vázolja Indonézia reformját és 194 milliárdos Danantara-beruházási terveket",
+          "category": "Gazdaság",
+          "items": [
+            {
+              "title": "Prabowo Balin vázolja Indonézia reformját és 194 milliárdos Danantara-beruházási terveket",
+              "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQcHZYajljZFlROWwwZUY3ZFFzeDhQb1E5dkhFN2JWd3lFUkdJR09sMFBERzMxMnJHMGk2ejJ3TEhyX2RnUGdtOFNNNTdpRWxiN2l2VXJHUk95QURFOTZIM2IxblZDVEhLc1NaeE1JdmFyREdGM3NIQThuajVVZ2FONUJ3WnVPSDFzUTkxQzFCSmhWRGxxek1kSEFBdWlXRzBtcFp0NDV3Y25fb1E3d2xIcDZZMWMzcks2UnkyZXNYVm4xZw?oc=5",
+              "source": "hu.euronews.com",
+              "published": "2026-12-10T18:08:17+00:00",
+              "category": "Gazdaság"
+            }
+          ]
+        },
+        {
+          "title": "Gazdaság - Nem változik a Gránit Bank tulajdonosi köre, Erős János az igazgatóságba kerül",
+          "category": "Gazdaság",
+          "items": [
+            {
+              "title": "Gazdaság - Nem változik a Gránit Bank tulajdonosi köre, Erős János az igazgatóságba kerül",
+              "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNc3ctTmk3Y2lvNUhjR3NFVkM2SWpIdEs3U0V4dFREaGJ4VWFhRGxpSjA3VDJZUVV6dFhxY1p3NVVIOEdCbEp4MVFNNmt6Q0R1RDJHbzBGVGZuNkIzb01jdWJRaTFvY1libXo1SE5EZDJqR0RIdmNDYUJlN3dkbDRyVHE1ODhiWVlaZDg1Y2QtbE5zZEpiVExwYU1CWWZ4SjNBV2c?oc=5",
+              "source": "index.hu",
+              "published": "2026-12-10T18:05:00+00:00",
+              "category": "Gazdaság"
+            }
+          ]
+        },
+        {
+          "title": "Idén tövig nyomja a gázt a Mol – egyelőre nem látni, miért is lassítana az olajrészvény",
+          "category": "Gazdaság",
+          "items": [
+            {
+              "title": "Idén tövig nyomja a gázt a Mol – egyelőre nem látni, miért is lassítana az olajrészvény",
+              "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQZ3ZwRWdCTC1vQnFOZzgtTTJOY0l0ajRsbzBhSXM4M2h1aURaWS1aTGttbG4yX0FzSnFzMjlBNGlmWVVvd0c3TWt4dVZLajhWWW9BTmJaOVlZT1pYbGVoY1poekh1eWJOMVktZWVMSXRQeXpNQkl1ZzR5M00yVTZ3S28zLTVlSlQ2R0VCWEc2MElFU09kMnc?oc=5",
+              "source": "vg.hu",
+              "published": "2026-12-10T18:04:00+00:00",
+              "category": "Gazdaság"
+            }
+          ]
+        },
+        {
+          "title": "Pócs János cikkek",
+          "category": "Gazdaság",
+          "items": [
+            {
+              "title": "Pócs János cikkek",
+              "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5Ob20xN2x5S3h1ZTlrNVBQbUNsLWxfYlBrNHExMVYwcXlzdmVETFlqeXNoUmQzRDJBei1pcGYxZGV0eWl1OW5YQlFxVGpJZGR6dnFWMkFMUWpCQ1JDWHNwUUMtX2w?oc=5",
+              "source": "mfor.hu",
+              "published": "2026-12-10T17:35:35+00:00",
+              "category": "Gazdaság"
+            }
+          ]
+        },
+        {
+          "title": "Zöld utat kapott 93 svájci motorvonat beszerzése a MÁV-nál",
+          "category": "Gazdaság",
+          "items": [
+            {
+              "title": "Zöld utat kapott 93 svájci motorvonat beszerzése a MÁV-nál",
+              "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxQSUc0T3d5eVBCT1JEdHp4SnBXYmF6RmxFMHFJeVJGb3ptb3F2aFU0QWpNcWVVZkp1LThUYTVtbWFsT2lxaVVxdnMtWW11VFpKSlJKdThSb1BWMm93M0ZodGxQMUpsZnRCOHlWTmhSYkpoVW16WURPYXowOGRaMHB4bnZnYURtcXgzZUtJdXQzWVVTMjk1QzByVC10OVQ?oc=5",
+              "source": "mfor.hu",
+              "published": "2026-12-10T17:13:00+00:00",
+              "category": "Gazdaság"
+            }
+          ]
+        },
+        {
+          "title": "Putyin szólt, hogy Zelenszkij végre induljon el hozzá Moszkvába – „Nyugodjon meg, biztonságban lesz!",
+          "category": "Gazdaság",
+          "items": [
+            {
+              "title": "Putyin szólt, hogy Zelenszkij végre induljon el hozzá Moszkvába – „Nyugodjon meg, biztonságban lesz!",
+              "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNZFc4c0xMYlFRVUdMM1A0b3FEQzJjcUtfQlpPcUc2elVxRTByQzFuR2ZNR0RxUmRwMWo4TEl1cmR0WDhWeVVFbGVUeXdCYnBqeURrbUMwTGpHQ2VLbm1tdXdRQ3lYaE1jUVpyamdXRlJYa3dkeUI0QS1INm9FVlU0YXY4ZTloVkpwTTVub3VKNkQwYjZILW1iMkllRV9BbWs?oc=5",
+              "source": "vg.hu",
+              "published": "2026-12-10T17:10:08+00:00",
+              "category": "Gazdaság"
+            }
+          ]
+        },
+        {
+          "title": "Folyamatos fejlődésben az altiszti állomány",
+          "category": "Katonai",
+          "items": [
+            {
+              "title": "Folyamatos fejlődésben az altiszti állomány",
+              "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNajJNeVM4dHFPb05FNnZoeDlySEwtUW5tNVZaVWhFRTVyaVMwWGdQVEE2dXZoZGl2R05OUUtvMll0NldOcWw3Z2I0dGh6S1dqamRiNk9JcV9GS2VJLTJlNVViZUhoODVuWUtfcnJmby10NE8wRXZmdThiRlFENDg0bVh3?oc=5",
+              "source": "honvedelem.hu",
+              "published": "2026-12-10T18:30:00+00:00",
+              "category": "Katonai"
+            }
+          ]
+        },
+        {
+          "title": "Németország mintegy 400 Patriot-rakétát rendel, a NATO és Ukrajna is profitál",
+          "category": "Katonai",
+          "items": [
+            {
+              "title": "Németország mintegy 400 Patriot-rakétát rendel, a NATO és Ukrajna is profitál",
+              "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNU2hWQ3ZqRGI1NTlYYVY1VThFc09OMlFaalBOODZ5bEdtVk5rbU11ODdoa1JTOFYtcW1PN1hhQ2NqQXFhYVZqU0tjN3NQaElYVWgtejlqT3RLMTZGTm9uY2d6TlNkOGVhUldOeEJ3Vm9oS20xLVk5T18yOWVWdF9sVVY0ZWRlbnUtVUI3blZXLTBQcVN2aEhaYy0tbEFRVDZvM0hiaGkwY3FHaGNBdmRibg?oc=5",
+              "source": "hu.euronews.com",
+              "published": "2026-12-10T18:18:06+00:00",
+              "category": "Katonai"
+            }
+          ]
+        },
+        {
+          "title": "Videók. Észt külügyminiszter: az iráni és ukrajnai háborúk összefüggnek, 2027 még veszélyesebb lehet",
+          "category": "Katonai",
+          "items": [
+            {
+              "title": "Videók. Észt külügyminiszter: az iráni és ukrajnai háborúk összefüggnek, 2027 még veszélyesebb lehet",
+              "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQeHN0WklISGozdkFYZlVpV0tyZUhuWVg3OTNDdmJoYnJ2bmxtZ1l3WkhlWjVMWnNieFkwdklOeHF0Uy1Jc0RqTEpIeHExNHRNRmtZQW1zR2t5MERwMTRZRld1RGVzb21XTXpiREwtQnpwcGExeGRNQXdxRTNCY3N0UTJCdm0wQ2l3ZUJHMjJhX1JWbVgtaHNWUzA1M0J3NUdRUTVacXUxZ01IaVI5cERWSlJnWVpvZ3ZFei01WC0tcW1NbDdpRDBncndEdw?oc=5",
+              "source": "hu.euronews.com",
+              "published": "2026-12-10T18:15:11+00:00",
+              "category": "Katonai"
+            }
+          ]
+        },
+        {
+          "title": "Negyvenmilliárd euró hiányzik az ukrán háborús büdzséből",
+          "category": "Katonai",
+          "items": [
+            {
+              "title": "Negyvenmilliárd euró hiányzik az ukrán háborús büdzséből",
+              "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOQjVGQUh2QUFDS2tBdkpTZmUwaHpRek5McFhmM3JhQlBwUkV1UDExbjZUNjd2TW56Zm81X2REcGRxTmtCWkhZZXdmNnpCNXlCTElWdDlzUVZRd3pEQ2F6LTJacjRreG5hcWFHeDVOT2E0bVk0clQ4MDgycHZxUmxCTkNlZk9jUEFGWWxNamt0elZPOVJPVjlBZkVxamI?oc=5",
+              "source": "infostart.hu",
+              "published": "2026-12-10T18:01:00+00:00",
+              "category": "Katonai"
+            }
+          ]
+        },
+        {
+          "title": "Katonai csúcsfegyverré alakította a Galaxy S26-ot a Samsung, láthatatlanná teszi a katonákat",
+          "category": "Katonai",
+          "items": [
+            {
+              "title": "Katonai csúcsfegyverré alakította a Galaxy S26-ot a Samsung, láthatatlanná teszi a katonákat",
+              "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQYVRQTnVlZkdPU3VTbnV2Y2s2VTNSNUkxalZZN256UjlwUnhhRlhrSVpyd0xYTFRtSzQyTG9ITGZaUTU1MEdIZzNVV0xQZjloY0RYUnRTQ2lXVHliZ2lQLXc3OTB0R2ZCQ2lxVUZfLU5wUlBUM0I2MzctSDhVLTE1dGlMOWdua0piNG1LV3hkdGV0ZmRLMVlkdW82Zw?oc=5",
+              "source": "index.hu",
+              "published": "2026-12-10T17:47:00+00:00",
+              "category": "Katonai"
+            }
+          ]
+        },
+        {
+          "title": "Huszárok a vérzivatarban",
+          "category": "Katonai",
+          "items": [
+            {
+              "title": "Huszárok a vérzivatarban",
+              "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFB3b1Q4QkZ2QThkR0ZsQk1kaXRoVk9JOWpmRHB5N1dRcGRmb0xIa3JFeXNZWHhQakVZUG56OUFNQ1JsNlBJQUlJUGhENGNQa0VWaENLTGM1b2dJdU5fakoxY1lMaEVHMEJoNFVN?oc=5",
+              "source": "honvedelem.hu",
+              "published": "2026-12-10T17:30:00+00:00",
+              "category": "Katonai"
+            }
+          ]
+        },
+        {
+          "title": "Videók. Szaúdi vezetésű koalíció több jemeni várost támadott meg légicsapásokkal",
+          "category": "Katonai",
+          "items": [
+            {
+              "title": "Videók. Szaúdi vezetésű koalíció több jemeni várost támadott meg légicsapásokkal",
+              "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOSzNINnhxTUlNQ1g0WGd5VEsyZk5DMWlZaXZvQ19NbThlZnhqMi1lZHlwbnZrUzJrd2pLTXZucHlBQ2drRGhSZmpBMEhncUdyTVdHZG5qS01YODQ2WDV2TWZmQU1xdG8wRGFwYkcyZUJ0RWQzdXlrQVF3dFg1eVdScjA0MVpmVldYYlRqbXpLSXA3MEhsS1UxLUJvTEQ3ckl5SGJvVkdaclNzYlpWdzJoOEd4WQ?oc=5",
+              "source": "hu.euronews.com",
+              "published": "2026-12-10T16:26:54+00:00",
+              "category": "Katonai"
+            }
+          ]
+        },
+        {
+          "title": "Rekordot dönt Ukrajna: annyit öntenek a hadseregbe, mint még soha",
+          "category": "Katonai",
+          "items": [
+            {
+              "title": "Rekordot dönt Ukrajna: annyit öntenek a hadseregbe, mint még soha",
+              "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOLTV2dGFzaVlCVHBZZEs2cFc5SURVU3YxTEpJbTZuMHFFWllaN2FEVXJwN2JyVkFmamJYUzNzOXFWVExWQlNjbEZvbW1EQ0l6NFVTbms1Y3NoekxVeTlKdTlCc3ZROWZ5b083LXRqekltUEhKd1BLdUJvcXRPdlZTdE5NWjRDZWNzckJ4SHB6bzdKUkgxbm5TUVVpODZKRmdkUmFCZ1RpU3ZTWHN0UVUwetIBtgFBVV95cUxNTkZMbldvTjhHOVBweHFlWHgtZTM1MDUtQnIxc3BUNjRDU2pId1hQcmFvNHpJQkFzRW9lUUNvVHFRdm15aGk4bmp0dWVvSlE0enFvNFU5Q0NYd2Z2R2l2a2VVREl5VVhCZWRXNmVRU3E0UGk0TEtPRU1teWJQSWJudzhvWmtCSUxvTFlQcFVLTXU3V2ZlUFVBY09NUmlveHZjSzJDWWlOUG1GV1VXUUdCRkFJSTZaZw?oc=5",
+              "source": "portfolio.hu",
+              "published": "2026-12-10T15:51:00+00:00",
+              "category": "Katonai"
+            }
+          ]
+        },
+        {
+          "title": "Külföld - Ez a legrosszabb tél a háború kitörése óta, pedig még el sem kezdődött igazán",
+          "category": "Katonai",
+          "items": [
+            {
+              "title": "Külföld - Ez a legrosszabb tél a háború kitörése óta, pedig még el sem kezdődött igazán",
+              "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNdVdla05VYU00dWFMQ09hTmotcHRzdmlqcXFLRUlZNThJT3JpMS05bGRkbmJEZUdLR01zOHNTQW5udV83TmIxWklNWHN3UlpsNHlPTl96Z1MtalBDdTdRbkV4eGRTUTNLWUZQRC1Jc0VacHlhOHBiLUZ0eFJrWU9yMXhUbEhSVzl5bnVKNjZB?oc=5",
+              "source": "index.hu",
+              "published": "2026-12-10T13:14:00+00:00",
+              "category": "Katonai"
+            }
+          ]
+        },
+        {
+          "title": "Trump bejelentette, hogy vége a háborúnak, óriási lehetőség előtt a nemzetközi szintéren a Mol – ezek voltak a legolvasottabb márciusi tőkepiaci cikkek",
+          "category": "Katonai",
+          "items": [
+            {
+              "title": "Trump bejelentette, hogy vége a háborúnak, óriási lehetőség előtt a nemzetközi szintéren a Mol – ezek voltak a legolvasottabb márciusi tőkepiaci cikkek",
+              "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPZzRjc29ZcE83dlJ2TkNibVlwak85WnRHek54YV80bnpCd19YV2o3RlVaU2N1MkdzZWpOQk16alNOaFFabW5rcHRIRDNRQmhHdjNRU2FfSWhHNWsyaFVOamZlLTdIYUwtZlUxbU1pcVRhbDN4U2hiWnd0cGNDMTVxQXd2YlRwbm1zUGhia0pYMDh3MUZTbVNUNXR3?oc=5",
+              "source": "vg.hu",
+              "published": "2026-12-10T12:26:54+00:00",
+              "category": "Katonai"
+            }
+          ]
+        },
+        {
+          "title": "Túlélés, kitartás, bajtársiasság",
+          "category": "Katonai",
+          "items": [
+            {
+              "title": "Túlélés, kitartás, bajtársiasság",
+              "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE40UzRiR2dVSVVQU2N5ZkRaQXVKMHltRUxudFNaZmI3OEFXRUZiTTFRME1fcHA1Y3BHQ2RSdktHdF9LZDFkZmxxUkQySnNsX1MwTm5LV0cyeDdmV3J5ajdZSVVQXzZjTGotX1duOGJnSG8?oc=5",
+              "source": "honvedelem.hu",
+              "published": "2026-12-10T11:45:00+00:00",
+              "category": "Katonai"
+            }
+          ]
+        },
+        {
+          "title": "Elmondta Vlagyimir Putyin, mi az ukrajnai háború legfontosabb célja",
+          "category": "Katonai",
+          "items": [
+            {
+              "title": "Elmondta Vlagyimir Putyin, mi az ukrajnai háború legfontosabb célja",
+              "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPTHhyUmdqSzN1d2Q2ajJGbzVFZUluTnJpZnFXMnRVaDBIcWNBalFwLUdnVTNsdUN2dXFyS2c0cFQyczZPbjFaSWdvY0I3b2l4VkE0ejJGdDNZVXJzLTZsa0FLXzdSSzVUelpzY3pFV3o1TXQ1UnN3Uy05NXo4azNtZ0NlbngyVWNHaGhSQkdrSmF3c2M0bzJpN1JmYW9MWEVCdzdjN0w1eERsVGpaLVp1N1NtMHjSAboBQVVfeXFMT1E3dkF0bXpkUE1fcVJGN3NXcGp4QjlXTGI1cWdLTkVSOXhfMHhldjRzemdKc1VsNUwwVG01MlhpVzQ3ZXE2V1dGQlJyZ3o1TWxmM0kyUWJadGRNS0E3Y1owbTF6WFdvdDBKWlVYTTJzWWdsYkQ3ZVRVd29sMEl1ZGhJSjNtXzNaV0o0TjFrSzF2TG5vUmg1U0ZGdnFWVDR5N0ZtTHE0VHZsSUx0RkxGaC03OHVxa2VtNUZ3?oc=5",
+              "source": "portfolio.hu",
+              "published": "2026-12-10T10:45:00+00:00",
+              "category": "Katonai"
+            }
+          ]
+        },
+        {
+          "title": "Reagált a Fidesz a párt ellen indult nyomozásra",
+          "category": "Politika",
+          "items": [
+            {
+              "title": "Reagált a Fidesz a párt ellen indult nyomozásra",
+              "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQQ1JlWHJvMElWWjlOMDJoSUJQSGJ6VmU0Zl9hOXNndnNJTUJrbVU2eDdMT0FUYlNJZXRsMWs1QVZDUVczUEdYTFZ6aE4zTkVoVEhQSmh2bjhOTlI3LXQtOVEzNFB3TllIc2VRNDhJRzBiWHdndXVGcVd0M0U4RUpBV0phaVpWcWI2LXg4NFVmTGwtaU5EU3ZaU1lQT2xrUdIBowFBVV95cUxOdE84YkhwdmRkTzhuTWF6VXdvNGxoTlVHc2t2Qm1fV3VQdkpqNzN5Tl94NUV4anJMV0pnQXQyOUZhcjl4S2ZYUzNNRmZMQU56Vy1pNVRnSnpiTmViYVdRdHJEeGFBb3RlWU9saG05YTA2QlE4ZjZNVXpnTDFNR3RSdXA2ck1ac0puUUNtUzdpWHdwMll1dlBaVkJHN0xXVVJKRl8w?oc=5",
+              "source": "portfolio.hu",
+              "published": "2026-12-10T18:58:00+00:00",
+              "category": "Politika"
+            }
+          ]
+        },
+        {
+          "title": "Kérésre sem mutattak semmilyen bizonyítékot a képviselőknek a nemzetbiztonsági ülésen + videó",
+          "category": "Politika",
+          "items": [
+            {
+              "title": "Kérésre sem mutattak semmilyen bizonyítékot a képviselőknek a nemzetbiztonsági ülésen + videó",
+              "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOcVFKSjlYb0h6b0ptTUtkZHRJa0RjYjd1MkR6dVM2TXJCOHlGdkJheGFqd0tGYW10cnJZQXgyRVFyWkNrSUI5OUxkSzJwVTFQSmtCc3c4Nnc1TGR3OC0xUUVZd0Q5UGhzYUdBSnk0Ny16YW1RT3hYVjNxR1B3VEtiU05PRGdDb0NiX2MyQnV4eWxuYzVHcnFZVWQwZm5HVUMtVGQ5Tg?oc=5",
+              "source": "magyarnemzet.hu",
+              "published": "2026-12-10T18:46:11+00:00",
+              "category": "Politika"
+            }
+          ]
+        },
+        {
+          "title": "Magyar Péter este 8-kor élő interjút ad a 444-nek a titkosszolgálati jelentésről",
+          "category": "Politika",
+          "items": [
+            {
+              "title": "Magyar Péter este 8-kor élő interjút ad a 444-nek a titkosszolgálati jelentésről",
+              "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOc05vZ3MwZ3dZcHhzSGlBZDlkRW5rQUY2UDVwOHZ0T190alNNRURCOTJiaTc0MEsxbjdGRy0yNVQ5alZyMW16S0EyaXlHMFEwdllqOEV3YXRrX0lId1BuSWliSmNCQ0g2NnBBZk9ISW9ENElPRUxXbmNkVVYzVFpJYXk2dU1XWjdHM2JnRjlqYkpBZlR3RndybFpwQQ?oc=5",
+              "source": "444.hu",
+              "published": "2026-12-10T18:36:10+00:00",
+              "category": "Politika"
+            }
+          ]
+        },
+        {
+          "title": "Megszorítást jelentett be a Tisza-kormány",
+          "category": "Politika",
+          "items": [
+            {
+              "title": "Megszorítást jelentett be a Tisza-kormány",
+              "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxNWmw2aVdXaWpFVUYzNGlTN1pielV2SW5qendNZUZfYTRDX0pqN3A3RWIyT0dWSHFUZi11aGp3UW1SZ2dJVS1ZblNIWG5aS1NJemVVUFZXM01hM2J5c1hrMUtkdloxNXY0b2VOWHpYbDI4SGM4MVMzNzc4cXV3T0tSakFtcjR1aVhM?oc=5",
+              "source": "mfor.hu",
+              "published": "2026-12-10T18:31:00+00:00",
+              "category": "Politika"
+            }
+          ]
+        },
+        {
+          "title": "Hónapokkal ezelőtt feljelentette Orbánt Fekete-Győr, most ő is felkerült a Fidesz „ÁVH-listájára”",
+          "category": "Politika",
+          "items": [
+            {
+              "title": "Hónapokkal ezelőtt feljelentette Orbánt Fekete-Győr, most ő is felkerült a Fidesz „ÁVH-listájára”",
+              "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5WQ1hwV0Q4cDQ4b0Q3QW9sVVEzMjVnRnRvT3pDOUpUNnBDbVlpZW1fd3dPLVNvRFEwdEtWdWswTHN2cFBGWVdfM2dRS0NVRmpHR2ZTTzdkS0tEM2drb0tGME9XNTRteTdZa1E3b1YyUVZSc0NRZ3d4UHQ3VWs?oc=5",
+              "source": "atv.hu",
+              "published": "2026-12-10T18:19:00+00:00",
+              "category": "Politika"
+            }
+          ]
+        },
+        {
+          "title": "Keresztbe fekszik a zuglói önkormányzat a kormány Rákosrendezőre vonatkozó elképzeléseinek",
+          "category": "Politika",
+          "items": [
+            {
+              "title": "Keresztbe fekszik a zuglói önkormányzat a kormány Rákosrendezőre vonatkozó elképzeléseinek",
+              "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOOEx5S21NejhpeWZ3N3lqYUdISVdkYkdlZjJSOVd6RHFSdklURjRReGpURzQ4WGNGMl9qbVBVVWJEUnVtVk53SlFzMDgwWi1BazlodDNrUUtnTDhrUHdXZm02NVdGNUZyZ01DdFp1dHFMQ2NBaVdqZkI1cVlCbHN2bXptMkxvR1d4aVVlSjdDN2gxc05QWjQzQkRlUjMteVR5ZkJvZmdqQlQ4YmwwN1pSaEpR?oc=5",
+              "source": "telex.hu",
+              "published": "2026-12-10T18:17:37+00:00",
+              "category": "Politika"
+            }
+          ]
+        },
+        {
+          "title": "Magyar Péter: Orbán Viktorék 1990 óta nem látott bűncselekmény-sorozatot követtek el",
+          "category": "Politika",
+          "items": [
+            {
+              "title": "Magyar Péter: Orbán Viktorék 1990 óta nem látott bűncselekmény-sorozatot követtek el",
+              "url": "https://news.google.com/rss/articles/CBMijgJBVV95cUxQWmFudjFReG9DM05tYXhCelJmSEt2b1pUY1ZBZkpEcjEycE51WGJGNmpSbE1jaFp0SXF3WkduejB4VlpxWURHNlZJRklEeXVsTm9yc3VTbXRrMWJKNUZRbkx2cnNJZkFiT1dSNzNpdTVLdEtXVUN6Vk0xN3dkenNWQVJIR0JGa2EzakktY005eW9QVFVnak9tV3BxS08tOVNncDlKZXpfX1prb05nVVlTZVo1bnByZzRocWFVYjY3WWYzd0RsdEk0QVRjUEU4cU91U1cybzV4UlpiWU53UW03dTBVZUFYNkhrSDJUb05feHJYNDBOcVRMYkZwUnEwTTF2WUtObmV2cFRhSURtLUE?oc=5",
+              "source": "444.hu",
+              "published": "2026-12-10T17:42:14+00:00",
+              "category": "Politika"
+            }
+          ]
+        },
+        {
+          "title": "Nyomozás indult a Fidesz listázó honlapja miatt",
+          "category": "Politika",
+          "items": [
+            {
+              "title": "Nyomozás indult a Fidesz listázó honlapja miatt",
+              "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxQQ3pwekxGMTBJS2Vsd0tFQkJmQlMtcTlGM3lwNURhTGZyX2YyQjhSV0cyZzdSZURCOVMwdGc4TTJuUllhSHd0N1pZeUE2WHJ4QXQxbVd1TG1ua2FpOFV4TGtNVGxqUDJaSV9YS0VvdVZHbFl4ZG93Tnd6elFCOHpWbFlrZmU0TWtXYnVV?oc=5",
+              "source": "mfor.hu",
+              "published": "2026-12-10T17:42:00+00:00",
+              "category": "Politika"
+            }
+          ]
+        },
+        {
+          "title": "Videók. Belarus szabadon enged politikai foglyokat, de emberi jogai továbbra is súlyosan sérülnek",
+          "category": "Politika",
+          "items": [
+            {
+              "title": "Videók. Belarus szabadon enged politikai foglyokat, de emberi jogai továbbra is súlyosan sérülnek",
+              "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxOMEFFTlg3YU10SUwxaE82N19DVmJ1eDVOeENVSldnTjJwQ0F3MDB0NGEyNEVFWEtQQ0pidVRvektGbUVCQmZQZEJPT0xOd3FHNkJsVFlQT0ROYUNIVFlSOUJITk50LWtxNDhxUl9zTi1TMjQtYmx1T1g4UzdqY2xwU3BQMGJfZzgwdUpSdWU2NW9HN1BnQzVqMGhtZElWYVM3OHZXc3ZqOXBEdkt6NEc0b0p6Tk5adnE0cU1MNUVwSWxJZndiaHJDcA?oc=5",
+              "source": "hu.euronews.com",
+              "published": "2026-12-10T17:40:07+00:00",
+              "category": "Politika"
+            }
+          ]
+        },
+        {
+          "title": "A tiszásoknak elegük van Magyar Péterből",
+          "category": "Politika",
+          "items": [
+            {
+              "title": "A tiszásoknak elegük van Magyar Péterből",
+              "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNY0tUNUxNMUgzSGt5QW5neUJVbkZrTUhKTWVUb3RRS2E5TDlXLW9RSkxfQUdpMFVXRmFOcWU2RUFHby1nN2lMRUFvRHJqdTFyQ01pbGtpWVV6emtYU3NrdG82TTBlS0pkTUhyT3FtRGVXVEJ3ZElrcVJ2MW8wV0dOenh1YUMwZE5reGJyTE43eUZQZzBwSUc5WmtFeTRjR3liV2c?oc=5",
+              "source": "magyarnemzet.hu",
+              "published": "2026-12-10T17:36:02+00:00",
+              "category": "Politika"
+            }
+          ]
+        },
+        {
+          "title": "A semmiből robbant a hír az ENSZ-főtitkár választásról, nem erre készült Orbán Viktor",
+          "category": "Politika",
+          "items": [
+            {
+              "title": "A semmiből robbant a hír az ENSZ-főtitkár választásról, nem erre készült Orbán Viktor",
+              "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxNN1d4TDRqZGpMenMyMnVKME5JMFRkTlR6YzQ1ZE1HMXc3dU8wQ3UzUHVJanVRUGc1ak55NXl5ZmJpZEpXMnZCLXliTFd4cWFjUElIYkdVYVpyOXJaRmdIcGhyS08zQ3hBT2ZhQmJYdFE0d3pGNF91SjRHTlpseXdFYWx1djk1N0IwVkdNTzFrN1BQZ3RVY1E?oc=5",
+              "source": "vg.hu",
+              "published": "2026-12-10T17:30:53+00:00",
+              "category": "Politika"
+            }
+          ]
+        },
+        {
+          "title": "Kiakadtak a politikusok Magyar Péter megrovásán: így reagált Toroczkai, Bóka és Rétvári",
+          "category": "Politika",
+          "items": [
+            {
+              "title": "Kiakadtak a politikusok Magyar Péter megrovásán: így reagált Toroczkai, Bóka és Rétvári",
+              "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOeUYwR3ZzRTlOZ2hGZklDWlN1WWtwbm9CTHBaM2E1VHBsTjFoSzdmSGhIaEpTWlRPOHJBTHVaeGExdnJQLXdmUW5IaXpGTFo4WVUtdlJfcHVIQVNYdnhpRUVHMVlRUjJLQVpidHRmLVFaRWlHRkxHT1U0c1FYVXlmSjFuVVBHVURrQXUtZUh1QkdONjZaNW1GbHhfcVNTMGFtcEEtRnptazFZZnRnMHhfLW1n?oc=5",
+              "source": "atv.hu",
+              "published": "2026-12-10T17:21:57+00:00",
+              "category": "Politika"
+            }
+          ]
+        },
+        {
+          "title": "Formula-1: Jonathan Wheatley az Aston Martin új csapatfőnöke",
+          "category": "Sport",
+          "items": [
+            {
+              "title": "Formula-1: Jonathan Wheatley az Aston Martin új csapatfőnöke",
+              "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxQeWtxZ1pGbjVuTHczSU9COU8wWWkyZVlaWng1R0szOEgxdHRReXQyXzdDR2dMeUVkNnlTQTRXWHZLMGxVOExvVUxVb0xUVllGSnZxVkF1Z3VaUUhnVi1TcmVJNVdORFRwM29iU0NaUEFtVnJkX2p3ZWVDN3BjZUV6OTBhVW4taDJ5LVl5S1I4YkxkT3RWeUo5RnVEeVJVSzA?oc=5",
+              "source": "nemzetisport.hu",
+              "published": "2026-12-10T18:36:53+00:00",
+              "category": "Sport"
+            }
+          ]
+        },
+        {
+          "title": "Jonathan Wheatley lett az F1-es Aston Martin új csapatfőnöke",
+          "category": "Sport",
+          "items": [
+            {
+              "title": "Jonathan Wheatley lett az F1-es Aston Martin új csapatfőnöke",
+              "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPbUhWalY3eWZMQTlqZzJUeVY5akpXVFltVUF0Vk50VTlHeTB4bDExOE5XYUNMLXFodjd3M3JGdUFCLTlQX1JMRE12ZnhhY0cydzNIR1pIbFNJWmNFX1FjQTQzd1ctSmt5MlZmc1lQZWVoWklLa2ZSNk9lR2lONzdfX2JFdU4xYmVoUjJXNjZIT1RsSDlDcnRTa1lWU1BUblhH?oc=5",
+              "source": "nemzetisport.hu",
+              "published": "2026-12-10T18:36:53+00:00",
+              "category": "Sport"
+            }
+          ]
+        },
+        {
+          "title": "Hiába a remek román kezdés, Dánia győzelemmel indította a középdöntőt a női kézilabda Eb-n",
+          "category": "Sport",
+          "items": [
+            {
+              "title": "Hiába a remek román kezdés, Dánia győzelemmel indította a középdöntőt a női kézilabda Eb-n",
+              "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxQSmN4ZFdGVXFVUTRWMW15bUJuSzJCamFUTXJxTVlybEk4YjY1Sm55RGs1dXh4eXF3NFJjbWdHaGxKQ1A2QnhuTEhTcm02SU5sUjhBRFRLXzVXOS04MENzOHJ3dVRqVlB2LUdmdEpLR1p3WTQyRGQ1WURvUVVVelcwNjlOZzdBYmlnbldpNVZmZHVUekdlRTljOW43R01QOHR1dmhUQ3hiUWZYZUlqRTVEZ1hFMUR0cWZPZ0NERWtmQ2hLblVQWTVja3dmTkoxVGh0?oc=5",
+              "source": "nemzetisport.hu",
+              "published": "2026-12-10T18:13:55+00:00",
+              "category": "Sport"
+            }
+          ]
+        },
+        {
+          "title": "Ez sima volt, Klujber Katrin vezérletével magyar győzelemmel indult a női kézi Eb középdöntője – galéria",
+          "category": "Sport",
+          "items": [
+            {
+              "title": "Ez sima volt, Klujber Katrin vezérletével magyar győzelemmel indult a női kézi Eb középdöntője – galéria",
+              "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxPcDZ4U0JxS2tYdDcxTTZmYm85b2lfY2NrQUd2QXppazdXZzZZQjlJS2ZYeEpjOWR3ZzdHT1o2LS1CRmlPdUVBSnFmWDBaZlZBSWlwdTV5ZFAya1l4WW1QajdQa3oxN2JobjkzdkhiaFN5aFVMQXFiQ1Y3T3N5Z3hFVEVJSnJBUmJ5eXpnUUpybllnbWxockpaV3BkNlZpZHJMemliaGtfTFpDUG41SW1maTRUUjROMHlEY2VxVjQwNk4tSGUtZDdSYWctX1N1dDNqeVJqaHhzNEFGUkhiRDd3SQ?oc=5",
+              "source": "nemzetisport.hu",
+              "published": "2026-12-10T18:02:03+00:00",
+              "category": "Sport"
+            }
+          ]
+        },
+        {
+          "title": "Női kézilabda Európa-bajnokság: magabiztos magyar győzelem a spanyolok ellen",
+          "category": "Sport",
+          "items": [
+            {
+              "title": "Női kézilabda Európa-bajnokság: magabiztos magyar győzelem a spanyolok ellen",
+              "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOY2xUSDlPMXBmRUIwUWpCb1FYT0N6OVY4SkVTSGJqaDJ0azE4QVZfWnZtaHZZQVhFS3E5VE96eTQ4Y1lkek85UnBkZk1MUEJQN2liM1R5R0lucEVNQ05BaFhQUlJjdUVUSzZybjVJaXNCY3VwQ3FyRmh6QTlUaUVZQmZpbl9TSkdHUDdqOXdsVjd6bzdXSUZFVXplMkEzNlVpaFpoaGxGMFhNVW9MVTRoN2lISQ?oc=5",
+              "source": "infostart.hu",
+              "published": "2026-12-10T15:32:00+00:00",
+              "category": "Sport"
+            }
+          ]
+        },
+        {
+          "title": "Horvátország–Svédország | kézilabda | női Európa-bajnokság",
+          "category": "Sport",
+          "items": [
+            {
+              "title": "Horvátország–Svédország | kézilabda | női Európa-bajnokság",
+              "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNaG5tak9TYnZIak1rbzNTZ2lQdUc1MENGVFRDdDliMXM4RF9rOTZMV1FERDd2QUlzelUxVnZXNnZFT2QwLThPbnNqdWZBUFhlenY3ajQ0eE9OU3BocTY3NXo0LUJoYU1URlVTYjI4Q0lYdzV3Y3h5ZF8zdjRncUhRR3g2U0VubHpKNjE1blpydFJCMzNCMnV0TlFhR1VKaWNn?oc=5",
+              "source": "m4sport.hu",
+              "published": "2026-12-10T15:26:25+00:00",
+              "category": "Sport"
+            }
+          ]
+        },
+        {
+          "title": "Hollandia–Franciaország | kézilabda | női Európa-bajnokság",
+          "category": "Sport",
+          "items": [
+            {
+              "title": "Hollandia–Franciaország | kézilabda | női Európa-bajnokság",
+              "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPdGwwMFF4N0g1cTR6X05uaHczdWFuVk8zNWlkUHhVWUxMdGJudVZydXVwbDBPU2JQOUpTd05qc0ZkWDQ4cEpvdUZKMDdlSjlCcWs0dkVUc0lCbzNCOW1keHNQdHdLMUNkbk1GUENJZTFUNHNYa1BEUDVhQ0dONEN3Y0toZVlGWmhxOF9RSkdON1F5bzRkZWJpdFdoTG5lZG1t?oc=5",
+              "source": "m4sport.hu",
+              "published": "2026-12-10T15:26:25+00:00",
+              "category": "Sport"
+            }
+          ]
+        },
+        {
+          "title": "Németország–Lengyelország | kézilabda | női Európa-bajnokság",
+          "category": "Sport",
+          "items": [
+            {
+              "title": "Németország–Lengyelország | kézilabda | női Európa-bajnokság",
+              "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOYmhwN1JVbzZfOVRldm9MeGFqQVVuSmFlUVlyQmFHbTZQZVZ6QVRDUFZJMVExVUdsWGRfR3dJZnI4a0F1VmNEdV9jMjZvbmZvNnduV1pWbzVSOWQwd0hWTkZybHRaV0c5anR6bXFHM0xLRlZDR3ZwMW5jQ1BpMHdLQ05LcVMyNWtFeUF0NkltdzNySVhDVmIwX0JHWndfVUFnSUkw?oc=5",
+              "source": "m4sport.hu",
+              "published": "2026-12-10T15:26:25+00:00",
+              "category": "Sport"
+            }
+          ]
+        },
+        {
+          "title": "Sport - Kiütötte Spanyolországot a magyar válogatott, parádés győzelemmel kezdte a középdöntőt",
+          "category": "Sport",
+          "items": [
+            {
+              "title": "Sport - Kiütötte Spanyolországot a magyar válogatott, parádés győzelemmel kezdte a középdöntőt",
+              "url": "https://news.google.com/rss/articles/CBMi6gFBVV95cUxNalc5WVlTMEc0emtxOXRqbE1INFA2ZGNtMUQ3SGtGNVFXRXI0cDBHUWFGZDJReGZuOUotaGt2Z29hQ3ZDc0pBcVQxTzdFV2xsNThTU2k4OTNWR2VrY3c2cG8tOEh6cU9YdWVYaFZVZ2dWZS1JVHprN19ROWV6MmZBamx0YmhJaGlDRlFVYXJMY1NtRm9WYnoteDFzZWdMYk9ObGU1SWw4elBlcm8xS0c1UFllTWNGTzB6STgydmROVDdRaGZoazU3Ry1SbE44U3A4UmFBem5sQm9BYUJuQWp6d2NqTkZNTFY2MVE?oc=5",
+              "source": "index.hu",
+              "published": "2026-12-10T15:26:00+00:00",
+              "category": "Sport"
+            }
+          ]
+        },
+        {
+          "title": "Bajnokok Ligája - Már nem ragaszkodik a Real Madrid elnöke Vinícius Júniorhoz, elengedheti a kezét",
+          "category": "Sport",
+          "items": [
+            {
+              "title": "Bajnokok Ligája - Már nem ragaszkodik a Real Madrid elnöke Vinícius Júniorhoz, elengedheti a kezét",
+              "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOclF6bUpYV1QtTEhxaXdjTTI1bE1KVWRyOE1KS290LW8zZEVTVVFrNldRTTl6dTd1TndaRVc5TWRiUWY1T1U4cGFmMkphVWlHcC1DeEdYdExadi1lVEVXUHNiSTNPZUxyQThfZUp2d2xVOXQwWXNGc25qaGstTE9zVWYzYnJ4b2JtQU1pQkZna0lJakppei1iX256eElsVy1SVzh0SXhTa3Rlazg?oc=5",
+              "source": "index.hu",
+              "published": "2026-12-10T14:29:00+00:00",
+              "category": "Sport"
+            }
+          ]
+        },
+        {
+          "title": "Váratlan összecsapás az ETO és az FTC között, közös győzelemre is van esélyük",
+          "category": "Sport",
+          "items": [
+            {
+              "title": "Váratlan összecsapás az ETO és az FTC között, közös győzelemre is van esélyük",
+              "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPbkNKYzk2QXotTFB5S1NKWVNNNFRFTDAxTXI3MDRIek9EejhoV09XRnNObkhVUEhBbjhqOTVlM285LTVlcUlDYnhNbnpsekZicDNFNm5uT1lJcXNJbHFxZzgwTG12TVpVVExpenhRYUhGSmhDVkNvOGcwQll2V1lrMmI0cURtWGd4U0ZNemdpZHM4M3c?oc=5",
+              "source": "magyarnemzet.hu",
+              "published": "2026-12-10T11:09:30+00:00",
+              "category": "Sport"
+            }
+          ]
+        },
+        {
+          "title": "Bajnokok Ligája - Haalandnak csak egyetlen jelző jutott eszébe Mbappé gólja láttán, Mourinho is lepadlózott",
+          "category": "Sport",
+          "items": [
+            {
+              "title": "Bajnokok Ligája - Haalandnak csak egyetlen jelző jutott eszébe Mbappé gólja láttán, Mourinho is lepadlózott",
+              "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxQWDY4bExrVC1ub3c5RHM4WHAxNk5WTkRYWjlYZzBVT2FBNVpIYmRncTNfXzVUa1JFNXBaaU5VckdLWDRSLTQ1LTFsSGNfbWVYOER3bXNlcWRnWm1Wb3IycjdYU0FRQXVSVXVSNUVQQmdrenNpd3h5T2dZeUFxRU9YWGVVX2hSaHd4QVNhaHVCSGkzOFdYakhRUWs5eDVDZERCT0xPRURWTUg5UXdVc0V4aF9BeUdwX3kwRURsWmZQLWNITkk?oc=5",
+              "source": "index.hu",
+              "published": "2026-12-10T06:30:00+00:00",
+              "category": "Sport"
+            }
+          ]
+        },
+        {
+          "title": "idojaras",
+          "category": "Időjárás",
+          "items": [
+            {
+              "title": "idojaras",
+              "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQNkpUOFpVdDh5ZEN1TldGdHE1emhNQXRfTmNWYXhCT3N1VW1ockpPOE1XWVhqV3UtcTNKb0hzbnp0Vk9jZFJuMzFneG1ScTVlSnp3dUhQc3d5c21STm9ZYmFyT2JCVVFybUJla3VPN29udWk2N2p5ZXFHMmpQbkhHMFUzV0s5Ylg4YjZSQnRSUQ?oc=5",
+              "source": "met.hu",
+              "published": "2026-12-10T14:56:54+00:00",
+              "category": "Időjárás"
+            }
+          ]
+        },
+        {
+          "title": "Fütyül ránk",
+          "category": "Időjárás",
+          "items": [
+            {
+              "title": "Fütyül ránk",
+              "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxOMUtOOXNNN3BHRGNOY0pmYnFzYzQ0MDR4WU9HUk1yTVdZZUgzSk5tNE9OOFZJeGRMVVVRdmRpWWNFNnNCMXBES3lnZmFYQlUtZE9Zd2lCQTRkUGlOSk02WXlyT2U4SkRTSzhjaU90eUtrUk9UVHBVeWZyd2d6SERpRW5jdmo?oc=5",
+              "source": "met.hu",
+              "published": "2026-12-10T14:11:53+00:00",
+              "category": "Időjárás"
+            }
+          ]
+        },
+        {
+          "title": "Melegfront: 10 foknál is melegebb volt Sopronban",
+          "category": "Időjárás",
+          "items": [
+            {
+              "title": "Melegfront: 10 foknál is melegebb volt Sopronban",
+              "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5UY2lUSlRESXhxUkU0clcyckpNaFVsRXpIOEozQnVIRHFTa3BHQUt0bmxOX2hzLUgtSUV2TWQ0R3RLN0hfd2pfcnN6MkcySDlkWDNnYlo4akwxTUFjWS1KMTdLTmVqRlllc3dEaDkteUVlVW1JZVdz?oc=5",
+              "source": "telex.hu",
+              "published": "2026-12-10T13:57:27+00:00",
+              "category": "Időjárás"
+            }
+          ]
+        },
+        {
+          "title": "Hőség a hűség városában: bolondozik velünk az időjárás",
+          "category": "Időjárás",
+          "items": [
+            {
+              "title": "Hőség a hűség városában: bolondozik velünk az időjárás",
+              "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQTE5Cbkg3SUpwaUdxOXNqa1JPbncxTldsTllubWY3a2oyaWhUd1lLRUJHRjltY3BFYU1OdW5lTHpBOFo2cThidkhDcVIxd0JSVHFUclRyeFFjRXpMaUJLODJlWXNFSEl0NjRYdWVWVFkwQ2NlbzBhaDNUdVdlVFc3c1pjM21RRGFYOHd4UUl2LXQ4aHEzTGE5cQ?oc=5",
+              "source": "infostart.hu",
+              "published": "2026-12-10T13:28:00+00:00",
+              "category": "Időjárás"
+            }
+          ]
+        },
+        {
+          "title": "Valódi özönvíz érkezik térségünkbe: egymást érik a frontok a következő napokban",
+          "category": "Időjárás",
+          "items": [
+            {
+              "title": "Valódi özönvíz érkezik térségünkbe: egymást érik a frontok a következő napokban",
+              "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPc0l4R0xfTzlqYXEyR3BXU3pnc3pFQmtIOG5Wd2h3Rkp4UGRyQ0FvTGdBaElNOVNhckNYUkhuLUVXVm9LTWQxSDhRWmhma3gwbmpSMUJPeGVEb3FXdllWQ09tczJYUWtEbjd6M1FZOG1fZm1jajlyMVJ5MnZTV1hpNUdDc0xtMEVYc0xWMHJpdS1OazdzQmNWOWFWTWhBeGo2Wnl6cVdTcV9WQlN4N1djTWM4OHE4aWlENXRCYmJOQUhLRzFSYXBJ0gHMAUFVX3lxTFBUTVBwV0g5Zng3RGRUT3hmcFRJcUlsZXVKWXVRVGpQTFVleWVRTHpTVTN2aFdoMEhFVXNCc3pocVU4bWxtOEpZanRDMjRVQ2J2OENJVUVUWUR0VWc4ZE1ZY0hnU1Z6TFlSTlJ6ZGVDWVlBQUxxWTMyNGNLN3dQWXVvdHdVUU9ZYXNDSjNfM3hMSENTXzVDdXJLODRBYzlQdXcxcGZYaE9zbk14X0Z0M09EWW1sWnh3Q1BFZlJxS3BWeDl2cWdCUTVQaURKXw?oc=5",
+              "source": "portfolio.hu",
+              "published": "2026-12-10T12:46:00+00:00",
+              "category": "Időjárás"
+            }
+          ]
+        },
+        {
+          "title": "Megjelent az IDŐJÁRÁS folyóirat legújabb száma (VOL. 130 * NO. 4)",
+          "category": "Időjárás",
+          "items": [
+            {
+              "title": "Megjelent az IDŐJÁRÁS folyóirat legújabb száma (VOL. 130 * NO. 4)",
+              "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOTEdQSHBZZ180TGlFQ3g2ZV9CQTBQcHRBTG1MZ05pSnd0QWljZUZ2c2t0b01kVzZjSHhEQy1IbmlmOVVQMy1hMXVXWkd1bGF6MXdkOUo0ZG1JWnlIMUF5SDc1bzZpSFcyMU82a0dfUmVFcC1fWnpLVlhpdG5TWWY0R3JBbEVEOXBYdmZ6Z1JqU2xKME5Lc2NTOXVuVmxXc1BZamQydlpnZFZQbG94QkEwOGV0cnRFY2JRcUU0?oc=5",
+              "source": "met.hu",
+              "published": "2026-12-10T11:00:56+00:00",
+              "category": "Időjárás"
+            }
+          ]
+        },
+        {
+          "title": "Csütörtöki friss hírek, forgalom, időjárás – Reggeli pakk",
+          "category": "Időjárás",
+          "items": [
+            {
+              "title": "Csütörtöki friss hírek, forgalom, időjárás – Reggeli pakk",
+              "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQbkpEM0I5TlBjZklFcllobmJDNkF5R3EtdC1Bc0FqRUhKcTBjQm1YeFpvTkh1WHBlXy1qbG9yVnlhVkNiMjBhZ3RYS00tMkpWY2VWaHlyYTR1aWIwR1oxbUdUWGszVWFWNDdaSDRqNzR4MGhYbjlCT0FYYjF0dTJEUjU2bWctdzN3ZC1kM2dJUDBteHBkSHc?oc=5",
+              "source": "24.hu",
+              "published": "2026-12-10T06:18:00+00:00",
+              "category": "Időjárás"
+            }
+          ]
+        },
+        {
+          "title": "Belföld - Havazás és ónos eső is érkezik csütörtökön, több megyére figyelmeztetést adtak ki",
+          "category": "Időjárás",
+          "items": [
+            {
+              "title": "Belföld - Havazás és ónos eső is érkezik csütörtökön, több megyére figyelmeztetést adtak ki",
+              "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQZDloQ0VuQWM2NWhYMEY5ZHN2VXBwX01oNDd4ZUhZUkhMeWk2VXEyTzdJb0c3aHJZSl96TFBhTVBQLUFNOHV6WGZXTVg2TG92QzNnbVRBcnZOQ19fUEx4VEUydWRPczV6Ty1CamRzVkY1d3p3NE9BQUNfVjIxdFcwaXBpMmNRVUlxVzNIelFhcTJuYkFvWHc?oc=5",
+              "source": "index.hu",
+              "published": "2026-12-10T05:04:00+00:00",
               "category": "Időjárás"
             }
           ]
