@@ -446,16 +446,21 @@ def collect_ted(now, region, countries, buyer_filter=None):
     return sorted(rows.values(), key=lambda row: row["deadline"])
 
 
-def safely_collect(source, read):
+def safely_collect(source, read, diagnostics=None):
     try:
         rows = read()
         print(f"{source}: {len(rows)} tétel")
         return rows
     except (OSError, ValueError, TypeError, KeyError) as error:
-        error_body = ""
         if isinstance(error, urllib.error.HTTPError):
-            error_body = " " + error.read(400).decode("utf-8", errors="replace")
-        print(f"{source}: {error}{error_body}")
+            detail = f"HTTP {error.code}"
+        elif isinstance(error, (TimeoutError, urllib.error.URLError, ConnectionError)):
+            detail = "Kapcsolati hiba vagy időtúllépés"
+        else:
+            detail = "Adatfeldolgozási hiba: " + type(error).__name__
+        if diagnostics is not None:
+            diagnostics[source] = detail
+        print(f"{source}: {detail}")
         return None
 
 
@@ -476,14 +481,19 @@ def main():
         ("ted-eu", lambda: collect_ted(now, "EU", EU_COUNTRIES)),
         ("ted-at", lambda: collect_ted(now, "EU", "AUT")),
     ]
+    diagnostics = {}
     with ThreadPoolExecutor(max_workers=len(sources)) as pool:
-        jobs = {source: pool.submit(safely_collect, source, read) for source, read in sources}
+        jobs = {source: pool.submit(safely_collect, source, read, diagnostics) for source, read in sources}
         for source, job in jobs.items():
             rows = job.result()
             entry = data.setdefault(source, {})
             entry.update(available=rows is not None, checked=now.isoformat(timespec="seconds"))
             if rows is not None:
-                entry.update(updated=entry["checked"], items=rows)
+                entry.update(updated=entry["checked"], items=rows, consecutiveFailures=0)
+                entry.pop("lastError", None)
+            else:
+                entry["lastError"] = diagnostics.get(source, "Ismeretlen hiba")
+                entry["consecutiveFailures"] = int(entry.get("consecutiveFailures", 0)) + 1
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     tmp.replace(path)
