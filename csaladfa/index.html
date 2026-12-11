@@ -1209,4 +1209,127 @@ if(id==='fgPlay'){slideTimer?stop():start()}
 document.addEventListener('change',e=>{if(e.target.id==='fgSelect'){selectedGroup=e.target.value;update()}if(e.target.matches('[data-fg-photo]')&&selectedGroup){const p=(D.album||[]).find(p=>p.id===e.target.dataset.fgPhoto);if(!p)return;p.groups=unique(e.target.checked?[...(p.groups||[]),selectedGroup]:(p.groups||[]).filter(x=>x!==selectedGroup));save();}});
 document.addEventListener('keydown',e=>{if(!document.getElementById('fgViewer')?.classList.contains('show'))return;if(e.key==='Escape'){stop();document.getElementById('fgViewer').classList.remove('show')}if(e.key==='ArrowRight'){slideIndex++;viewer()}if(e.key==='ArrowLeft'){slideIndex--;viewer()}});
 })();
-</script></body></html>
+</script>
+<style id="black-gold-theme">
+@media screen {
+  :root {
+    color-scheme: dark;
+    --ink: #f4ead8;
+    --paper: #11100f;
+    --line: #665333;
+    --muted: #c6b89f;
+    --green: #211b13;
+    --gold: #e6bd65;
+    --gold-light: #f6d991;
+    --surface: #1c1915;
+    --raised: #292218;
+    --accent-surface: #3a2c17;
+  }
+
+  header, nav, .backbar, .tree-tools { background: #181510; }
+  header { color: var(--ink); border-bottom-color: var(--line); }
+  h1, h2, h3, a, .card .years, .favorites-family strong { color: var(--gold-light); }
+  header p, .badge-count, #saveState, .backbar span, .recent-family small,
+  .partnercaption, .kinship-badge > span, .kinship-badge > small, body .residence-help {
+    color: var(--muted);
+  }
+
+  button, .filelabel, header button,
+  #familyViewTools > summary, #moreFamily > summary, .person-actions > summary,
+  #relationNoteEditor > summary {
+    background: var(--raised);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+
+  button:hover, .filelabel:hover { background: var(--accent-surface); }
+  nav button.active, button.primary, #saveFamily, body .location-pills button.selected,
+  #creativeDialog .primaryedit {
+    background: var(--gold);
+    color: #171107;
+    border-color: var(--gold);
+  }
+  nav button.active:hover, button.primary:hover, #saveFamily:hover,
+  #creativeDialog .primaryedit:hover { background: var(--gold-light); }
+  #moreFamily.has-active-view > summary {
+    background: var(--accent-surface);
+    color: var(--gold-light);
+    border-color: var(--gold);
+  }
+  :focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }
+
+  input, select, textarea {
+    background: #151311;
+    color: var(--ink);
+    border-color: var(--line);
+    accent-color: var(--gold);
+  }
+  input::placeholder, textarea::placeholder { color: var(--muted); }
+  .picktile input[type="checkbox"], #cropSize { accent-color: var(--gold); }
+  .panel, .card, .albumgrid figure, body .residence-row, body .face-review-card,
+  .mergecolumns section, .source, #moreFamily .extra-views {
+    background: var(--surface);
+    border-color: var(--line);
+  }
+  .avatar, .pill, .relchip, body .residence-tag, .picktile, .picktile img,
+  .albumgrid img, .photoopen, .searchimage, #cropPreview,
+  body .face-review-card img, body .face-reference img {
+    background: var(--raised);
+    color: var(--ink);
+  }
+  .picktile:has(input:checked), .rootrow .card, .favorites-family {
+    background: var(--accent-surface);
+    border-color: var(--gold);
+  }
+  .photoopen span { background: #19150fee; color: var(--gold-light); }
+
+  dialog, #cropDialog, #cropDialog .bar:last-child, body #creativeDialog,
+  body #faceMarkDialog, body #faceReviewDialog, body #familyGroupsPanel {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  dialog::backdrop { background: #000b; }
+  #cropDialog { box-shadow: 0 0 0 100vmax #000c, 0 20px 80px #0009; }
+  #cropCanvas, #viewerScroll, body #creativeDialog canvas { background: #10100f; }
+  body #faceMarkCanvas .face-pin { background: #211b13e8; color: var(--gold-light); border-color: var(--gold); }
+
+  #status, .warn, #cropSaveFeedback {
+    background: var(--accent-surface);
+    color: var(--gold-light);
+  }
+  #cropSaveFeedback { background: var(--accent-surface) !important; }
+  #saveState.needs-save { color: var(--gold-light); }
+  .danger, .danger:hover { background: #3a211a; color: #ffc2b0; border-color: #ae6957; }
+  #deletePersonError, #mergeStatus, .photoerror { color: #ffc2b0; }
+
+  .graphviewport, #ancestorViewport { background: #13110e; }
+  .connector, .ancnode > .ancparents, .childgroup, #tree .empty { border-color: #9c7840; }
+
+  .branch-paternal > .ancself > .card, .paternal-key {
+    background: #332715;
+    color: var(--gold-light);
+    border-color: #e6bd65;
+  }
+  .branch-maternal > .ancself > .card, .maternal-key {
+    background: #262019;
+    color: var(--ink);
+    border-color: #b58c52;
+  }
+  .branch-paternal > .connector, .branch-paternal > .ancparents { border-color: #e6bd65; }
+  .branch-maternal > .connector, .branch-maternal > .ancparents { border-color: #b58c52; }
+  .kinship-badge, .recent-family { background: var(--raised); border-color: var(--line); }
+  .favorites-family { background: var(--accent-surface); border-color: var(--gold); }
+
+  #graphCanvas path[stroke="#a8b9a3"] { stroke: #a58148; }
+  #graphCanvas path[stroke="#b28b58"] { stroke: var(--gold); }
+  #graphCanvas [data-graph-person] rect { fill: var(--surface); stroke: #a78449; }
+  #graphCanvas [data-graph-person] rect[fill="#d9e9cf"],
+  #graphCanvas [data-graph-person] rect[fill="#fff0ae"] { fill: var(--accent-surface); stroke: var(--gold); }
+  #graphCanvas [data-graph-person] text[font-weight] { fill: var(--gold-light); }
+  #graphCanvas [data-graph-person] text { fill: var(--muted); }
+  #graphCanvas [data-collapse] circle { fill: var(--gold); }
+  #graphCanvas [data-collapse] text { fill: #171107; }
+}
+</style>
+</body></html>
