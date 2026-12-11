@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Okmányok, fizetnivalók, családi időpontok és garanciák egy helyen.">
   <meta name="theme-color" content="#183c32">
-  <title>Ne felejtsd el! · Gyuszi App Center</title>
+  <title>Iratok és teendők · Gyuszi App Center</title>
   <style>
     :root {
       color-scheme: light; font: 100%/1.5 system-ui, sans-serif;
@@ -50,7 +50,7 @@
     dd { margin: 2px 0 0; font-weight: 700; }
     .pay-panel .actions { margin-top: 6px; }
     .list-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-    .filter-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-block: 8px 11px; }
+    .filter-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-block: 8px 11px; }
     .filter-bar button { min-height: 58px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: #fff; padding: 5px; }
     .filter-bar strong { display: block; font-size: 1.2rem; }
     .filter-bar span { display: block; font-size: .83rem; }
@@ -95,11 +95,17 @@
     .files-list .actions { margin: 0; }
     #file-preview { display: block; max-width: 100%; max-height: 50vh; margin: 8px auto; object-fit: contain; }
     .privacy { color: var(--muted); font-size: .88rem; margin-top: 14px; }
+    .steps { list-style: none; padding: 0; margin: 6px 0; }
+    .steps li { display: flex; gap: 6px; align-items: center; padding-block: 4px; }
+    .steps input[type=checkbox] { width: 1.1rem; min-width: 1.1rem; height: 1.1rem; min-height: 1.1rem; accent-color: var(--green); }
+    .steps label { display: flex; gap: 6px; align-items: center; }
+    .steps .step-name { flex: 1; min-width: 0; min-height: 44px; border: 1px solid #aebcb1; border-radius: 8px; padding: 6px 8px; }
     @media (max-width: 550px) {
       .wrap { width: calc(100% - 22px); }
       .row { grid-template-columns: 60px minmax(0, 1fr); column-gap: 8px; }
       .date-tile { padding-inline: 2px; }
       .filter-bar button { min-height: 64px; }
+      .filter-bar { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
       .row .actions { gap: 4px; }
     }
     @media (max-width: 365px) {
@@ -111,8 +117,8 @@
   <header class="masthead">
     <div class="wrap">
       <a class="brand" href="../">GYUSZI APP CENTER</a>
-      <h1>Ne felejtsd el!</h1>
-      <p class="intro">Fizetnivalók, okmányok, időpontok és garanciák.</p>
+      <h1>Iratok és teendők</h1>
+      <p class="intro">Személyes iratok, emlékeztetők, határidők és időpontok.</p>
     </div>
   </header>
   <main class="wrap">
@@ -142,10 +148,12 @@
         <button type="button" data-status="open" aria-pressed="true"><strong id="open-count">0</strong><span>Aktuális</span></button>
         <button type="button" data-status="late" class="late" aria-pressed="false"><strong id="late-count">0</strong><span>Lejárt</span></button>
         <button type="button" data-status="near" aria-pressed="false"><strong id="near-count">0</strong><span>7 napon belül</span></button>
+        <button type="button" data-status="snoozed" aria-pressed="false"><strong id="snoozed-count">0</strong><span>Elhalasztva</span></button>
         <button type="button" data-status="done" aria-pressed="false"><strong id="done-count">0</strong><span>Elintézve</span></button>
       </div>
       <div class="fields">
         <label class="field">Csoport <select id="category-filter"><option value="">Minden csoport</option><option value="payments">Fizetnivalók</option></select></label>
+        <label class="field">Ki intézi? <select id="person-filter"><option value="">Minden személy</option></select></label>
         <label class="field">Keresés <input type="search" id="search" placeholder="Pl. műszaki vizsga"></label>
       </div>
       <ul class="rows" id="reminder-list"></ul>
@@ -160,6 +168,8 @@
       <div class="fields">
         <label class="field wide">Típus <select id="type-select" name="type" required></select></label>
         <label class="field wide">Megnevezés <input id="title-input" name="title" maxlength="105" required></label>
+        <label class="field wide">Ki intézi? <input id="assignee-input" name="assignee" maxlength="80" list="person-options" placeholder="Válassz vagy írj be egy nevet"></label>
+        <datalist id="person-options"></datalist>
         <label class="field"><span id="due-label">Határidő vagy időpont</span><input id="due-input" name="due" type="date" min="0001-01-01" max="9999-12-31" required></label>
         <label class="field">Óra és perc <input id="time-input" name="time" type="time"></label>
         <label class="field">Ismétlés
@@ -177,6 +187,11 @@
         </label>
         <label class="field wide">Megjegyzés <textarea id="notes-input" name="notes" maxlength="800" placeholder="Pl. mit vigyél magaddal"></textarea></label>
       </div>
+      <section class="dialog-box" aria-labelledby="steps-title">
+        <h3 id="steps-title">Teendőlista</h3>
+        <ul id="edit-steps" class="steps"></ul>
+        <button class="button secondary" type="button" id="add-step">Lépés hozzáadása</button>
+      </section>
       <section class="dialog-box" id="warranty-box" aria-label="Garancia" hidden>
         <div class="fields">
           <label class="field">Vásárlás napja <input id="purchase-input" type="date" min="0001-01-01" max="9999-12-31"></label>
@@ -196,6 +211,22 @@
         <button class="button text remove" type="button" id="delete-reminder" hidden>Törlés</button>
       </div>
       <p id="edit-message" class="subtle" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="snooze-dialog" aria-labelledby="snooze-title">
+    <form id="snooze-form">
+      <div class="dialog-head">
+        <h2 id="snooze-title">Emlékeztess később</h2>
+        <button type="button" class="button secondary" id="close-snooze">Mégse</button>
+      </div>
+      <div class="fields">
+        <label class="field">Emlékeztető napja <input id="snooze-date" type="date" max="9999-12-31" required></label>
+        <label class="field">Óra és perc <input id="snooze-time" type="time" required></label>
+      </div>
+      <p class="subtle">Az eredeti határidő megmarad. A választott időpontban a teendő visszakerül az aktuálisak közé.</p>
+      <p id="snooze-message" class="subtle" role="status"></p>
+      <div class="actions"><button class="button" type="submit">Halasztás mentése</button></div>
     </form>
   </dialog>
 
@@ -291,6 +322,9 @@
   const dueInput = byId('due-input');
   const filesInput = byId('file-input');
   let editing = null;
+  let snoozing = null;
+  let snoozeTimer;
+  let draftSteps = [];
   let previousType = 'other';
   let stagedFiles = [];
   let draftFiles = [];
@@ -395,10 +429,15 @@
   }
 
   function commit(message) {
-    let saved = true;
-    try { localStorage.setItem(key, JSON.stringify(state)); } catch { saved = false; }
+    const saved = storeState();
     render();
     announce(saved ? message : 'A böngésző nem engedte a tartós mentést. Az adatok most a megnyitott oldalon látszanak.');
+    return saved;
+  }
+
+  function storeState() {
+    let saved = true;
+    try { localStorage.setItem(key, JSON.stringify(state)); } catch { saved = false; }
     return saved;
   }
 
@@ -459,27 +498,137 @@
     return text.toLocaleLowerCase('hu-HU').normalize('NFD').replace(/\p{Diacritic}/gu, '');
   }
 
+  function personKey(name) {
+    return name ? 'person:' + name.toLocaleLowerCase('hu-HU').normalize('NFC') : 'unassigned';
+  }
+
+  function fillPeople() {
+    const people = new Map(['Gyuszi', 'Kriszti', 'Mama', ...state.items.map(item => item.assignee)]
+      .filter(Boolean).map(name => [personKey(name), name]));
+    const select = byId('person-filter');
+    const previous = select.value;
+    select.replaceChildren(new Option('Minden személy', ''), new Option('Nincs kijelölve', 'unassigned'),
+      ...Array.from(people, ([id, name]) => new Option(name, id)));
+    select.value = [...select.options].some(option => option.value === previous) ? previous : '';
+    byId('person-options').replaceChildren(...Array.from(people.values(), name => new Option(name, name)));
+  }
+
+  function deferred(item) {
+    return !item.done && Date.parse(item.snoozedUntil) > Date.now();
+  }
+
+  function timeString(date) {
+    return String(date.getHours()).padStart(2, '0') + ':' + String(date.getMinutes()).padStart(2, '0');
+  }
+
+  function scheduleSnoozes() {
+    clearTimeout(snoozeTimer);
+    const next = state.items.filter(deferred).map(item => Date.parse(item.snoozedUntil));
+    if (next.length) snoozeTimer = setTimeout(checkSnoozes, Math.min(2147483647, Math.min(...next) - Date.now() + 50));
+  }
+
+  function checkSnoozes() {
+    const ready = state.items.filter(item => !item.done && item.snoozedUntil && !deferred(item));
+    if (!ready.length) {
+      render();
+      return;
+    }
+    for (const item of ready) item.snoozedUntil = '';
+    if (filter === 'snoozed' && !state.items.some(deferred)) filter = 'open';
+    commit(ready.length === 1 ? 'Újra aktuális: ' + ready[0].title : ready.length + ' elhalasztott emlékeztető újra aktuális.');
+  }
+
+  function openSnooze(item) {
+    snoozing = item.id;
+    const date = deferred(item) ? new Date(item.snoozedUntil) : null;
+    byId('snooze-date').min = today();
+    byId('snooze-date').value = date ? dateString(date) : shiftDays(today(), 1);
+    byId('snooze-time').value = date ? timeString(date) : '09:00';
+    byId('snooze-message').textContent = '';
+    byId('snooze-dialog').showModal();
+  }
+
+  function saveSnooze(event) {
+    event.preventDefault();
+    const item = state.items.find(value => value.id === snoozing && !value.done);
+    if (!item) return;
+    const date = new Date(byId('snooze-date').value + 'T' + byId('snooze-time').value);
+    if (!Number.isFinite(+date) || +date <= Date.now()) {
+      byId('snooze-message').textContent = 'Válassz egy későbbi időpontot.';
+      return;
+    }
+    item.snoozedUntil = date.toISOString();
+    byId('snooze-dialog').close();
+    filter = 'snoozed';
+    commit('Az emlékeztető elhalasztva. Az eredeti határidő megmaradt.');
+  }
+
+  function clearSnooze(item) {
+    item.snoozedUntil = '';
+    filter = 'open';
+    commit('Újra aktuális: ' + item.title);
+  }
+
+  function exportSnooze(item) {
+    const date = new Date(item.snoozedUntil);
+    const reminder = { ...item, id: item.id + '-later-' + +date,
+      due: dateString(date), time: timeString(date), repeat: 'once', alert: 'now',
+      title: 'Újra aktuális: ' + item.title, notes: '' };
+    downloadBlob(new Blob([calendarFile(reminder)], { type: 'text/calendar;charset=utf-8' }), 'halasztott-emlekezteto.ics');
+    announce('A halasztott jelzést hozzáadhatod a telefonod naptárához.');
+  }
+
+  function renderStepProgress(item) {
+    const steps = item.steps ?? [];
+    const section = el('details');
+    section.append(el('summary', 'Teendők: ' + steps.filter(step => step.done).length + '/' + steps.length, 'subtle'));
+    const list = el('ul', '', 'steps');
+    for (const step of steps) {
+      const row = el('li');
+      const label = el('label');
+      const checkbox = el('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = step.done;
+      checkbox.disabled = item.done;
+      checkbox.addEventListener('change', () => {
+        step.done = checkbox.checked;
+        section.firstElementChild.textContent = 'Teendők: ' + steps.filter(value => value.done).length + '/' + steps.length;
+        if (!storeState()) announce('A böngésző nem engedte elmenteni a teendő állapotát.');
+      });
+      label.append(checkbox, el('span', step.label));
+      row.append(label);
+      list.append(row);
+    }
+    section.append(list);
+    return section;
+  }
+
   function render() {
     const sorted = [...state.items].sort(sortByDue);
-    const open = sorted.filter(({ done }) => !done);
+    fillPeople();
+    const person = byId('person-filter').value;
+    const scoped = person ? sorted.filter(item => personKey(item.assignee) === person) : sorted;
+    const open = scoped.filter(item => !item.done && !deferred(item));
     const late = open.filter(({ due }) => daysBetween(due) < 0);
     const near = open.filter(({ due }) => daysBetween(due) >= 0 && daysBetween(due) <= 7);
-    const done = sorted.filter((item) => item.done);
-    const views = { open, late, near, done };
+    const snoozed = scoped.filter(deferred).sort((a, b) => a.snoozedUntil.localeCompare(b.snoozedUntil));
+    const done = scoped.filter((item) => item.done);
+    const views = { open, late, near, snoozed, done };
     byId('samples').hidden = !state.samplePayday && !state.items.some(({ sample }) => sample);
     for (const [view, items] of Object.entries(views)) byId(view + '-count').textContent = items.length;
     for (const button of statusButtons) button.setAttribute('aria-pressed', String(button.dataset.status === filter));
-    renderPayment(open);
+    renderPayment(sorted.filter(item => !item.done));
 
     const group = byId('category-filter').value;
     const query = searchable(byId('search').value.trim());
     const items = views[filter].filter((item) => {
       const template = types.get(item.type) ?? types.get('other');
       return (!group || (group === 'payments' ? isPayment(item.type) : template[0] === group))
-        && searchable([item.title, template[1], item.notes].join(' ')).includes(query);
+        && searchable([item.title, template[1], item.notes, item.assignee, ...(item.steps ?? []).map(step => step.label)].join(' ')).includes(query);
     });
     list.replaceChildren(...items.map(reminderRow));
     byId('empty-list').hidden = items.length > 0;
+    scheduleSnoozes();
   }
 
   function reminderRow(item) {
@@ -494,11 +643,13 @@
     const meta = el('p', '', 'meta');
     meta.append(el('span', groups.get(template[0])), el('span', status.text, 'pill ' + status.className));
     if (item.time) meta.append(el('span', item.time));
+    if (item.assignee) meta.append(el('span', item.assignee, 'pill'));
     if (item.repeat !== 'once') meta.append(el('span', repeats.get(item.repeat)?.[0] ?? ''));
     main.append(el('h3', item.title), meta);
     if (item.lastDone && !item.done) main.append(el('p', 'Legutóbb elintézve: ' + presentDate(item.lastDone), 'subtle'));
     if (isPayment(item.type) && describePayday(item)) main.append(el('p', describePayday(item), 'subtle'));
     if (item.notes) main.append(el('p', item.notes, 'subtle'));
+    if (item.steps?.length) main.append(renderStepProgress(item));
     const buttons = el('div', '', 'actions');
     const finish = action(item.done ? 'Újra aktuális' : isPayment(item.type) ? 'Befizettem' : 'Elintéztem',
       'button secondary', () => completeReminder(item));
@@ -510,6 +661,15 @@
       const calendar = action('Naptárba', 'button text', () => openCalendar(item));
       calendar.setAttribute('aria-label', 'Naptárba: ' + item.title);
       buttons.append(calendar);
+      const later = action(deferred(item) ? 'Halasztás módosítása' : 'Emlékeztess később', 'button text', () => openSnooze(item));
+      later.setAttribute('aria-label', later.textContent + ': ' + item.title);
+      buttons.append(later);
+      if (deferred(item)) {
+        const date = new Date(item.snoozedUntil);
+        main.append(el('p', 'Újra előkerül ' + presentDate(dateString(date)) + ' · ' + timeString(date), 'subtle'));
+        buttons.append(action('Most mutasd', 'button text', () => clearSnooze(item)),
+          action('Halasztott jelzés a naptárba', 'button text', () => exportSnooze(item)));
+      }
     }
     if (item.files?.length) {
       const attached = action('Csatolmányok (' + item.files.length + ')', 'button text', () => showFiles(item));
@@ -522,6 +682,7 @@
   }
 
   function completeReminder(item) {
+    item.snoozedUntil = '';
     if (item.done) {
       item.done = false;
       item.lastDone = '';
@@ -531,6 +692,7 @@
       const next = advanceDate(item.due, item.repeat, item.anchor);
       if (next !== item.due && next.length === 10) {
         item.due = next;
+        for (const step of item.steps ?? []) step.done = false;
         commit('Következő határidő: ' + presentDate(next));
       } else {
         item.done = true;
@@ -562,12 +724,40 @@
     byId('warranty-box').hidden = type !== 'warranty';
   }
 
+  function renderEditorSteps() {
+    const rows = draftSteps.map((step, index) => {
+      const row = el('li');
+      const checked = el('input');
+      checked.type = 'checkbox';
+      checked.checked = step.done;
+      checked.setAttribute('aria-label', (index + 1) + '. lépés elintézve');
+      checked.addEventListener('change', () => { step.done = checked.checked; });
+      const label = el('input', '', 'step-name');
+      label.value = step.label;
+      label.maxLength = 120;
+      label.setAttribute('aria-label', (index + 1) + '. lépés neve');
+      label.addEventListener('input', () => { step.label = label.value; });
+      row.append(checked, label, action('Törlés', 'button text remove', () => {
+        draftSteps = draftSteps.filter(value => value.id !== step.id);
+        renderEditorSteps();
+        byId('add-step').focus();
+      }));
+      return row;
+    });
+    byId('edit-steps').replaceChildren(...rows);
+    byId('add-step').disabled = draftSteps.length >= 30;
+  }
+
   function openEditor(item = null, initialType = 'other') {
     editing = item;
     previousType = item?.type ?? initialType;
     typeSelect.value = previousType;
     titleInput.value = item?.title ?? types.get(previousType)?.[2] ?? '';
     titleInput.setCustomValidity('');
+    const person = byId('person-filter').selectedOptions[0];
+    byId('assignee-input').value = item?.assignee ?? (person?.value.startsWith('person:') ? person.textContent : '');
+    draftSteps = (item?.steps ?? []).map(step => ({ ...step }));
+    renderEditorSteps();
     dueInput.value = item?.due ?? today();
     byId('time-input').value = item?.time ?? '';
     byId('repeat-select').value = item?.repeat ?? types.get(previousType)?.[3] ?? 'once';
@@ -694,6 +884,7 @@
     const existing = editing;
     const retainedFiles = [...draftFiles];
     const addedFiles = [...stagedFiles];
+    const steps = draftSteps.map(step => ({ ...step, label: step.label.trim() })).filter(step => step.label);
     const purchase = byId('purchase-input').value;
     const months = byId('months-input').valueAsNumber || null;
     saveButton.disabled = true;
@@ -707,6 +898,7 @@
         id: existing?.id ?? newId(), title, type, due, time: data.get('time'), repeat,
         anchor: existing?.due === due && existing.repeat === repeat ? existing.anchor : anchorFor(due),
         alert: data.get('alert'), notes: data.get('notes').trim(),
+        assignee: data.get('assignee').trim(), steps, snoozedUntil: existing?.snoozedUntil ?? '',
         purchase: type === 'warranty' ? purchase : '',
         months: type === 'warranty' ? months : null,
         done: existing?.done ?? false, lastDone: existing?.lastDone ?? '', sample: false,
@@ -715,7 +907,7 @@
       const removed = (existing?.files ?? []).filter(({ id }) => !retainedFiles.some((file) => file.id === id));
       state.items = state.items.filter(({ id }) => id !== item.id);
       state.items.push(item);
-      if (filter !== 'done') filter = 'open';
+      if (filter !== 'done') filter = deferred(item) ? 'snoozed' : 'open';
       editDialog.close();
       if (commit('Emlékeztető mentve.')) removeFiles(removed);
     } catch {
@@ -840,10 +1032,10 @@
     const repeat = calendarRepeat(item);
     const trigger = alarms.get(item.alert);
     const lines = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gyuszi App Center//Ne felejtsd el//HU', 'CALSCALE:GREGORIAN',
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gyuszi App Center//Iratok és teendők//HU', 'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT', 'UID:' + item.id + '@gyuszibocfoldi-hue.github.io', 'DTSTAMP:' + compactUtc(stamp),
       'DTSTART:' + dateTime, 'DURATION:PT30M', 'SUMMARY:' + icsText(item.title),
-      'DESCRIPTION:' + icsText(item.notes || 'Emlékeztető a Ne felejtsd el! alkalmazásból.'),
+      'DESCRIPTION:' + icsText(item.notes || 'Emlékeztető az Iratok és teendők alkalmazásból.'),
     ];
     if (repeat) lines.push('RRULE:' + repeat);
     if (trigger) lines.push('BEGIN:VALARM', 'TRIGGER:' + trigger, 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText(item.title), 'END:VALARM');
@@ -879,6 +1071,13 @@
   }
 
   form.addEventListener('submit', saveReminder);
+  byId('add-step').addEventListener('click', () => {
+    draftSteps.push({ id: newId(), label: '', done: false });
+    renderEditorSteps();
+    byId('edit-steps').lastElementChild.querySelector('.step-name').focus();
+  });
+  byId('snooze-form').addEventListener('submit', saveSnooze);
+  byId('close-snooze').addEventListener('click', () => byId('snooze-dialog').close());
   titleInput.addEventListener('input', () => titleInput.setCustomValidity(''));
   byId('close-edit').addEventListener('click', () => {
     if (!byId('save-reminder').disabled) editDialog.close();
@@ -907,6 +1106,7 @@
     button.addEventListener('click', () => { filter = button.dataset.status; render(); });
   }
   byId('category-filter').addEventListener('change', render);
+  byId('person-filter').addEventListener('change', render);
   byId('search').addEventListener('input', render);
   byId('filter-payments').addEventListener('click', () => {
     filter = 'open';
@@ -943,9 +1143,10 @@
     byId('emlekeztetok').scrollIntoView();
   });
   window.addEventListener('hashchange', applyWarrantyFilter);
-  window.addEventListener('focus', render);
+  window.addEventListener('focus', checkSnoozes);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkSnoozes(); });
   fillOptions();
-  render();
+  checkSnoozes();
   applyWarrantyFilter();
   </script>
 </body>
