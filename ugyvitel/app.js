@@ -12,6 +12,13 @@ const kinds = {work:'Munkaidő', material:'Anyag', travel:'Utazás', sub:'Alvál
 const titles = {jobs:'Munkák', customers:'Ügyfelek', quoteTool:'Ajánlat és Munkalap', quotes:'Mentett ajánlatok', payments:'Kintlévőségek', ideas:'Üzleti Ötlettár', backup:'Adatmentés'};
 const tools = {quoteTool:'./ajanlat.html', ideas:'./otlettar.html'};
 const views = {jobs:'munkak', customers:'ugyfelek', quoteTool:'ajanlat', quotes:'mentett-ajanlatok', payments:'penzugyek', ideas:'otlettar', backup:'adatmentes'};
+const marketingTab = $('main-nav').querySelector('[data-view="marketing"]');
+if (marketingTab && $('marketing-frame')) {
+  titles.marketing = 'Marketing és reklám';
+  tools.marketing = './marketing.html';
+  views.marketing = 'marketing';
+  marketingTab.hidden = false;
+}
 const currencies = ['HUF', 'EUR'];
 const moneyFormats = Object.fromEntries(currencies.map(currency => [currency, new Intl.NumberFormat('hu-HU', {
   style:'currency', currency, minimumFractionDigits:currency === 'HUF' ? 0 : 2, maximumFractionDigits:currency === 'HUF' ? 0 : 2
@@ -610,3 +617,4 @@ selectOptions($('job-stage'), Object.entries(stages));
 selectOptions($('stage-filter'), [['', 'Minden állapot'], ...Object.entries(stages)]);
 $('finance-month').value = today().slice(0, 7);
 route();
+
