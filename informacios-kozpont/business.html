@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gyuszi Üzleti Figyelő</title>
+  <style>
+    :root { color-scheme: light; font: 18px/1.5 system-ui,sans-serif; color: #202820; background: #f4f3ed; --green: #254c39; --line: #cbd4c9; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+    a { color: #1b583e; text-underline-offset: .15em; }
+    :focus-visible { outline: 3px solid #a45915; outline-offset: 3px; }
+    main { max-width: 70rem; margin: auto; padding: 1.25rem clamp(1rem, 4vw, 3rem) 3rem; }
+    h1, h2, h3 { line-height: 1.2; }
+    h1 { margin: .65rem 0 .35rem; font-size: clamp(2rem, 5.2vw, 3.3rem); color: #203e2e; }
+    h2 { margin: 0 0 .7rem; font-size: 1.55rem; }
+    h3 { margin: 0 0 .45rem; font-size: 1.13rem; }
+    p, ul, dl { margin: 0; }
+    section { margin-top: 1.7rem; scroll-margin-top: .6rem; }
+    nav, .actions, .quick { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .7rem; }
+    .intro, .note { color: #45544a; }
+    .note { font-size: .9rem; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 2.55rem;
+      border: 1px solid var(--green); border-radius: .4rem; background: #fff; color: var(--green);
+      padding: .4rem .7rem; font: inherit; text-decoration: none; font-weight: 650; cursor: pointer;
+    }
+    .button:hover { background: #e9f0e8; }
+    .button.primary { background: var(--green); color: #fff; }
+    .button:disabled { cursor: default; opacity: .75; }
+    .panel, article { background: #fff; border: 1px solid var(--line); border-radius: .6rem; padding: .85rem 1rem; min-width: 0; }
+    .controls { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: .6rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem .9rem; }
+    .field { display: grid; align-content: start; gap: .22rem; min-width: 0; }
+    .field.wide { grid-column: 1 / -1; }
+    label { font-weight: 650; }
+    input, select {
+      width: 100%; min-width: 0; min-height: 2.55rem; padding: .4rem .55rem;
+      border: 1px solid #8c9b90; border-radius: .35rem; background: #fff; color: inherit; font: inherit;
+    }
+    #source-status, #match-status, #saved-status { margin-top: .7rem; }
+    #source-status:empty, #saved-status:empty { display: none; }
+    #results, #saved-list { display: grid; gap: .55rem; margin-top: .65rem; }
+    article { overflow-wrap: anywhere; }
+    article .metadata { margin-bottom: .28rem; color: #48634f; font-size: .84rem; font-weight: 650; }
+    article .company { color: #4a554c; margin-bottom: .35rem; font-size: .9rem; }
+    article dl { display: flex; flex-wrap: wrap; gap: .35rem 1.35rem; }
+    article dt { color: #45544a; font-size: .82rem; }
+    dd { margin: 0; font-weight: 650; }
+    article .actions .button, .quick .button { font-size: .88rem; }
+    .expired { color: #952e33; }
+    .sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .6rem; }
+    .sources ul { list-style: none; padding: 0; }
+    .sources li + li { border-top: 1px solid var(--line); }
+    .sources a { display: flex; align-items: center; min-height: 2.55rem; padding: .35rem 0; line-height: 1.25; }
+    .calc-result { margin: .75rem 0 .5rem; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; }
+    .calc-result > div { background: #edf2ea; padding: .6rem; border-radius: .35rem; overflow-wrap: anywhere; }
+    .calc-result dt { font-size: .85rem; }
+    .calc-result dd { font-size: 1.15rem; }
+    .saved-form { margin-bottom: .65rem; }
+    .saved-form summary { cursor: pointer; font-weight: 650; }
+    .saved-form form { margin-top: .65rem; }
+    @media(max-width: 48rem) { .controls { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    @media(max-width: 33rem) {
+      .controls,.form-grid { grid-template-columns: 1fr; }
+      .calc-result { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="./">← Információs Központ</a>
+      <h1>Gyuszi Üzleti Figyelő</h1>
+      <p class="intro">Árverések, felszámolási értékesítések és magyarországi, uniós felhívások.</p>
+      <nav aria-label="Oldalszakaszok">
+        <a class="button primary" href="#hirdetmenyek">Hirdetmények</a>
+        <a class="button" href="#mentettek">Mentett tételek</a>
+        <a class="button" href="#kalkulator">Költségkalkulátor</a>
+        <a class="button" href="#forrasok">Források</a>
+      </nav>
+    </header>
+
+    <section id="hirdetmenyek" aria-labelledby="hirdetmenyek-cim">
+      <h2 id="hirdetmenyek-cim">Friss hirdetmények</h2>
+      <div class="panel">
+        <div class="controls">
+          <div class="field">
+            <label for="query">Kulcsszó</label>
+            <input id="query" type="search" placeholder="Pl. targonca, takarítás">
+          </div>
+          <div class="field">
+            <label for="region">Terület</label>
+            <select id="region"><option value="">Mind</option><option value="HU">Magyarország</option><option value="EU">Többi EU-tagállam</option></select>
+          </div>
+          <div class="field">
+            <label for="kind">Típus</label>
+            <select id="kind"><option value="">Mind</option><option value="arveres">Felszámolási árverés</option><option value="ertekesites">Felszámolási pályázat</option><option value="tender">Közbeszerzés</option></select>
+          </div>
+          <div class="field">
+            <label for="topic">Téma</label>
+            <select id="topic">
+              <option value="">Mind</option><option value="jarmu">Jármű és flotta</option>
+              <option value="gep">Gép, berendezés</option><option value="keszlet">Készlet, áru</option>
+              <option value="ingatlan">Ingatlan</option><option value="takaritas">Takarítás</option>
+              <option value="egyeb">Egyéb</option>
+            </select>
+          </div>
+        </div>
+        <div class="quick" aria-label="Gyorskeresés">
+          <button class="button" type="button" data-quick="jarmu">Jármű és flotta</button>
+          <button class="button" type="button" data-quick="gep">Munkagépek</button>
+          <button class="button" type="button" data-quick="keszlet">Készletkiárusítás</button>
+          <button class="button" type="button" data-quick="takaritas">Takarítási tenderek</button>
+          <button class="button" type="button" id="clear">Szűrők törlése</button>
+          <button class="button" type="button" id="refresh">Lista frissítése</button>
+        </div>
+        <p id="source-status" class="note" role="status">Betöltés…</p>
+        <p id="match-status" class="note"></p>
+        <noscript><p>Az összevont listához engedélyezd a JavaScriptet. A hivatalos oldalak a Források részből közvetlenül megnyithatók.</p></noscript>
+      </div>
+      <div id="results"></div>
+      <div class="actions"><button class="button" id="more" type="button" hidden>További hirdetmények</button></div>
+    </section>
+
+    <section id="mentettek" aria-labelledby="mentettek-cim">
+      <h2 id="mentettek-cim">Mentett tételek</h2>
+      <details class="panel saved-form">
+        <summary>Tétel felvétele másik oldalról</summary>
+        <form id="manual">
+          <div class="form-grid">
+            <div class="field wide"><label for="manual-title">Megnevezés</label><input id="manual-title" maxlength="180" required></div>
+            <div class="field wide"><label for="manual-url">Hirdetmény vagy felhívás hivatkozása</label><input id="manual-url" type="url" maxlength="800" placeholder="https://…" required></div>
+            <div class="field"><label for="manual-deadline">Határidő <span class="note">(opcionális)</span></label><input id="manual-deadline" type="date"></div>
+          </div>
+          <div class="actions"><button class="button primary" type="submit">Tétel mentése</button></div>
+        </form>
+      </details>
+      <p class="note">A mentett tételek ebben a böngészőben maradnak.</p>
+      <p id="saved-status" class="note" role="status"></p>
+      <div id="saved-list"></div>
+    </section>
+
+    <section id="kalkulator" aria-labelledby="kalkulator-cim">
+      <h2 id="kalkulator-cim">Költség- és haszonkalkulátor</h2>
+      <div class="panel">
+        <div id="calculator" class="form-grid">
+          <div class="field"><label for="buy">Vételár (Ft)</label><input id="buy" type="number" min="0" step="1" inputmode="numeric"></div>
+          <div class="field"><label for="sell">Tervezett eladási ár (Ft)</label><input id="sell" type="number" min="0" step="1" inputmode="numeric"></div>
+          <div class="field"><label for="transport">Szállítás, rakodás (Ft)</label><input id="transport" type="number" min="0" step="1" inputmode="numeric"></div>
+          <div class="field"><label for="fees">Díjak, javítás, egyéb költségek (Ft)</label><input id="fees" type="number" min="0" step="1" inputmode="numeric"></div>
+        </div>
+        <dl class="calc-result" aria-live="polite">
+          <div><dt>Teljes költség</dt><dd id="total">–</dd></div>
+          <div><dt>Várható nyereség vagy veszteség</dt><dd id="profit">–</dd></div>
+          <div><dt>Nyereség a költséghez képest</dt><dd id="margin">–</dd></div>
+        </dl>
+        <p class="note">A becslés a beírt tételekkel számol. Az áfát, az adókat és a díjakat a saját ügyleted szerint add meg.</p>
+      </div>
+    </section>
+
+    <section id="forrasok" aria-labelledby="forrasok-cim">
+      <h2 id="forrasok-cim">Források és keresők</h2>
+      <div class="sources">
+        <div class="panel">
+          <h3>Árverés és felszámolás</h3>
+          <ul>
+            <li><a href="https://eer.sztfh.hu/" target="_blank" rel="noopener">EÉR – felszámolási hirdetmények</a></li>
+            <li><a href="https://arveres.mbvk.hu/" target="_blank" rel="noopener">MBVK – végrehajtási árverések</a></li>
+            <li><a href="https://arveres.nav.gov.hu/e-arveres/index.html" target="_blank" rel="noopener">NAV – ingó- és ingatlanárverések</a></li>
+            <li><a href="https://e-arveres.mnv.hu/" target="_blank" rel="noopener">MNV – állami vagyon értékesítése</a></li>
+            <li><a href="https://www.cegkozlony.hu/" target="_blank" rel="noopener">Cégközlöny – felszámolási közlemények</a></li>
+            <li><a href="https://arveres.bkv.hu/hu" target="_blank" rel="noopener">BKV – vállalati eszközárverések</a></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Beszerzés és pályázat</h3>
+          <ul>
+            <li><a href="https://ekr.gov.hu/portal/kozbeszerzes/hirdetmenyek" target="_blank" rel="noopener">EKR – hazai közbeszerzések</a></li>
+            <li><a href="https://ted.europa.eu/hu/" target="_blank" rel="noopener">TED – az EU összes kereshető kiírása</a></li>
+            <li><a href="https://beszerzes.mavcsoport.hu/" target="_blank" rel="noopener">MÁV – beszerzési felhívások</a></li>
+            <li><a href="https://zalaegerszeg.hu/hirdetmenyek-palyazatok/palyazatok/" target="_blank" rel="noopener">Zalaegerszeg – önkormányzati pályázatok</a></li>
+            <li><a href="https://www.palyazat.gov.hu/" target="_blank" rel="noopener">Széchenyi Terv Plusz – magyar pályázatok</a></li>
+            <li><a href="https://ec.europa.eu/info/funding-tenders/opportunities/portal/" target="_blank" rel="noopener">EU Funding &amp; Tenders – uniós pályázatok</a></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Európai gép-, jármű- és készletaukciók</h3>
+          <ul>
+            <li><a href="https://www.zoll-auktion.de/" target="_blank" rel="noopener">Zoll-Auktion – német hatósági árverések</a></li>
+            <li><a href="https://www.surplex.com/" target="_blank" rel="noopener">Surplex – ipari gépaukciók</a></li>
+            <li><a href="https://www.troostwijkauctions.com/" target="_blank" rel="noopener">Troostwijk – gépek, járművek és készletek</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const controls = ['query', 'region', 'kind', 'topic'].map(byId);
+    const [query, region, kind, topic] = controls;
+    const results = byId('results');
+    const more = byId('more');
+    const refresh = byId('refresh');
+    const matchStatus = byId('match-status');
+    const sourceStatus = byId('source-status');
+    const savedList = byId('saved-list');
+    const savedStatus = byId('saved-status');
+    const storeKey = 'gyuszi-uzleti-figyelo-mentett-v1';
+    const dateOnly = new Intl.DateTimeFormat('hu-HU', { dateStyle: 'medium', timeZone: 'UTC' });
+    const dateTime = new Intl.DateTimeFormat('hu-HU', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Budapest' });
+    const money = new Intl.NumberFormat('hu-HU', { style: 'currency', currency: 'HUF', maximumFractionDigits: 0 });
+    const percent = new Intl.NumberFormat('hu-HU', { style: 'percent', maximumFractionDigits: 1 });
+    const regionNames = new Intl.DisplayNames(['hu'], { type: 'region' });
+    const countryCodes = { AUT:'AT', BEL:'BE', BGR:'BG', CYP:'CY', CZE:'CZ', DEU:'DE', DNK:'DK', ESP:'ES', EST:'EE',
+      FIN:'FI', FRA:'FR', GRC:'GR', HRV:'HR', HUN:'HU', IRL:'IE', ITA:'IT', LTU:'LT', LUX:'LU', LVA:'LV', MLT:'MT',
+      NLD:'NL', POL:'PL', PRT:'PT', ROU:'RO', SVK:'SK', SVN:'SI', SWE:'SE' };
+    const kindNames = { arveres:'Felszámolási árverés', ertekesites:'Felszámolási pályázat', tender:'Közbeszerzés' };
+    const languageCodes = { bul:'bg', ces:'cs', dan:'da', deu:'de', ell:'el', eng:'en', est:'et', fin:'fi', fra:'fr',
+      gle:'ga', hrv:'hr', ita:'it', lav:'lv', lit:'lt', mlt:'mt', nld:'nl', pol:'pl', por:'pt', ron:'ro', slk:'sk',
+      slv:'sl', spa:'es', swe:'sv' };
+    let feed = [];
+    let limit = 14;
+    let saved = [];
+    try {
+      const savedData = JSON.parse(localStorage.getItem(storeKey) || '[]');
+      if (Array.isArray(savedData)) saved = savedData.filter(item => item?.id && item.title && safeUrl(item.url));
+    } catch {}
+
+    function element(tag, value) {
+      const node = document.createElement(tag);
+      if (value !== undefined) node.textContent = value;
+      return node;
+    }
+
+    function safeUrl(value) {
+      try {
+        const url = new URL(value);
+        return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+      } catch { return ''; }
+    }
+
+    function link(url, label) {
+      const node = element('a', label);
+      node.href = safeUrl(url);
+      node.rel = 'noopener';
+      node.target = '_blank';
+      return node;
+    }
+
+    function button(label, callback) {
+      const node = element('button', label);
+      node.type = 'button';
+      node.className = 'button';
+      node.addEventListener('click', callback);
+      return node;
+    }
+
+    function dateLabel(value) {
+      if (!value) return '';
+      const parsed = new Date(value);
+      if (!Number.isFinite(parsed.getTime())) return '';
+      return value.length === 10 ? dateOnly.format(parsed) : dateTime.format(parsed);
+    }
+
+    function todayLocal() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Budapest',
+      }).formatToParts(new Date());
+      const part = name => parts.find(p => p.type === name)?.value;
+      return part('year') + '-' + part('month') + '-' + part('day');
+    }
+
+    function expired(value) {
+      if (!dateLabel(value)) return false;
+      return value.length === 10 ? value < todayLocal() : Date.parse(value) <= Date.now();
+    }
+
+    function normalized(value) {
+      return String(value || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('hu-HU');
+    }
+
+    function idOf(item) { return item.source + ':' + item.id; }
+
+    function remember(items) {
+      try {
+        localStorage.setItem(storeKey, JSON.stringify(items));
+        saved = items;
+        return true;
+      } catch {
+        savedStatus.textContent = 'A böngésző most nem tudja elmenteni a tételt.';
+        return false;
+      }
+    }
+
+    function toggleSaved(item) {
+      const exists = saved.some(value => idOf(value) === idOf(item));
+      if (!remember(exists ? saved.filter(value => idOf(value) !== idOf(item)) : [...saved, item])) return;
+      savedStatus.textContent = exists ? 'Tétel kivéve a mentésekből.' : 'Tétel elmentve.';
+      renderSaved();
+      renderResults();
+    }
+
+    function titleActions(item, heading, actions) {
+      if (item.source !== 'TED' || item.titleLang === 'hun' || item.titleLang === 'hu') return;
+      const config = new URLSearchParams({ sl: 'auto', tl: 'hu', text: item.title, op: 'translate' });
+      const google = link('https://translate.google.com/?' + config, 'Cím magyarul ↗');
+      google.className = 'button';
+      const sourceLanguage = languageCodes[item.titleLang] || (item.titleLang?.length === 2 ? item.titleLang : '');
+      if (typeof Translator === 'undefined' || !sourceLanguage) {
+        actions.append(google);
+        return;
+      }
+      const translate = button('Cím fordítása', async () => {
+        translate.disabled = true;
+        translate.textContent = 'Fordítás…';
+        let translator;
+        try {
+          translator = await Translator.create({ sourceLanguage, targetLanguage: 'hu' });
+          heading.textContent = await translator.translate(item.title);
+          heading.lang = 'hu';
+          translate.textContent = 'Magyar gépi fordítás';
+        } catch {
+          translate.replaceWith(google);
+          google.focus();
+        } finally {
+          translator?.destroy();
+        }
+      });
+      actions.append(translate);
+    }
+
+    function card(item) {
+      const article = element('article');
+      const country = countryCodes[item.country];
+      const location = country ? regionNames.of(country) : item.region === 'HU' ? 'Magyarország' : item.region === 'EU' ? 'EU' : '';
+      const meta = element('p', [item.source, kindNames[item.kind], location].filter(Boolean).join(' · '));
+      meta.className = 'metadata';
+      const heading = element('h3');
+      const original = link(item.url, item.title);
+      heading.append(original);
+      article.append(meta, heading);
+      if (item.company) {
+        const company = element('p', item.company);
+        company.className = 'company';
+        article.append(company);
+      }
+      const data = element('dl');
+      const pair = (label, value, late = false) => {
+        if (!value) return;
+        const row = element('div');
+        const description = element('dd', value);
+        if (late) description.className = 'expired';
+        row.append(element('dt', label), description);
+        data.append(row);
+      };
+      const late = expired(item.deadline);
+      const end = dateLabel(item.deadline);
+      pair(item.deadlineLabel || 'Határidő', end && end + (late ? ' · lejárt' : ''), late);
+      pair('Értékesítés vége', dateLabel(item.ends));
+      pair(item.priceLabel || 'Ár', item.priceText || (Number.isFinite(item.price) ? money.format(item.price) : ''));
+      article.append(data);
+      const actions = element('div');
+      actions.className = 'actions';
+      const isSaved = saved.some(value => idOf(value) === idOf(item));
+      actions.append(button(isSaved ? 'Kivétel a mentésekből' : 'Mentés', () => toggleSaved(item)));
+      if (Number.isFinite(item.price)) {
+        actions.append(button('Vételár a kalkulátorba', () => {
+          byId('buy').value = item.price;
+          calculate();
+          byId('buy').focus();
+        }));
+      }
+      titleActions(item, original, actions);
+      article.append(actions);
+      return article;
+    }
+
+    function renderResults() {
+      const terms = normalized(query.value).trim().split(/\s+/).filter(Boolean);
+      const matches = feed.filter(item => {
+        const haystack = normalized([item.title, item.company, item.id, item.source].filter(Boolean).join(' '));
+        return (!region.value || item.region === region.value) && (!kind.value || item.kind === kind.value) &&
+          (!topic.value || item.topic === topic.value) && terms.every(term => haystack.includes(term));
+      });
+      results.replaceChildren(...matches.slice(0, limit).map(card));
+      matchStatus.textContent = matches.length ? matches.length + ' találat. A legközelebbi határidő van elöl.'
+        : 'A betöltött hirdetmények között nincs ilyen találat. A Források részből a teljes listák is megnyithatók.';
+      more.hidden = matches.length <= limit;
+    }
+
+    function renderSaved() {
+      const sorted = [...saved].sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999'));
+      savedList.replaceChildren(...(sorted.length ? sorted.map(card) : [element('p', 'Még nincs mentett tétel.')]));
+    }
+
+    function calculate() {
+      const ids = ['buy', 'sell', 'transport', 'fees'];
+      const values = ids.map(id => byId(id).valueAsNumber);
+      const [buy, sell, transport, fees] = values;
+      const valid = values.every((value, i) => byId(ids[i]).validity.valid && (Number.isNaN(value) || value >= 0));
+      const total = valid && Number.isFinite(buy) ? buy + (transport || 0) + (fees || 0) : NaN;
+      const profit = sell - total;
+      byId('total').textContent = Number.isFinite(total) ? money.format(total) : '–';
+      byId('profit').textContent = Number.isFinite(profit) ? money.format(profit) : '–';
+      byId('margin').textContent = total > 0 && Number.isFinite(profit) ? percent.format(profit / total) : '–';
+    }
+
+    function onFilter() { limit = 14; renderResults(); }
+    controls.forEach(control => control.addEventListener('input', onFilter));
+    document.querySelectorAll('[data-quick]').forEach(control => control.addEventListener('click', () => {
+      controls.forEach(field => { field.value = ''; });
+      topic.value = control.dataset.quick;
+      onFilter();
+    }));
+    byId('clear').addEventListener('click', () => {
+      controls.forEach(field => { field.value = ''; });
+      onFilter();
+    });
+    more.addEventListener('click', () => { limit += 14; renderResults(); });
+    byId('calculator').addEventListener('input', calculate);
+    byId('manual').addEventListener('submit', event => {
+      event.preventDefault();
+      const url = safeUrl(byId('manual-url').value);
+      const title = byId('manual-title').value.trim();
+      if (!url || !title) {
+        savedStatus.textContent = 'Adj meg egy nevet és érvényes, https:// kezdetű hivatkozást.';
+        return;
+      }
+      if (saved.some(item => item.url === url)) {
+        savedStatus.textContent = 'Ez a hivatkozás már szerepel a mentések között.';
+        return;
+      }
+      const item = { id: url, source: 'Saját tétel', url, title, deadline: byId('manual-deadline').value };
+      if (remember([...saved, item])) {
+        event.currentTarget.reset();
+        savedStatus.textContent = 'Tétel elmentve.';
+        renderSaved();
+      }
+    });
+
+    async function load() {
+      refresh.disabled = true;
+      sourceStatus.textContent = 'A hirdetmények betöltése…';
+      try {
+        const url = location.protocol === 'file:'
+          ? 'https://gyuszibocfoldi-hue.github.io/gyuszi-app-center/informacios-kozpont/business-data.json'
+          : './business-data.json';
+        const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+        if (!response.ok) throw new Error('Az adatfájl nem érhető el.');
+        const data = await response.json();
+        const sources = [['eer','EÉR'],['ted-hu','TED Magyarország'],['ted-eu','TED EU']];
+        const timestamp = sources.map(([key, name]) => {
+          const status = data[key];
+          return name + ': ' + (dateLabel(status?.updated) || 'közvetlenül a Forrásoknál') +
+            (status?.updated && !status.available ? ' (korábbi lista)' : '');
+        });
+        const items = sources.flatMap(([key]) => (data[key]?.items || []));
+        feed = items.filter(item => safeUrl(item.url) && !expired(item.deadline))
+          .sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999'));
+        sourceStatus.textContent = timestamp.join(' · ');
+      } catch {
+        sourceStatus.textContent = 'A lista most nem tölthető be. A hivatalos oldalak a Források részből megnyithatók.';
+      } finally {
+        refresh.disabled = false;
+        onFilter();
+      }
+    }
+
+    refresh.addEventListener('click', load);
+    renderSaved();
+    load();
+  </script>
+</body>
+</html>
