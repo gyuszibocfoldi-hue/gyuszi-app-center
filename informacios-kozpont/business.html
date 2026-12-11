@@ -80,6 +80,7 @@
         <a class="button" href="#kalkulator">Költségkalkulátor</a>
         <a class="button" href="#forrasok">Források</a>
         <a class="button" id="quote-tool" href="../ajanlat/">Ajánlat és Munkalap</a>
+        <a class="button" id="idea-tool" href="otlettar.html">Üzleti Ötlettár</a>
       </nav>
     </header>
 
@@ -239,7 +240,10 @@
     const savedList = byId('saved-list');
     const savedStatus = byId('saved-status');
     const quoteTool = byId('quote-tool');
-    if (location.protocol === 'file:') quoteTool.href = 'https://gyuszibocfoldi-hue.github.io/gyuszi-app-center/ajanlat/';
+    if (location.protocol === 'file:') {
+      quoteTool.href = 'https://gyuszibocfoldi-hue.github.io/gyuszi-app-center/ajanlat/';
+      byId('idea-tool').href = 'https://gyuszibocfoldi-hue.github.io/gyuszi-app-center/informacios-kozpont/otlettar.html';
+    }
     const storeKey = 'gyuszi-uzleti-figyelo-mentett-v1';
     const dateOnly = new Intl.DateTimeFormat('hu-HU', { dateStyle: 'medium', timeZone: 'UTC' });
     const dateTime = new Intl.DateTimeFormat('hu-HU', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Budapest' });
