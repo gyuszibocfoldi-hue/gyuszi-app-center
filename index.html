@@ -1,5 +1,8 @@
 <!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GYUSZI APP CENTER | Hasznos appok a mindennapokra</title>
 <meta name="description" content="Magyar böngészős alkalmazások otthonra, családnak, autóhoz és vállalkozáshoz. Telefonon és számítógépen megnyithatók.">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#153b31">
+<link rel="apple-touch-icon" href="./icons/center-192.png">
 <link rel="canonical" href="https://gyuszibocfoldi-hue.github.io/gyuszi-app-center/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="hu_HU">
@@ -20,8 +23,9 @@
 <span class="tag">INGYEN KIPRÓBÁLHATÓ</span>
 <h1 id="main-title">Hasznos appok a mindennapokra</h1>
 <p class="hero-intro">Tartsd kézben a családi kasszát, jegyezd fel az autód következő szervizét vagy készíts ajánlatot egy munkára. Magyarul, telefonon és számítógépen.</p>
-<div class="hero-actions"><a class="app-link" href="./informacios-kozpont/">🌐 Információs Központ</a><a class="app-link" href="#apps">Megnézem az alkalmazásokat</a><button type="button" class="share" id="share-site" hidden>Oldal megosztása</button></div>
+<div class="hero-actions"><a class="app-link" href="./informacios-kozpont/">🌐 Információs Központ</a><a class="app-link" href="#apps">Megnézem az alkalmazásokat</a><button type="button" class="share" id="install-site" hidden>Telepítés telefonra</button><button type="button" class="share" id="share-site" hidden>Oldal megosztása</button></div>
 <p class="share-status" id="share-status" role="status"></p>
+<dialog id="install-help" aria-labelledby="install-title"><h2 id="install-title">Telepítés Androidra</h2><p>Nyisd meg ezt az oldalt a Chrome-ban. Koppints a jobb felső <strong>⋮</strong> menüre, válaszd a <strong>Telepítés</strong> vagy a <strong>Hozzáadás a kezdőképernyőhöz</strong> lehetőséget, majd hagyd jóvá.</p><form method="dialog"><button type="submit">Bezárás</button></form></dialog>
 <div class="share-fallback" id="share-fallback" hidden><label for="share-url">Másolható link</label><input id="share-url" type="url" readonly></div>
 <p class="featured-label">Ízelítő az alkalmazásokból:</p>
 <ul class="featured" aria-label="Kiemelt alkalmazások"><li><a href="./kassza/">💰 Családi Kassza</a></li><li><a href="./autom/">🚗 Az én autóm</a></li></ul>
@@ -83,4 +87,36 @@ shareButton.addEventListener('click',async()=>{
   }
   shareInput.value=shareUrl;shareFallback.hidden=false;shareInput.focus();shareInput.select();
 });
+const installButton=document.getElementById('install-site');
+const android=/Android/i.test(navigator.userAgent);
+const standalone=window.matchMedia('(display-mode: standalone)').matches;
+let installPrompt;
+installButton.hidden=standalone||!android;
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();
+  installPrompt=event;
+  installButton.hidden=standalone;
+  if(!android) installButton.textContent='Alkalmazás telepítése';
+});
+window.addEventListener('appinstalled',()=>{
+  installPrompt=undefined;
+  installButton.hidden=true;
+});
+installButton.addEventListener('click',async()=>{
+  if(!installPrompt){
+    document.getElementById('install-help').showModal();
+    return;
+  }
+  const prompt=installPrompt;
+  installPrompt=undefined;
+  try{
+    await prompt.prompt();
+    if((await prompt.userChoice).outcome==='accepted') installButton.hidden=true;
+    else if(!android) installButton.hidden=true;
+  }catch{
+    if(android) document.getElementById('install-help').showModal();
+    else installButton.hidden=true;
+  }
+});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./center-worker.js').catch(()=>{});
 </script></html>

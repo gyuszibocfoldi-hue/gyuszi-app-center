@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Gyuszi App Center",
+  "short_name": "Gyuszi Center",
+  "description": "Magyar alkalmazások otthonra, családnak, autóhoz és vállalkozáshoz.",
+  "lang": "hu",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7f5",
+  "theme_color": "#153b31",
+  "icons": [
+    { "src": "./icons/center-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icons/center-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
