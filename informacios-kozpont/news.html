@@ -100,12 +100,12 @@
         </label>
         <button id="refresh" type="button">Frissítés</button>
       </div>
-      <label for="filter">Keresés a hírekben<input id="filter" type="search" placeholder="Téma, cím vagy forrás"></label><label style="display:flex;align-items:center;gap:.5rem"><input id="multi" type="checkbox" style="min-height:auto;width:1.2rem;height:1.2rem"> Csak több forrásból származó hírek</label><label style="display:flex;align-items:center;gap:.5rem"><input id="unread" type="checkbox" style="min-height:auto;width:1.2rem;height:1.2rem"> Csak még meg nem nyitott hírek</label><p id="status" role="status">A hírek betöltése…</p>
+      <label for="filter">Keresés a hírekben<input id="filter" type="search" placeholder="Téma, cím vagy forrás"></label><label style="display:flex;align-items:center;gap:.5rem"><input id="multi" type="checkbox" style="min-height:auto;width:1.2rem;height:1.2rem"> Csak több forrásból származó hírek</label><label style="display:flex;align-items:center;gap:.5rem"><input id="unread" type="checkbox" style="min-height:auto;width:1.2rem;height:1.2rem"> Csak még meg nem nyitott hírek</label><label for="region">Területi kiemelés (cím alapján)<select id="region"><option value="all">Minden terület</option><option value="hu">Magyarország</option><option value="at">Ausztria</option><option value="eu">Európai Unió</option></select></label><p id="status" role="status">A hírek betöltése…</p>
     </header>
     <section id="urgent" hidden aria-labelledby="urgent-title"><h2 id="urgent-title">Rendkívüli és közlekedési hírek</h2><p>Automatikus cím szerinti válogatás, nem hivatalos riasztás. <a href="safety.html">Vészfigyelő megnyitása</a></p><div id="urgentcards"></div></section><nav id="sections-nav" aria-label="Ugrás a rovathoz" hidden></nav>
     <div id="sections"></div>
     <footer>
-      <a href="https://www.met.hu/">Magyar időjárás</a> ·
+      <a href="https://www.met.hu/">Magyar időjárás</a> · <a href="https://www.utinform.hu/">Útinform</a> · <a href="https://www.asfinag.at/">ASFINAG</a> · <a href="https://www.katasztrofavedelem.hu/">Katasztrófavédelem</a> ·
       <a href="https://www.geosphere.at/">Osztrák időjárás</a>
       <p>A rovatok automatikus, kulcsszavas válogatással készülnek. Az eredeti címeket közöljük.</p>
     </footer>
@@ -124,6 +124,9 @@
     const filter = document.getElementById('filter');
     const multi = document.getElementById('multi');
     const unread = document.getElementById('unread');
+    const region=document.getElementById('region');
+    const regionPatterns={hu:/magyar|budapest|zalaegerszeg|zala megye|győr|szeged|pécs|debrecen|miskolc|balaton|hazai/i,at:/ausztri|osztrák|bécs|wien|graz|linz|salzburg|tirol|burgenland/i,eu:/európai unió|uniós|brüsszel|strasbourg|európai parlament|\bEU\b/i};
+    function regionMatch(g){return region.value==='all'||regionPatterns[region.value].test(g.title)||(region.value==='hu'&&g.category==='Hazai')||(region.value==='eu'&&g.category==='Uniós')}
     const zone = 'Europe/Budapest';
     const day = new Intl.DateTimeFormat('hu-HU', {dateStyle: 'long', timeZone: zone});
     const dateTime = new Intl.DateTimeFormat('hu-HU', {dateStyle: 'medium', timeStyle: 'short', timeZone: zone});
@@ -175,10 +178,10 @@
       const urgent=document.getElementById('urgent');const urgentcards=document.getElementById('urgentcards');urgentcards.replaceChildren();urgent.hidden=!active;
       if (!active) return;
       const pattern=/útlezár|autópálya.*(?:baleset|lezár|torlód)|tömegbaleset|viharriaszt|vörös riaszt|narancs.*riaszt|ónos eső|árvíz|földrengés|evakuál|kitelepít|rendkívüli állapot|katasztrófa|szélvihar|hóvihar/i;
-      const alerts=active.groups.filter(g=>pattern.test(g.title)).filter(g=>!multi.checked||new Set(g.items.map(i=>i.source)).size>1).filter(g=>!filter.value.trim()||[g.title,...g.items.map(i=>i.source)].join(' ').toLocaleLowerCase('hu').includes(filter.value.trim().toLocaleLowerCase('hu'))).map(story).filter(Boolean).filter(c=>!unread.checked||!c.classList.contains('read'));urgentcards.append(...alerts);if(!alerts.length)urgentcards.append(element('p','Nincs a szűrésnek megfelelő kiemelt hír. Ez nem jelenti azt, hogy nincs veszély.'));
+      const alerts=active.groups.filter(regionMatch).filter(g=>pattern.test(g.title)).filter(g=>!multi.checked||new Set(g.items.map(i=>i.source)).size>1).filter(g=>!filter.value.trim()||[g.title,...g.items.map(i=>i.source)].join(' ').toLocaleLowerCase('hu').includes(filter.value.trim().toLocaleLowerCase('hu'))).map(story).filter(Boolean).filter(c=>!unread.checked||!c.classList.contains('read'));urgentcards.append(...alerts);if(!alerts.length)urgentcards.append(element('p','Nincs a szűrésnek megfelelő kiemelt hír. Ez nem jelenti azt, hogy nincs veszély.'));
 
       for (const [id, name] of sections) {
-        const cards = active.groups
+        const cards = active.groups.filter(regionMatch)
           .filter(group => (group.category ?? group.items[0]?.category) === name)
           .filter(group => !multi.checked || new Set(group.items.map(i=>i.source)).size>1).filter(group => {const q=filter.value.trim().toLocaleLowerCase('hu');return !q || [group.title,...group.items.map(i=>i.source)].join(' ').toLocaleLowerCase('hu').includes(q);}).map(story).filter(Boolean).filter(card=>!unread.checked || !card.classList.contains("read"));
         const jump = anchor('#' + id, name);
@@ -239,6 +242,7 @@
     filter.addEventListener('input', render);
     multi.addEventListener('change', render);
     unread.addEventListener('change',render);
+    region.addEventListener('change',render);
     refresh.addEventListener('click', load);
     load();
   </script>
