@@ -514,7 +514,7 @@
         if (!response.ok) throw new Error('Az adatfájl nem érhető el.');
         const data = await response.json();
         const sources = [['EÉR','eer'], ['NAV','nav-ceg','nav-jarmu','nav-gep','nav-keszlet'],
-          ['TED Magyarország','ted-hu'], ['TED EU','ted-eu'], ['EEN','een']];
+          ['TED Magyarország','ted-hu'], ['TED Ausztria','ted-at'], ['TED EU','ted-eu'], ['EEN','een']];
         const timestamp = sources.map(([name, ...keys]) => {
           const updates = keys.map(key => data[key]?.updated).filter(Boolean).sort();
           return name + ': ' + (dateLabel(updates.at(-1)) || 'közvetlenül a Forrásoknál') +
@@ -523,11 +523,11 @@
         const items = sources.flatMap(([, ...keys]) => keys.flatMap(key => {
           const status = data[key];
           if (key === 'een' && Date.now() - Date.parse(status?.updated) > 7 * 86400000) return [];
-          return status?.items || [];
+          return (Array.isArray(status?.items)?status.items:[]).map(item=>({item,updated:Date.parse(status.updated)||0}));
         }));
-        feed = items.filter(item => safeUrl(item.url) && !expired(item.deadline))
+        const unique=new Map();for(const entry of items){const item=entry.item;if(!item||!item.id||!item.source||!safeUrl(item.url)||expired(item.deadline))continue;const key=idOf(item),old=unique.get(key);if(!old||entry.updated>old.updated)unique.set(key,entry)}const duplicates=items.filter(e=>e.item&&e.item.id&&e.item.source&&safeUrl(e.item.url)&&!expired(e.item.deadline)).length-unique.size;feed = [...unique.values()].map(e=>e.item)
           .sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999'));
-        recordSeen(feed);sourceStatus.textContent = timestamp.join(' · ');
+        recordSeen(feed);sourceStatus.textContent = timestamp.join(' · ')+' · '+duplicates+' ismétlődő aktív tétel kiszűrve.';
       } catch {
         sourceStatus.textContent = 'A lista most nem tölthető be. A hivatalos oldalak a Források részből megnyithatók.';
       } finally {
