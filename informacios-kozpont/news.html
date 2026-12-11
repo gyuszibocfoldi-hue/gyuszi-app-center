@@ -86,7 +86,7 @@
     article h3 { margin: 0 0 0.35rem; font-size: 1.12rem; }
     article p { margin: 0; font-size: 0.85rem; }
     footer { border-top: 1px solid var(--border); padding-top: 0.65rem; }
-  article.read h3 a{color:#64748b}article.read{border-left:4px solid #94a3b8}article.read .readmark{color:#526174;font-weight:600}.readmark{margin-top:.3rem!important}</style>
+  article.read h3 a{color:#64748b}article.read{border-left:4px solid #94a3b8}article.read .readmark{color:#526174;font-weight:600}.readmark{margin-top:.3rem!important}#urgent{border:2px solid #b45309;border-radius:.65rem;padding:1rem;margin-top:1rem}#urgent-title{color:#92400e}</style>
 </head>
 <body>
   <main id="top">
@@ -102,7 +102,7 @@
       </div>
       <label for="filter">Keresés a hírekben<input id="filter" type="search" placeholder="Téma, cím vagy forrás"></label><label style="display:flex;align-items:center;gap:.5rem"><input id="multi" type="checkbox" style="min-height:auto;width:1.2rem;height:1.2rem"> Csak több forrásból származó hírek</label><label style="display:flex;align-items:center;gap:.5rem"><input id="unread" type="checkbox" style="min-height:auto;width:1.2rem;height:1.2rem"> Csak még meg nem nyitott hírek</label><p id="status" role="status">A hírek betöltése…</p>
     </header>
-    <nav id="sections-nav" aria-label="Ugrás a rovathoz" hidden></nav>
+    <section id="urgent" hidden aria-labelledby="urgent-title"><h2 id="urgent-title">Rendkívüli és közlekedési hírek</h2><p>Automatikus cím szerinti válogatás, nem hivatalos riasztás. <a href="safety.html">Vészfigyelő megnyitása</a></p><div id="urgentcards"></div></section><nav id="sections-nav" aria-label="Ugrás a rovathoz" hidden></nav>
     <div id="sections"></div>
     <footer>
       <a href="https://www.met.hu/">Magyar időjárás</a> ·
@@ -172,7 +172,10 @@
       navigation.replaceChildren();
       container.replaceChildren();
       navigation.hidden = !active;
+      const urgent=document.getElementById('urgent');const urgentcards=document.getElementById('urgentcards');urgentcards.replaceChildren();urgent.hidden=!active;
       if (!active) return;
+      const pattern=/útlezár|autópálya.*(?:baleset|lezár|torlód)|tömegbaleset|viharriaszt|vörös riaszt|narancs.*riaszt|ónos eső|árvíz|földrengés|evakuál|kitelepít|rendkívüli állapot|katasztrófa|szélvihar|hóvihar/i;
+      const alerts=active.groups.filter(g=>pattern.test(g.title)).filter(g=>!multi.checked||new Set(g.items.map(i=>i.source)).size>1).filter(g=>!filter.value.trim()||[g.title,...g.items.map(i=>i.source)].join(' ').toLocaleLowerCase('hu').includes(filter.value.trim().toLocaleLowerCase('hu'))).map(story).filter(Boolean).filter(c=>!unread.checked||!c.classList.contains('read'));urgentcards.append(...alerts);if(!alerts.length)urgentcards.append(element('p','Nincs a szűrésnek megfelelő kiemelt hír. Ez nem jelenti azt, hogy nincs veszély.'));
 
       for (const [id, name] of sections) {
         const cards = active.groups
