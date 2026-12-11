@@ -1,19 +1,7 @@
 'use strict';
-
-const home = new URL(self.registration.scope);
-
-self.addEventListener('install', event => event.waitUntil(self.skipWaiting()));
-self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  if (request.mode !== 'navigate' || request.method !== 'GET') return;
-  const url = new URL(request.url);
-  if (url.origin !== home.origin || ![home.pathname, home.pathname + 'index.html'].includes(url.pathname)) return;
-  event.respondWith(fetch(request).catch(() => new Response(
-    '<!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-    '<title>Gyuszi App Center</title><body style="margin:2rem;font:1rem/1.5 system-ui;color:#153b31">' +
-    '<h1>Gyuszi App Center</h1><p>A kezdőlap megnyitásához csatlakozz az internethez.</p>' +
-    '<p><a href="./">Újrapróbálom</a></p></body></html>',
-    {headers:{'Content-Type':'text/html; charset=utf-8', 'Cache-Control':'no-store'}}
-  )));
-});
+const home=new URL(self.registration.scope);
+const cacheName='gyuszi-center-offline-v28';
+const root=new URL('index.html',home).href;
+self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(cacheName);const response=await fetch(root,{cache:'reload'});if(!response.ok)throw Error('Offline setup failed');await cache.put(root,response);await self.skipWaiting()})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('gyuszi-center-offline-')&&key!==cacheName)await caches.delete(key);await self.clients.claim()})()));
+self.addEventListener('fetch',event=>{const request=event.request;if(request.mode!=='navigate'||request.method!=='GET')return;const url=new URL(request.url);if(url.origin!==home.origin||![home.pathname,home.pathname+'index.html'].includes(url.pathname))return;event.respondWith((async()=>{const cache=await caches.open(cacheName);try{const response=await fetch(request);if(response.ok)try{await cache.put(root,response.clone())}catch{}return response}catch{const saved=await cache.match(root);if(saved)return saved;return new Response('<!doctype html><html lang="hu"><meta charset="utf-8"><h1>Gyuszi App Center</h1><p>Az első megnyitáshoz internet szükséges.</p></html>',{headers:{'Content-Type':'text/html; charset=utf-8'}})}})())});
