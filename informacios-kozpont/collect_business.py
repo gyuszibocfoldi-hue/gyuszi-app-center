@@ -6,6 +6,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from http.cookiejar import CookieJar
 from html.parser import HTMLParser
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -24,14 +25,15 @@ EU_ISO2 = set("AT BE BG CY CZ DE DK ES EE FI FR GR HR IE IT LT LU LV MT NL PL PT
 COMPANY_SHARE = r"uzletresz|tarsasagi reszesedes|cegreszesedes|cegeladas|elado ceg|elado vallalkozas"
 
 
-def fetch(url, data=None):
+def fetch(url, data=None, *, open_request=urllib.request.urlopen, default_encoding="utf-8"):
     headers = {"User-Agent": "GyusziUzletiFigyelo/1.0", "Accept": "application/json, text/html"}
     body = None
     if data is not None:
         body = json.dumps(data).encode("utf-8")
         headers["Content-Type"] = "application/json"
-    with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=headers), timeout=20) as response:
-        return response.read(5_000_000).decode("utf-8")
+    with open_request(urllib.request.Request(url, data=body, headers=headers), timeout=20) as response:
+        encoding = response.headers.get_content_charset() or default_encoding
+        return response.read(5_000_000).decode(encoding)
 
 
 def normalized(value):
@@ -258,10 +260,20 @@ def nav_items(html, now, group):
 def collect_nav(now, group, category, code, topic_name):
     rows = {}
     readable = False
-    for stage in ("meghirdetesek", "futo_arveresek"):
-        url = (f"{NAV}/index-{stage}-{group}.html?.actionId=action.auction.FilterAction"
-               f"&fi=kategoriaFilter&fk=auctionFilterData_{category}&v={code}&FRAME_SKIP_DEJAVU=1")
-        page = safely_collect(f"NAV {topic_name} {stage}", lambda: nav_items(fetch(url), now, topic_name))
+    session = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
+    for stage, menu in (("meghirdetesek", "partnerMainPage"), ("futo_arveresek", "currentAuctionsPage")):
+        base_url = f"{NAV}/index-{stage}-{group}.html?"
+
+        def read_page():
+            activate = (f"{base_url}.actionId=action.common.ActivateItemAction&item={menu}"
+                        f"&auctionType={category}&FRAME_SKIP_DEJAVU=1")
+            url = (f"{base_url}.actionId=action.auction.FilterAction&fi=kategoriaFilter"
+                   f"&fk=auctionFilterData_{category}&v={code}&FRAME_SKIP_DEJAVU=1")
+            fetch(activate, open_request=session.open, default_encoding="iso-8859-2")
+            html = fetch(url, open_request=session.open, default_encoding="iso-8859-2")
+            return nav_items(html, now, topic_name)
+
+        page = safely_collect(f"NAV {topic_name} {stage}", read_page)
         if page is None:
             continue
         readable = True
