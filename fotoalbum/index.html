@@ -88,7 +88,7 @@
     dialog::backdrop { background:#12272ac4; }
     #viewer { width:min(850px,calc(100% - 20px)); }
     #viewer-picture { background:#252e31; border-radius:9px; overflow:hidden; margin-block:9px; }
-    #viewer-picture img { width:100%; max-height:65vh; object-fit:contain; display:block; }
+    #viewer-picture img, #viewer-picture video { width:100%; max-height:65vh; object-fit:contain; display:block; }
     #viewer-picture .demo-tile { width:min(100%,65vh); margin:auto; }
     #viewer-picture .demo-group { max-height:65vh; width:min(100%,97.5vh); margin:auto; aspect-ratio:1.5; }
     .viewer-actions { justify-content:space-between; margin-block:9px; }
@@ -120,8 +120,8 @@
       <div class="head">
         <h2 id="album-heading">Albumok</h2>
         <div class="actions">
-          <button class="btn quiet" type="button" id="import-family" hidden>Családfa fotóinak betöltése</button>
-          <input type="file" id="family-photo-file" accept=".html,.htm,.json" hidden>
+          <button class="btn quiet" type="button" id="import-family" hidden>Családfa vagy fotó-ZIP betöltése</button>
+          <input type="file" id="family-photo-file" accept=".html,.htm,.json,.zip" hidden>
           <button class="btn soft" type="button" id="add-album" hidden>Új album</button>
         </div>
       </div>
@@ -360,7 +360,7 @@
     });
   }
 
-  async function mutate(change,message,{puts=[],deletes=[]}={}) {
+  async function mutate(change,message,{puts=[],deletes=[],refreshView=true}={}) {
     if(showingDemo)throw new Error('A Saját fotóalbumban tudsz képeket menteni.');
     if(!database)throw new Error('A böngésző nem ad hozzáférést a helyi tárhelyhez.');
     if(saving)throw new Error('Egy mentés már folyamatban van.');
@@ -371,7 +371,7 @@
       revision=await writeLibrary(database,next,revision,puts,deletes);
       mine=next;
       report(message);
-      refresh();
+      if(refreshView)refresh();
     } finally { saving=false; }
   }
   function el(tag,text='',style='') {
@@ -424,7 +424,16 @@
     host.hidden=!people.length;
   }
 
+  const thumbnailObserver=new IntersectionObserver((entries)=>{
+    for(const entry of entries){
+      if(!entry.isIntersecting)continue;
+      thumbnailObserver.unobserve(entry.target);
+      loadThumbnail(entry.target,entry.target.dataset.thumbnail);
+    }
+  },{rootMargin:'200px'});
+
   function disposeThumbnails(container) {
+    for(const box of container.querySelectorAll('[data-thumbnail]'))thumbnailObserver.unobserve(box);
     for(const node of container.querySelectorAll('img[data-url]'))URL.revokeObjectURL(node.dataset.url);
   }
 
@@ -440,8 +449,15 @@
   function thumb(photo) {
     if(!photo)return el('div','Üres album','thumbnail empty-art');
     if(showingDemo)return sampleArt(photo,true);
+    if(photo.mediaType==='video')return el('div','▶ Videó','thumbnail empty-art');
     const box=el('div','','thumbnail');
-    readStore(database,'images',photo.id).then((image)=>{
+    box.dataset.thumbnail=photo.id;
+    thumbnailObserver.observe(box);
+    return box;
+  }
+
+  function loadThumbnail(box,id) {
+    readStore(database,'images',id).then((image)=>{
       if(!box.isConnected)return;
       if(!image?.thumb&&!image?.original){box.textContent='A kép nem érhető el.';return;}
       const node=el('img');
@@ -450,7 +466,6 @@
       node.src=url;node.dataset.url=url;
       box.append(node);
     }).catch(()=>{if(box.isConnected)box.textContent='A kép nem érhető el.';});
-    return box;
   }
 
   function drawAlbums() {
@@ -549,8 +564,12 @@
     readStore(database,'images',photo.id).then((entry)=>{
       if(request!==viewerRequest||!byId('viewer').open)return;
       if(!entry?.original){target.replaceChildren(el('p','A kép nem érhető el.','empty'));return;}
-      const node=el('img');
-      node.alt=photo.name;
+      const node=el(photo.mediaType==='video'?'video':'img');
+      if(photo.mediaType==='video'){
+        node.controls=true;
+        node.playsInline=true;
+        node.setAttribute('aria-label',photo.name);
+      }else node.alt=photo.name;
       viewerUrl=URL.createObjectURL(entry.original);
       node.src=viewerUrl;
       target.replaceChildren(node);
@@ -823,6 +842,130 @@
     return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
   }
 
+  async function libraryPictureDigests() {
+    const known=new Set();
+    for(const photo of mine.photos){
+      if(photo.digest){known.add(photo.digest);continue;}
+      const stored=await readStore(database,'images',photo.id);
+      if(stored?.original)known.add(await pictureDigest(stored.original));
+    }
+    return known;
+  }
+
+  async function zipEntries(file) {
+    if(file.size>0xffffffff)throw new Error('Ehhez a betöltéshez legfeljebb 4 GB-os ZIP használható.');
+    const tail=new DataView(await file.slice(-65557).arrayBuffer());
+    let end=tail.byteLength-22;
+    while(end>=0&&(tail.getUint32(end,true)!==0x06054b50||end+22+tail.getUint16(end+20,true)!==tail.byteLength))end--;
+    if(end<0||tail.getUint16(end+4,true)||tail.getUint16(end+6,true))
+      throw new Error('Ez a ZIP nem olvasható egyetlen csomagként.');
+    const count=tail.getUint16(end+10,true),length=tail.getUint32(end+12,true),offset=tail.getUint32(end+16,true);
+    if(count>10000||length>16000000||offset+length>file.size)
+      throw new Error('A ZIP tartalomjegyzéke túl nagy vagy hibás.');
+    const table=new DataView(await file.slice(offset,offset+length).arrayBuffer());
+    const decoder=new TextDecoder('utf-8');
+    const result=[];
+    let p=0;
+    for(let i=0;i<count;i++){
+      if(p+46>table.byteLength||table.getUint32(p,true)!==0x02014b50)
+        throw new Error('A ZIP tartalomjegyzéke sérült.');
+      const nameLength=table.getUint16(p+28,true);
+      const next=p+46+nameLength+table.getUint16(p+30,true)+table.getUint16(p+32,true);
+      if(next>table.byteLength)throw new Error('A ZIP tartalomjegyzéke sérült.');
+      const path=decoder.decode(new Uint8Array(table.buffer,p+46,nameLength));
+      const name=path.split(/[\\/]/).at(-1);
+      const entry={name,flags:table.getUint16(p+8,true),method:table.getUint16(p+10,true),
+        compressed:table.getUint32(p+20,true),size:table.getUint32(p+24,true),start:table.getUint32(p+42,true)};
+      if(name&&entry.size)result.push(entry);
+      p=next;
+    }
+    return result;
+  }
+
+  async function zipContent(file,entry) {
+    if(entry.flags&1||entry.size>64000000||![0,8].includes(entry.method))throw new Error('A ZIP bejegyzése nem támogatott.');
+    const header=new DataView(await file.slice(entry.start,entry.start+30).arrayBuffer());
+    if(header.byteLength!==30||header.getUint32(0,true)!==0x04034b50)throw new Error('A ZIP bejegyzése sérült.');
+    const start=entry.start+30+header.getUint16(26,true)+header.getUint16(28,true);
+    const packed=file.slice(start,start+entry.compressed);
+    const blob=entry.method===0?packed:await new Response(packed.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+    if(blob.size!==entry.size)throw new Error('A ZIP bejegyzése hiányos.');
+    return blob;
+  }
+
+  async function mediaType(blob) {
+    const bytes=new Uint8Array(await blob.slice(0,24).arrayBuffer());
+    const ascii=(start,end)=>String.fromCharCode(...bytes.slice(start,end));
+    if(bytes[0]===255&&bytes[1]===216&&bytes[2]===255)return 'image/jpeg';
+    if(bytes[0]===137&&ascii(1,4)==='PNG')return 'image/png';
+    if(ascii(0,3)==='GIF')return 'image/gif';
+    if(ascii(0,4)==='RIFF'&&ascii(8,12)==='WEBP')return 'image/webp';
+    if(ascii(4,8)==='ftyp'){
+      const brand=ascii(8,12);
+      if(/^(avif|avis)$/.test(brand))return 'image/avif';
+      if(/^(hei[cfmxs]|hev[csx]|mi[fms]1|msf1)$/.test(brand))return 'image/heif';
+      return 'video/mp4';
+    }
+    return '';
+  }
+
+  async function importPhotoZip(file) {
+    const entries=await zipEntries(file);
+    const archiveName=file.name.replace(/\.zip$/i,'').trim().slice(0,120)||'Családi képek';
+    const existing=mine.albums.find(album=>exactName(album.name)===exactName(archiveName));
+    const target=existing??{id:newId(),name:archiveName,description:'Képek és videók a családi csomagból.',coverId:''};
+    let expected=revision;
+    const known=await libraryPictureDigests();
+    const seen=new Set(known);
+    let prepared=[],added=0,duplicates=0,heif=0,invalid=0,created=Boolean(existing);
+    async function flush(){
+      if(!prepared.length)return;
+      if(revision!==expected)throw new Error('Közben változott az album. Indítsd újra a ZIP betöltését.');
+      const coverId=prepared.find(item=>!item.image.mediaType)?.id??prepared[0].id;
+      const message=(added+prepared.length)+' fájl mentve a ZIP-ből. A betöltés folytatódik…';
+      await mutate(data=>{
+        if(!created)data.albums.push({...target,coverId});
+        data.photos.push(...prepared.map(item=>item.image));
+      },message,{puts:prepared,refreshView:false});
+      created=true;
+      expected=revision;
+      added+=prepared.length;
+      prepared=[];
+    }
+    for(const [index,entry] of entries.entries()){
+      if(index%5===0)report('ZIP ellenőrzése · '+(index+1)+' / '+entries.length+' · '+added+' mentve');
+      try{
+        const raw=await zipContent(file,entry);
+        const type=await mediaType(raw);
+        if(!type){invalid++;continue;}
+        const digest=await pictureDigest(raw);
+        if(seen.has(digest)){duplicates++;continue;}
+        if(type==='image/heif'){heif++;seen.add(digest);continue;}
+        const video=type==='video/mp4';
+        const original=raw.slice(0,raw.size,type);
+        const thumb=video?null:await makeThumbnail(original);
+        const id=newId();
+        const ext=video?'mp4':type==='image/jpeg'?'jpg':type.slice(6);
+        const label=entry.name.replace(/\.[^.]+$/,'').trim()||(video?'Videó':'Fénykép');
+        const image={id,albumId:target.id,name:label.slice(0,120),location:'',date:'',time:'',people:[],caption:'',
+          filename:label+'.'+ext,favorite:false,created:nowStamp(),digest};
+        if(video)image.mediaType='video';
+        prepared.push({id,original,thumb,image});
+        seen.add(digest);
+      }catch{invalid++;}
+      if(prepared.length>=20)await flush();
+    }
+    await flush();
+    if(created){
+      byId('search').value='';
+      selectedPerson='';
+      choose(target.id);
+    }
+    report(added+' fájl hozzáadva a ZIP-ből. '+duplicates+' ismétlődő fájl kihagyva.'
+      +(heif?' '+heif+' HEIF-fotó JPEG-változatban tölthető be.':'')
+      +(invalid?' '+invalid+' fájl nem olvasható.':''));
+  }
+
   async function importFamilyPhotos(event) {
     const input=event.currentTarget;
     const file=input.files[0];
@@ -832,17 +975,16 @@
     control.disabled=true;
     try {
       if(!database)throw new Error('A böngésző helyi tárhelye nem érhető el.');
+      if(/\.zip$/i.test(file.name)){
+        await importPhotoZip(file);
+        return;
+      }
       if(file.size>120000000)throw new Error('A családfafájl túl nagy a betöltéshez.');
       const startRevision=revision;
       const {album,people,name}=readFamilyPhotos(await file.text());
       const existing=mine.albums.find(item=>exactName(item.name)===exactName(name));
       const target=existing??{id:newId(),name,description:'A családfa fényképalbumából.',coverId:''};
-      const known=new Set();
-      for(const photo of mine.photos){
-        if(photo.digest){known.add(photo.digest);continue;}
-        const stored=await readStore(database,'images',photo.id);
-        if(stored?.original)known.add(await pictureDigest(stored.original));
-      }
+      const known=await libraryPictureDigests();
       const prepared=[];
       let duplicate=0,invalid=0;
       for(const [index,entry] of album.entries()){
