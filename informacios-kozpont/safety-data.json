@@ -1,1 +1,94 @@
-{}
+{
+  "vesz": {
+    "checked": "2026-12-11T09:56:35+00:00",
+    "available": true,
+    "updated": "2026-12-11T09:56:35+00:00",
+    "items": [
+      {
+        "title": "Összeütközött két autó Kecskeméten",
+        "url": "https://www.katasztrofavedelem.hu/modules/vesz/esemeny/94617",
+        "date": "2026-12-11T09:20:00+00:00"
+      },
+      {
+        "title": "Kamion és két autó karambolozott az M3-as bevezető szakaszán",
+        "url": "https://www.katasztrofavedelem.hu/modules/vesz/esemeny/94616",
+        "date": "2026-12-11T09:01:00+00:00"
+      }
+    ]
+  },
+  "who": {
+    "checked": "2026-12-11T09:56:35+00:00",
+    "available": true,
+    "updated": "2026-12-11T09:56:35+00:00",
+    "items": [
+      {
+        "title": "Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON632",
+        "date": "2026-12-04T20:27:07+00:00"
+      },
+      {
+        "title": "Arboviral diseases (chikungunya, dengue, Zika) - Global",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON631",
+        "date": "2026-12-03T16:27:07+00:00"
+      },
+      {
+        "title": "Influenza A(H5N1) - United States of America",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON629",
+        "date": "2026-11-24T10:52:39+00:00"
+      },
+      {
+        "title": "Circulating vaccine-derived poliovirus type 1 – Syrian Arab Republic",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON628",
+        "date": "2026-11-23T15:53:09+00:00"
+      },
+      {
+        "title": "Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo, Kenya and Nigeria",
+        "url": "https://www.who.int/emergencies/disease-outbreak-news/item/2026-DON630",
+        "date": "2026-11-20T22:38:46+00:00"
+      }
+    ]
+  },
+  "earthquake": {
+    "checked": "2026-12-11T09:56:35+00:00",
+    "available": true,
+    "updated": "2026-12-11T09:56:35+00:00",
+    "items": [
+      {
+        "title": "53 km E of Onagawa Chō, Japan",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5k4",
+        "date": "2026-12-11T07:40:24.492000+00:00",
+        "magnitude": 4.8
+      },
+      {
+        "title": "16 km ESE of Shi Yomi, India",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5je",
+        "date": "2026-12-11T05:46:54.753000+00:00",
+        "magnitude": 4.8
+      },
+      {
+        "title": "8 km NNW of Minto, Alaska",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yltogv",
+        "date": "2026-12-11T05:00:44.616000+00:00",
+        "magnitude": 5.2
+      },
+      {
+        "title": "south of the Fiji Islands",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5im",
+        "date": "2026-12-11T03:11:20.345000+00:00",
+        "magnitude": 4.6
+      },
+      {
+        "title": "81 km S of Panguna, Papua New Guinea",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5ic",
+        "date": "2026-12-11T02:17:07.302000+00:00",
+        "magnitude": 5
+      },
+      {
+        "title": "Kuril Islands",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5i7",
+        "date": "2026-12-11T01:44:32.297000+00:00",
+        "magnitude": 4.5
+      }
+    ]
+  }
+}
