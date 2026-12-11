@@ -1,0 +1,35 @@
+name: Vészfigyelő közleményei
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+permissions:
+  contents: write
+  pages: write
+concurrency: veszfigyelo-kozlemenyek
+jobs:
+  collect:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Nyilvános közlemények lekérése
+        run: python3 informacios-kozpont/collect_safety.py
+      - name: Közlemények mentése és közzététele
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name gyuszi-bot
+          git config user.email gyuszi-bot@users.noreply.github.com
+          git add informacios-kozpont/safety-data.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Vészfigyelő közleményeinek frissítése'
+            if ! git push origin "HEAD:$GITHUB_REF"; then
+              git pull --rebase origin "$GITHUB_REF"
+              git push origin "HEAD:$GITHUB_REF"
+            fi
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi

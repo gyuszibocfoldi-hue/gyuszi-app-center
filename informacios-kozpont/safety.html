@@ -79,6 +79,16 @@
       line-height: 1.25;
       font-weight: 600;
     }
+    .area-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 0.55rem; }
+    .area-tools .field { flex: 1 1 15rem; }
+    .area-notices { margin-top: 0.75rem; }
+    .panel-stack > * + * { margin-top: 0.75rem; }
+    .item-note { color: #4b555a; font-size: 0.88rem; margin: 0.15rem 0 0.55rem; }
+    .foreign-list a[data-foreign] { display: inline-flex; }
+    .translated-link { display: block; font-size: 0.86rem; margin: -0.2rem 0 0.4rem; }
+    .translated-link a { min-height: 2.1rem; }
+    .bulletins { margin: 0.55rem 0 0; padding-left: 1.1rem; }
+    .bulletins li { padding: 0.2rem 0; overflow-wrap: anywhere; }
     .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem 0.85rem; }
     .field { display: grid; align-content: start; gap: 0.22rem; min-width: 0; }
     .wide { grid-column: 1 / -1; }
@@ -132,39 +142,202 @@
         <strong>Azonnali veszély esetén hívd a 112-t.</strong>
         <a class="button call" href="tel:112">112 hívása</a>
       </div>
-      <p class="scope">Ez az oldal a hivatalos forrásokhoz vezet. Automatikus riasztást a hivatalos szolgáltatások küldenek.</p>
+      <p class="scope">Lakossági tájékoztatás és hivatalos források. Telefonos riasztásokhoz használd a hivatalos szolgáltatásokat.</p>
       <nav aria-label="Oldalszakaszok">
-        <a class="button" href="#forrasok">Hivatalos források</a>
+        <a class="button" href="#kozelben">Közelben</a>
+        <a class="button" href="#forrasok">Magyarország</a>
+        <a class="button" href="#szomszedok">Szomszédos országok</a>
+        <a class="button" href="#nemzetkozi">EU és világ</a>
+        <a class="button" href="#rendorseg">Rendőrség</a>
         <a class="button" href="#idojaras">Időjárás</a>
         <a class="button" href="#csaladi-uzenet">Családi üzenet</a>
       </nav>
     </header>
 
+    <section id="kozelben" aria-labelledby="kozelben-cim">
+      <h2 id="kozelben-cim">Közeli események</h2>
+      <div class="panel">
+        <div id="county-controls" class="area-tools" hidden>
+          <div class="field">
+            <label for="county">Vármegye vagy Budapest</label>
+            <select id="county">
+              <option value="">Magyarország – országos nézet</option>
+              <option value="BAK">Bács-Kiskun</option><option value="BAR">Baranya</option>
+              <option value="BEK">Békés</option><option value="BAZ">Borsod-Abaúj-Zemplén</option>
+              <option value="BUD">Budapest</option><option value="CSO">Csongrád-Csanád</option>
+              <option value="FEJ">Fejér</option><option value="GMS">Győr-Moson-Sopron</option>
+              <option value="HAB">Hajdú-Bihar</option><option value="HEV">Heves</option>
+              <option value="JSZ">Jász-Nagykun-Szolnok</option><option value="KOM">Komárom-Esztergom</option>
+              <option value="NOG">Nógrád</option><option value="PST">Pest</option>
+              <option value="SOM">Somogy</option><option value="SZB">Szabolcs-Szatmár-Bereg</option>
+              <option value="TOL">Tolna</option><option value="VAS">Vas</option>
+              <option value="VES">Veszprém</option><option value="ZAL">Zala</option>
+            </select>
+          </div>
+          <a id="county-map" class="button primary" href="https://www.katasztrofavedelem.hu/modules/vesz/esemenyterkep" target="_blank" rel="noopener">VÉSZ eseménytérkép megnyitása</a>
+        </div>
+        <p class="item-note">A VÉSZ térképén a kiválasztott vármegye közzétett eseményei nyílnak meg, például tűzesetek, műszaki mentések és viharjelzések.</p>
+        <noscript><a href="https://www.katasztrofavedelem.hu/modules/vesz/esemenyterkep">Országos VÉSZ eseménytérkép</a></noscript>
+      </div>
+    </section>
+
     <section id="forrasok" aria-labelledby="forrasok-cim">
-      <h2 id="forrasok-cim">Hivatalos források</h2>
+      <h2 id="forrasok-cim">Magyarország</h2>
       <div class="sources">
         <div class="panel">
-          <h3>Magyarország</h3>
+          <h3>Útinform, autópályák és határok</h3>
           <ul>
-            <li><a data-source href="https://www.katasztrofavedelem.hu/modules/vesz/esemenyterkep" target="_blank" rel="noopener">Katasztrófavédelem – eseménytérkép</a></li>
-            <li><a href="https://www.katasztrofavedelem.hu/37/vesz" target="_blank" rel="noopener">VÉSZ – hivatalos alkalmazás</a></li>
-            <li><a data-source href="https://www.met.hu/idojaras/veszelyjelzes/" target="_blank" rel="noopener">HungaroMet – veszélyjelzés</a></li>
-            <li><a data-source href="https://www.utinform.hu/" target="_blank" rel="noopener">Útinform – útlezárások és forgalom</a></li>
+            <li><a data-source href="https://www.utinform.hu/" target="_blank" rel="noopener">Útinform – aktuális forgalom és lezárások</a></li>
+            <li><a data-source href="https://www.police.hu/hu/hirek-es-informaciok/hatarinfo" target="_blank" rel="noopener">Rendőrségi Határinfó – átkelők és várakozás</a></li>
+            <li><a href="https://mkif.hu/terkep/" target="_blank" rel="noopener">MKIF – autópálya-munkák és terelések térképe</a></li>
+            <li><a href="https://www.police.hu/hu/hirek-es-informaciok/utinfo/forgalmirend-valtozasok" target="_blank" rel="noopener">Rendőrség – forgalmirend-változások</a></li>
+            <li><a href="https://www.police.hu/hu/hirek-es-informaciok/utinfo/baleseti-hirek" target="_blank" rel="noopener">Rendőrség – baleseti hírek</a></li>
           </ul>
         </div>
+        <div class="panel">
+          <h3>Polgári védelem és ipari balesetek</h3>
+          <ul>
+            <li><a data-source href="https://www.katasztrofavedelem.hu/modules/vesz/esemenyterkep" target="_blank" rel="noopener">Katasztrófavédelem – országos eseménytérkép</a></li>
+            <li><a href="https://www.katasztrofavedelem.hu/37/vesz" target="_blank" rel="noopener">VÉSZ – hivatalos alkalmazás</a></li>
+            <li><a href="https://www.katasztrofavedelem.hu/47/katasztrofatipusok-magatartasi-szabalyok" target="_blank" rel="noopener">Tűz, veszélyes anyag és polgári védelem – tájékoztatók</a></li>
+            <li><a href="https://www.katasztrofavedelem.hu/49/molari-rendszer" target="_blank" rel="noopener">Ipari baleset – a MoLaRi riasztórendszer</a></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Természeti veszélyek</h3>
+          <ul>
+            <li><a data-source href="https://www.met.hu/idojaras/veszelyjelzes/" target="_blank" rel="noopener">HungaroMet – veszélyjelzés</a></li>
+            <li><a data-source href="https://www.vizugy.hu/" target="_blank" rel="noopener">Vízügy – vízállás és árvízi készültség</a></li>
+            <li><a href="https://seismology.hu/" target="_blank" rel="noopener">HUN-REN – hazai földrengések</a></li>
+            <li><a href="https://www.katasztrofavedelem.hu/53/tuzgyujtasi-tilalom" target="_blank" rel="noopener">Katasztrófavédelem – tűzgyújtási tilalom</a></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Honvédelem – nyilvános tájékoztatás</h3>
+          <ul>
+            <li><a data-source href="https://honvedelem.hu/" target="_blank" rel="noopener">Magyar Honvédség – nyilvános hírek</a></li>
+            <li><a href="https://kormany.hu/kormanyzat/honvedelmi-miniszterium" target="_blank" rel="noopener">Honvédelmi Minisztérium – hivatalos közlemények</a></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Járványügy</h3>
+          <ul>
+            <li><a data-source href="https://jarvpub.nngyk.gov.hu/hu/fertozo-betegsegek-heti-adatai" target="_blank" rel="noopener">NNGYK – fertőző betegségek heti adatai</a></li>
+            <li><a href="https://nngyk.gov.hu/hu/integralt-felugyeleti-rendszer-eredmenyei.html" target="_blank" rel="noopener">NNGYK – légúti fertőzések és influenza</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="panel area-notices" data-feed="vesz">
+        <h3>Legutóbbi országos VÉSZ-közlemények</h3>
+        <p class="item-note" data-feed-status role="status">Közlemények betöltése…</p>
+        <ul class="bulletins" data-feed-items hidden></ul>
+        <p class="item-note"><a href="https://www.katasztrofavedelem.hu/modules/vesz/esemenyterkep" target="_blank" rel="noopener">Katasztrófavédelem – aktuális eseménytérkép</a></p>
+      </div>
+    </section>
+
+    <section id="szomszedok" aria-labelledby="szomszedok-cim">
+      <h2 id="szomszedok-cim">Szomszédos országok</h2>
+      <div class="sources foreign-list">
         <div class="panel">
           <h3>Ausztria</h3>
           <ul>
-            <li><a data-source href="https://warnungen.at-alert.at/en" target="_blank" rel="noopener">AT-Alert – aktuális hatósági jelzések</a></li>
-            <li><a href="https://www.bmi.gv.at/204/at-alert/" target="_blank" rel="noopener">AT-Alert – telefonos riasztások</a></li>
-            <li><a data-source href="https://geosphere.at/de/karten/wetterprognose" target="_blank" rel="noopener">GeoSphere Austria – időjárás és veszélyjelzés</a></li>
-            <li><a data-source href="https://routenplaner2.asfinag.at/" target="_blank" rel="noopener">ASFINAG – autópályák és forgalom</a></li>
+            <li><a data-foreign data-source href="https://routenplaner2.asfinag.at/" target="_blank" rel="noopener">ASFINAG – autópályák és forgalom</a></li>
+            <li><a data-foreign data-source href="https://warnungen.at-alert.at/en" target="_blank" rel="noopener">AT-Alert – aktuális hatósági jelzések</a></li>
+            <li><a data-foreign href="https://geosphere.at/de/karten/wetterprognose" target="_blank" rel="noopener">GeoSphere Austria – időjárás és veszélyjelzés</a></li>
+            <li><a data-foreign href="https://lawinen.report/" target="_blank" rel="noopener">Lavina-előrejelzés – Tirol és környéke</a></li>
           </ul>
         </div>
         <div class="panel">
-          <h3>Európa</h3>
+          <h3>Szlovákia és Szlovénia</h3>
           <ul>
-            <li><a data-source href="https://www.meteoalarm.org/hu/live/" target="_blank" rel="noopener">MeteoAlarm – veszélyjelzési térkép</a></li>
+            <li><a data-foreign href="https://ndsas.sk/public/sluzby/dopravne-informacie" target="_blank" rel="noopener">Szlovák autópályák – NDS forgalmi tájékoztatás</a></li>
+            <li><a data-foreign href="https://www.minv.sk/?varovanie-obyvatelstva-1=" target="_blank" rel="noopener">Szlovákia – polgári védelmi riasztás</a></li>
+            <li><a data-foreign href="https://www.promet.si/en/map" target="_blank" rel="noopener">Szlovénia – aktuális út- és autópályahelyzet</a></li>
+            <li><a data-foreign href="https://www.gov.si/en/registries/projects/sistem-javnega-obvescanja/" target="_blank" rel="noopener">Szlovénia – SI-ALARM</a></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Horvátország és Szerbia</h3>
+          <ul>
+            <li><a data-foreign href="https://www.hak.hr/info/stanje-na-cestama?lang=en" target="_blank" rel="noopener">Horvátország – HAK út- és határhelyzet</a></li>
+            <li><a data-foreign href="https://civilna-zastita.gov.hr/sruuk-sustav-za-rano-upozoravanje-i-upravljanje-krizama/7097" target="_blank" rel="noopener">Horvátország – lakossági figyelmeztető rendszer</a></li>
+            <li><a data-foreign href="https://www.amss.org.rs/na-putu/stanje-na-putu/strana/mapa" target="_blank" rel="noopener">Szerbia – AMSS, út- és határhelyzet</a></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Románia és Ukrajna</h3>
+          <ul>
+            <li><a data-foreign href="https://www.politiadefrontiera.ro/en/traficonline/" target="_blank" rel="noopener">Román határrendészet – Trafic Online</a></li>
+            <li><a data-foreign href="https://ro-alert.ro/" target="_blank" rel="noopener">Románia – RO-ALERT</a></li>
+            <li><a href="https://www.police.hu/hu/hirek-es-informaciok/hatarinfo" target="_blank" rel="noopener">Ukrán–magyar átkelők – rendőrségi Határinfó</a></li>
+            <li><a data-foreign href="https://bezpeka.dsns.gov.ua/materials/diyi-pid-chas-syhnalu-povitryanoyi-tryvohy-uvaha-vsim-alhorytm-ta-pravyla-povedinky" target="_blank" rel="noopener">Ukrajna – lakossági riasztás és polgári védelem</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="nemzetkozi" aria-labelledby="nemzetkozi-cim">
+      <h2 id="nemzetkozi-cim">Európai Unió és világ</h2>
+      <div class="sources foreign-list">
+        <div class="panel">
+          <h3>Katasztrófák</h3>
+          <ul>
+            <li><a data-foreign data-source href="https://www.gdacs.org/" target="_blank" rel="noopener">GDACS – földrengés, árvíz, erdőtűz, vihar</a></li>
+            <li><a data-foreign href="https://erccportal.jrc.ec.europa.eu/ECHO-Products/Maps/Daily" target="_blank" rel="noopener">EU polgári védelem – katasztrófatérképek</a></li>
+            <li><a href="https://www.meteoalarm.org/hu/live/" target="_blank" rel="noopener">MeteoAlarm – európai veszélyjelzések</a></li>
+            <li><a data-foreign href="https://www.avalanches.org/" target="_blank" rel="noopener">Európai lavinajelentések – EAWS</a></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Határok és utazás</h3>
+          <ul>
+            <li><a data-foreign href="https://home-affairs.ec.europa.eu/policies/schengen/schengen-area/temporary-reintroduction-border-control_en" target="_blank" rel="noopener">EU – ideiglenes schengeni határellenőrzések</a></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Járványok és betegségek</h3>
+          <ul>
+            <li><a data-foreign data-source href="https://www.ecdc.europa.eu/en/current-threats" target="_blank" rel="noopener">ECDC – aktuális európai járványügyi helyzet</a></li>
+            <li><a data-foreign data-source href="https://www.who.int/emergencies/disease-outbreak-news" target="_blank" rel="noopener">WHO – friss nemzetközi járványügyi közlemények</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="item-note">A „Magyar fordítás” az eredeti közleményt gépi fordítással nyitja meg. Egyes élő térképek az eredeti oldalon használhatók teljesen.</p>
+      <div class="panel-stack area-notices">
+        <div class="panel" data-feed="earthquake">
+          <h3>Világ – földrengések az elmúlt 24 órából (M 4,5+)</h3>
+          <p class="item-note" data-feed-status role="status">Földrengésadatok betöltése…</p>
+          <ul class="bulletins" data-feed-items hidden></ul>
+          <p class="item-note"><a data-foreign href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener">USGS – teljes földrengéstérkép</a></p>
+        </div>
+        <div class="panel" data-feed="who">
+          <h3>Világ – a WHO legutóbbi járványügyi közleményei</h3>
+          <p class="item-note" data-feed-status role="status">Közlemények betöltése…</p>
+          <ul class="bulletins" data-feed-items hidden></ul>
+          <button class="button" id="translate-headlines" type="button" hidden>Címek fordítása magyarra</button>
+          <p class="item-note"><a href="https://www.who.int/emergencies/disease-outbreak-news" target="_blank" rel="noopener">WHO – az összes eredeti közlemény</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="rendorseg" aria-labelledby="rendorseg-cim">
+      <h2 id="rendorseg-cim">Rendőrség – kiemelt ügyek és körözések</h2>
+      <div class="sources">
+        <div class="panel">
+          <h3>Hazai ügyek</h3>
+          <ul>
+            <li><a data-source href="https://www.police.hu/hu/hirek-es-informaciok/legfrissebb-hireink/bunugyek" target="_blank" rel="noopener">Rendőrség – friss bűnügyi közlemények</a></li>
+            <li><a href="https://www.police.hu/hu/hirek-es-informaciok/legfrissebb-hireink/felhivasok" target="_blank" rel="noopener">Rendőrség – lakossági felhívások</a></li>
+            <li><a href="https://www.police.hu/hu/hirek-es-informaciok/utinfo/teruletlezarasok" target="_blank" rel="noopener">Rendőrség – területlezárások</a></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Aktív nyilvános körözések</h3>
+          <ul>
+            <li><a href="https://www.police.hu/hu/koral/toplistas-korozesek" target="_blank" rel="noopener">Magyar körözési toplista</a></li>
+            <li><a href="https://www.police.hu/hu/koral/elfogatoparancs-alapjan-korozott-szemelyek" target="_blank" rel="noopener">Elfogatóparancs alapján körözöttek</a></li>
+            <li><a href="https://www.police.hu/hu/koral/eltunt-szemelyek" target="_blank" rel="noopener">Eltűnt személyek keresése</a></li>
+            <li><a data-foreign href="https://eumostwanted.eu/" target="_blank" rel="noopener">Európai körözési toplista – EU Most Wanted</a></li>
           </ul>
         </div>
       </div>
@@ -474,6 +647,115 @@
       form.hidden = false;
       loadWeather();
     })();
+  </script>
+  <script>
+    const county = document.getElementById('county');
+    const countyMap = document.getElementById('county-map');
+    const mapUrl = new URL(countyMap.href + '/');
+    county.addEventListener('change', () => {
+      if (county.value) {
+        mapUrl.searchParams.set('county', county.value);
+        countyMap.textContent = county.selectedOptions[0].textContent + ' – eseménytérkép megnyitása';
+      } else {
+        mapUrl.searchParams.delete('county');
+        countyMap.textContent = 'Országos eseménytérkép megnyitása';
+      }
+      countyMap.href = mapUrl.href;
+    });
+    document.getElementById('county-controls').hidden = false;
+
+    function translationLink(url) {
+      const translated = document.createElement('a');
+      translated.href = 'https://translate.google.com/translate?' +
+        new URLSearchParams({ sl: 'auto', tl: 'hu', u: url });
+      translated.target = '_blank';
+      translated.rel = 'noopener';
+      translated.textContent = 'Magyar fordítás';
+      return translated;
+    }
+
+    for (const original of document.querySelectorAll('[data-foreign]')) {
+      const translated = translationLink(original.href);
+      translated.setAttribute('aria-label', 'Magyar fordítás – ' + original.textContent.trim());
+      const wrapper = document.createElement('span');
+      wrapper.className = 'translated-link';
+      wrapper.append(translated);
+      original.after(wrapper);
+    }
+
+    const feeds = [...document.querySelectorAll('[data-feed]')];
+    const timestamp = new Intl.DateTimeFormat('hu-HU', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Budapest' });
+    const mag = new Intl.NumberFormat('hu-HU', { maximumFractionDigits: 1 });
+    const translateButton = document.getElementById('translate-headlines');
+
+    function renderFeed(panel, data) {
+      const name = panel.dataset.feed;
+      const status = panel.querySelector('[data-feed-status]');
+      const list = panel.querySelector('[data-feed-items]');
+      const checked = Date.parse(data?.updated);
+      if (!Number.isFinite(checked)) {
+        status.textContent = 'A közlemények most a forrás oldalán érhetők el.';
+        return;
+      }
+      if (Date.now() - checked > 2 * 60 * 60 * 1000) {
+        status.textContent = 'A másolat két óránál régebbi. A friss adatokért nyisd meg a hivatalos forrást.';
+        return;
+      }
+      status.textContent = (data.available ? 'Lekérdezve: ' : 'Az utolsó sikeres lekérdezés: ') +
+        timestamp.format(checked) + (data.items.length ? '' : ' · A forrás nem adott közleményt.');
+      for (const item of data.items) {
+        const li = document.createElement('li');
+        const original = document.createElement('a');
+        original.href = item.url;
+        original.target = '_blank';
+        original.rel = 'noopener';
+        original.textContent = name === 'earthquake' ? 'M ' + mag.format(item.magnitude) + ' · ' + item.title : item.title;
+        li.append(original, ' · ' + timestamp.format(new Date(item.date)));
+        if (name !== 'vesz') li.append(' · ', translationLink(item.url));
+        if (name === 'who') {
+          original.lang = 'en';
+          original.className = 'who-headline';
+        }
+        list.append(li);
+      }
+      list.hidden = !data.items.length;
+      if (name === 'who' && data.items.length && typeof Translator !== 'undefined') translateButton.hidden = false;
+    }
+
+    async function loadPublicNotices() {
+      const url = location.protocol === 'file:'
+        ? 'https://gyuszibocfoldi-hue.github.io/gyuszi-app-center/informacios-kozpont/safety-data.json'
+        : './safety-data.json';
+      try {
+        const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(9000) });
+        if (!response.ok) throw new Error('A közleményfájl nem érhető el.');
+        const data = await response.json();
+        for (const panel of feeds) renderFeed(panel, data[panel.dataset.feed]);
+      } catch {
+        for (const panel of feeds) renderFeed(panel);
+      }
+    }
+
+    translateButton.addEventListener('click', async () => {
+      translateButton.disabled = true;
+      translateButton.textContent = 'Fordítás…';
+      let translator;
+      try {
+        translator = await Translator.create({ sourceLanguage: 'en', targetLanguage: 'hu' });
+        const headlines = [...document.querySelectorAll('.who-headline')];
+        const translated = await Promise.all(headlines.map(headline => translator.translate(headline.textContent)));
+        headlines.forEach((headline, i) => {
+          headline.textContent = translated[i];
+          headline.lang = 'hu';
+        });
+        translateButton.textContent = 'A címek magyar gépi fordításban láthatók';
+      } catch {
+        translateButton.textContent = 'Használd a közlemény melletti Magyar fordítás linket';
+      } finally {
+        translator?.destroy();
+      }
+    });
+    loadPublicNotices();
   </script>
 </body>
 </html>
