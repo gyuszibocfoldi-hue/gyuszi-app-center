@@ -1,0 +1,67 @@
+name: Munka- és Partnerkereső frissítése
+on:
+  push:
+    paths:
+      - .github/workflows/munka-partnerkereso.yml
+      - munkakereso/collect.py
+      - munkakereso/translate_titles.py
+  workflow_dispatch:
+    inputs:
+      companies:
+        description: A teljes cégtár újragyűjtése
+        type: boolean
+        default: false
+  schedule:
+    - cron: '19 5,11,17 * * *'
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: gyuszi-munka-es-partnerkereso
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/gyuszi-munka-models
+          key: munkakereso-forditomodellek-v1-${{ github.run_id }}
+          restore-keys: munkakereso-forditomodellek-v1-
+      - name: Nyílt fordítómotor telepítése
+        run: python -m pip install 'ctranslate2>=4.5,<5' 'sentencepiece>=0.2,<1'
+      - name: Cégtár és munkák frissítése
+        env:
+          REFRESH_COMPANIES: ${{ inputs.companies }}
+        run: |
+          if [ "$REFRESH_COMPANIES" = true ] || [ "$(date -u +%u-%H)" = 1-05 ]; then
+            python -B munkakereso/collect.py --companies
+          else
+            python -B munkakereso/collect.py
+          fi
+      - name: Frissítés közzététele
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name gyuszi-bot
+          git config user.email gyuszi-bot@users.noreply.github.com
+          git add munkakereso/companies.json munkakereso/opportunities.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'A Munka- és Partnerkereső adatainak frissítése'
+            if ! git push origin "HEAD:$GITHUB_REF"; then
+              git pull --rebase origin "$GITHUB_REF"
+              git push origin "HEAD:$GITHUB_REF"
+            fi
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi
