@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Okmányok, fizetnivalók, családi időpontok és garanciák egy helyen.">
+  <meta name="description" content="Időpontok, feladatlisták, emlékeztetők és határidők egy helyen.">
   <meta name="theme-color" content="#183c32">
-  <title>Iratok és teendők · Gyuszi App Center</title>
+  <title>Emlékeztetők és időpontok · Gyuszi App Center</title>
   <style>
     :root {
       color-scheme: light; font: 100%/1.5 system-ui, sans-serif;
@@ -117,13 +117,15 @@
   <header class="masthead">
     <div class="wrap">
       <a class="brand" href="../">GYUSZI APP CENTER</a>
-      <h1>Iratok és teendők</h1>
-      <p class="intro">Személyes iratok, emlékeztetők, határidők és időpontok.</p>
+      <h1 id="page-heading">Emlékeztetők és időpontok</h1>
+      <p class="intro">Családi időpontok, teendők és határidők.</p>
     </div>
   </header>
   <main class="wrap">
     <div class="actions primary-actions">
-      <a class="button secondary" href="./iratok.html">Személyes iratok</a>
+      <a class="button secondary" id="all-link" href="./">Emlékeztetők</a>
+      <a class="button secondary" id="appointments-link" href="#idopontok">Időpontok</a>
+      <a class="button secondary" id="tasks-link" href="#teendok">Határidős teendők</a>
       <button class="button" type="button" id="add-reminder">Új emlékeztető</button>
       <button class="button secondary" type="button" id="open-payday">Fizetésnap beállítása</button>
       <a class="button text" id="warranty-link" href="#garanciak">Garanciák</a>
@@ -133,7 +135,7 @@
       <p><strong>Mintaadatok.</strong> Írd át a példákat a saját dátumaidra, vagy töröld őket.</p>
       <button class="button text" type="button" id="clear-samples">Minták törlése</button>
     </aside>
-    <section class="panel pay-panel" aria-labelledby="pay-title">
+    <section class="panel pay-panel" id="payment-panel" aria-labelledby="pay-title">
       <h2 id="pay-title">Fizetnivalók</h2>
       <dl class="pay-grid">
         <div><dt>Következő fizetési határidő</dt><dd id="next-payment"></dd></div>
@@ -330,6 +332,7 @@
   let draftFiles = [];
   let currentCalendar = null;
   let filter = 'open';
+  let route = '';
   let currentPreviewUrl = '';
   let previewRequest = 0;
   let dbPromise;
@@ -603,8 +606,16 @@
     return section;
   }
 
+  function belongsToRoute(item) {
+    if (route === '#teendok') return Boolean(item.steps?.length);
+    if (route !== '#idopontok') return true;
+    const category = types.get(item.type)?.[0];
+    return category === 'appointment' || category === 'health' || ['service', 'vet'].includes(item.type)
+      || (item.type === 'other' && Boolean(item.time));
+  }
+
   function render() {
-    const sorted = [...state.items].sort(sortByDue);
+    const sorted = state.items.filter(belongsToRoute).sort(sortByDue);
     fillPeople();
     const person = byId('person-filter').value;
     const scoped = person ? sorted.filter(item => personKey(item.assignee) === person) : sorted;
@@ -1032,10 +1043,10 @@
     const repeat = calendarRepeat(item);
     const trigger = alarms.get(item.alert);
     const lines = [
-      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gyuszi App Center//Iratok és teendők//HU', 'CALSCALE:GREGORIAN',
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gyuszi App Center//Emlékeztetők//HU', 'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT', 'UID:' + item.id + '@gyuszibocfoldi-hue.github.io', 'DTSTAMP:' + compactUtc(stamp),
       'DTSTART:' + dateTime, 'DURATION:PT30M', 'SUMMARY:' + icsText(item.title),
-      'DESCRIPTION:' + icsText(item.notes || 'Emlékeztető az Iratok és teendők alkalmazásból.'),
+      'DESCRIPTION:' + icsText(item.notes || 'Emlékeztető a Gyuszi App Centerből.'),
     ];
     if (repeat) lines.push('RRULE:' + repeat);
     if (trigger) lines.push('BEGIN:VALARM', 'TRIGGER:' + trigger, 'ACTION:DISPLAY', 'DESCRIPTION:' + icsText(item.title), 'END:VALARM');
@@ -1062,12 +1073,28 @@
     byId('calendar-dialog').showModal();
   }
 
-  function applyWarrantyFilter() {
-    if (location.hash !== '#garanciak') return;
+  function applyRoute() {
+    route = location.hash;
+    const appointment = route === '#idopontok';
+    const tasks = route === '#teendok';
+    const warranty = route === '#garanciak';
+    const heading = appointment ? 'Időpontok' : tasks ? 'Határidős teendők' : 'Emlékeztetők';
+    byId('page-heading').textContent = heading;
+    byId('list-title').textContent = heading;
+    document.title = heading + ' · Gyuszi App Center';
+    byId('payment-panel').hidden = appointment || tasks || warranty;
+    byId('open-payday').hidden = appointment || tasks || warranty;
+    byId('add-reminder').textContent = appointment ? 'Új időpont' : 'Új emlékeztető';
     filter = 'open';
-    byId('category-filter').value = 'warranty';
+    byId('category-filter').value = warranty ? 'warranty' : '';
+    byId('search').value = '';
+    for (const [id, active] of [['all-link', !appointment && !tasks && !warranty], ['appointments-link', appointment],
+      ['tasks-link', tasks], ['warranty-link', warranty]]) {
+      if (active) byId(id).setAttribute('aria-current', 'page');
+      else byId(id).removeAttribute('aria-current');
+    }
     render();
-    byId('emlekeztetok').scrollIntoView();
+    if (warranty) byId('emlekeztetok').scrollIntoView();
   }
 
   form.addEventListener('submit', saveReminder);
@@ -1092,7 +1119,11 @@
     editDialog.close();
     if (commit('Emlékeztető törölve.')) removeFiles(removed.files ?? []);
   });
-  byId('add-reminder').addEventListener('click', () => openEditor(null, byId('category-filter').value === 'warranty' ? 'warranty' : 'other'));
+  byId('add-reminder').addEventListener('click', () => {
+    const appointmentType = route === '#idopontok' ? 'government' : 'other';
+    openEditor(null, byId('category-filter').value === 'warranty' ? 'warranty' : appointmentType);
+    if (route === '#idopontok') titleInput.value = '';
+  });
   byId('calculate-warranty').addEventListener('click', calculateWarranty);
   byId('files-dialog').addEventListener('close', resetPreview);
   byId('file-preview').addEventListener('error', () => {
@@ -1136,18 +1167,14 @@
     byId('add-reminder').focus();
   });
   byId('warranty-link').addEventListener('click', () => {
-    filter = 'open';
-    byId('category-filter').value = 'warranty';
-    byId('search').value = '';
-    render();
-    byId('emlekeztetok').scrollIntoView();
+    if (location.hash === '#garanciak') applyRoute();
   });
-  window.addEventListener('hashchange', applyWarrantyFilter);
+  window.addEventListener('hashchange', applyRoute);
   window.addEventListener('focus', checkSnoozes);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) checkSnoozes(); });
   fillOptions();
   checkSnoozes();
-  applyWarrantyFilter();
+  applyRoute();
   </script>
 </body>
 </html>
