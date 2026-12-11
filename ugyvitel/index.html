@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Üzleti Segéd · Gyuszi App Center</title>
+  <meta name="description" content="Ügyfelek, ajánlatok, munkák, költségek és fizetések nyilvántartása.">
+  <script src="./app.js?v=1" defer></script>
+  <style>
+    :root { font:100%/1.48 system-ui,sans-serif; color:#243221; background:#f6f5ed; color-scheme:light; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none!important; }
+    body { margin:0; }
+    .wrap { width:min(1050px,calc(100% - 28px)); margin:auto; }
+    header { border-top:4px solid #c48f48; color:#fff; background:#283f35; padding:14px 0 22px; }
+    header a { color:#f7d7a4; text-underline-offset:4px; font-weight:700; }
+    h1 { margin:7px 0 4px; font:500 clamp(2.35rem,6vw,4rem)/1.08 Georgia,serif; }
+    h2,h3,p { margin:0; }
+    h2 { font-size:1.23rem; }
+    h3 { font-size:1.07rem; }
+    .subtitle { color:#e6eee6; }
+    main { padding:16px 0 34px; }
+    .panel { background:#fff; border:1px solid #d9dfd2; border-radius:13px; padding:14px; margin-bottom:12px; }
+    .row,.actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .row { justify-content:space-between; }
+    button,input,select,textarea { font:inherit; }
+    button,.button { border:1px solid #b5c4ba; border-radius:8px; min-height:44px; padding:7px 12px; background:#fff; color:#285140; font-weight:700; cursor:pointer; text-decoration:none; }
+    .button { display:inline-flex; align-items:center; }
+    button:hover,.button:hover { background:#edf3ee; }
+    button.primary,button[aria-pressed=true] { color:white; background:#285140; border-color:#285140; }
+    button:disabled { opacity:.55; cursor:default; }
+    button.danger { color:#9a3531; }
+    :focus-visible { outline:3px solid #ad762d; outline-offset:3px; }
+    .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin:10px 0; }
+    .wide { grid-column:1/-1; }
+    label { display:grid; gap:4px; min-width:0; font-weight:650; }
+    input,select,textarea { width:100%; min-height:44px; border:1px solid #a7b5aa; padding:7px 8px; border-radius:7px; background:#fff; color:#243221; }
+    textarea { min-height:66px; resize:vertical; }
+    .metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin:0 0 12px; }
+    .metrics div { background:#edf1e5; border:1px solid #dfe4d8; padding:9px 11px; min-width:0; border-radius:10px; overflow-wrap:anywhere; }
+    .metrics strong { display:block; }
+    .metrics span,.muted { color:#516155; font-size:.9rem; }
+    .pill { display:inline-block; font-size:.86rem; background:#edf1e5; border-radius:5px; padding:2px 6px; margin:2px 4px 0 0; }
+    .late { background:#fae7e3; color:#8a2d25; }
+    .identity { flex:1 1 210px; min-width:0; overflow-wrap:anywhere; }
+    .list { list-style:none; margin:8px 0 0; padding:0; }
+    .list li { border-top:1px solid #e1e5dd; padding:9px 0; }
+    #status,.result { color:#265642; }
+    #status:not(:empty),.result:not(:empty) { padding-block:6px; }
+    [data-error] { color:#942d27!important; }
+    dialog { width:min(760px,calc(100% - 22px)); max-height:90vh; overflow:auto; background:white; border:1px solid #b9c6ba; border-radius:13px; padding:14px; color:#243221; }
+    dialog::backdrop { background:#18291ec5; }
+    .ledger { margin:10px 0; padding:10px; border:1px solid #d9dfd2; border-radius:9px; }
+    .tool-frame { width:100%; height:72vh; min-height:420px; border:0; margin-top:12px; }
+    #main-nav { margin-bottom:12px; }
+    @media(max-width:530px) { .wrap { width:calc(100% - 20px); } .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .fields { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a href="../">← Gyuszi App Center</a>
+      <h1>Üzleti Segéd</h1>
+      <p class="subtitle">Az üzleti ötlettől az ajánlaton és a munkán át a befizetésig.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <p id="status" role="status" aria-live="polite"></p>
+    <nav id="main-nav" class="actions" aria-label="Üzleti Segéd menü">
+      <button type="button" data-view="jobs" aria-pressed="true">Munkák</button>
+      <button type="button" data-view="customers" aria-pressed="false">Ügyfelek</button>
+      <button type="button" data-view="quoteTool" aria-pressed="false">Ajánlat és Munkalap</button>
+      <button type="button" data-view="quotes" aria-pressed="false">Mentett ajánlatok</button>
+      <button type="button" data-view="payments" aria-pressed="false">Pénzügyek</button>
+      <button type="button" data-view="ideas" aria-pressed="false">Üzleti Ötlettár</button>
+      <button type="button" data-view="backup" aria-pressed="false">Adatmentés</button>
+    </nav>
+    <div class="metrics" id="dashboard" aria-label="Áttekintés">
+      <div><span>Nyitott munkák</span><strong id="open-total">0</strong></div>
+      <div><span>Hátralék pénznemenként</span><strong id="balance-total">—</strong></div>
+      <div><span>Következő határidő</span><strong id="next-due">—</strong></div>
+    </div>
+    <section id="records-panel" class="panel" aria-labelledby="view-title">
+      <div class="row">
+        <h2 id="view-title">Munkák</h2>
+        <button type="button" id="add" class="primary">Új munka</button>
+      </div>
+      <div id="finance-summary" class="ledger" hidden>
+        <label>Hónap<input id="finance-month" type="month"></label>
+        <div id="monthly-totals"></div>
+      </div>
+      <div class="fields">
+        <label>Keresés<input id="search" type="search"></label>
+        <label id="stage-filter-label">Állapot<select id="stage-filter"></select></label>
+      </div>
+      <p id="count" class="muted"></p>
+      <ul id="results" class="list"></ul>
+    </section>
+    <section id="tool-panel" class="panel" aria-labelledby="tool-title" hidden>
+      <h2 id="tool-title"></h2>
+      <iframe class="tool-frame" id="quoteTool-frame" title="Ajánlat és Munkalap" hidden></iframe>
+      <iframe class="tool-frame" id="ideas-frame" title="Üzleti Ötlettár" hidden></iframe>
+    </section>
+    <section id="backup-panel" class="panel" aria-labelledby="backup-title" hidden>
+      <h2 id="backup-title">Adatmentés</h2>
+      <p>A mentés az ügyfeleket, munkákat, tételeket, a Center ajánlatait és az Üzleti Ötlettárat tartalmazza. Tartsd biztonságos helyen, mert személyes és üzleti adatokat is tartalmazhat.</p>
+      <div class="fields">
+        <button class="primary" type="button" id="export">Mentés letöltése</button>
+        <label>Mentésből hiányzó adatok hozzáadása<input id="import" type="file" accept=".json,application/json"></label>
+        <label>AjánlatMester-ajánlatok átvétele (JSON)<input id="desktop-import" type="file" accept=".json,application/json"></label>
+      </div>
+      <p class="muted">Az AjánlatMester JSON-mentéséből átvett ajánlatok a Mentett ajánlatok fülön jelennek meg.</p>
+      <p id="backup-message" class="result" role="status"></p>
+    </section>
+    <p class="muted">A rögzített adatok ebben a böngészőben érhetők el.</p>
+  </main>
+  <dialog id="job-dialog">
+    <div class="row"><h2 id="job-title">Munka adatai</h2><form method="dialog"><button>Bezárás</button></form></div>
+    <form id="job-form">
+      <div class="fields">
+        <label class="wide">Munka neve<input name="title" maxlength="140" required></label>
+        <label>Ügyfél<select name="customer" id="job-customer"></select></label>
+        <label>Állapot<select name="stage" id="job-stage"></select></label>
+        <label>Határidő<input name="due" type="date" min="1900-01-01" max="9999-12-31"></label>
+        <label>Pénznem<select name="currency"><option value="HUF">Forint (HUF)</option><option value="EUR">Euró (EUR)</option></select></label>
+        <label>Megállapodott nettó összeg<input name="net" type="number" min="0" max="1000000000" step="0.01"></label>
+        <label>Fizetendő összeg<input name="billed" type="number" min="0" max="1000000000" step="0.01"></label>
+        <label>Fizetési határidő<input name="paymentDue" type="date" min="1900-01-01" max="9999-12-31"></label>
+        <label>Bizonylat száma<input name="reference" maxlength="80"></label>
+        <label>Következő lépés<input name="next" maxlength="200"></label>
+        <label class="wide">Megjegyzés<textarea name="note" maxlength="4000"></textarea></label>
+      </div>
+      <p class="muted" id="quote-reference"></p>
+      <p id="job-message" class="result" role="status"></p>
+      <div class="actions">
+        <button class="primary">Munka mentése</button>
+        <button id="delete-job" type="button" class="danger">Munka törlése</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="customer-dialog">
+    <div class="row"><h2 id="customer-title">Ügyfél adatai</h2><form method="dialog"><button>Bezárás</button></form></div>
+    <form id="customer-form">
+      <div class="fields">
+        <label class="wide">Név vagy cégnév<input name="name" required maxlength="140"></label>
+        <label>Telefonszám<input name="phone" type="tel" maxlength="50"></label>
+        <label>E-mail<input name="email" type="email" maxlength="160"></label>
+        <label class="wide">Cím<input name="address" maxlength="240"></label>
+        <label class="wide">Megjegyzés<textarea name="note" maxlength="3000"></textarea></label>
+      </div>
+      <p id="customer-message" class="result" role="status"></p>
+      <div class="actions"><button class="primary">Ügyfél mentése</button><button type="button" id="delete-customer" class="danger">Ügyfél törlése</button></div>
+    </form>
+  </dialog>
+  <dialog id="ledger-dialog">
+    <div class="row"><h2 id="ledger-title">Tételek</h2><form method="dialog"><button>Bezárás</button></form></div>
+    <div id="ledger-summary" class="ledger"></div>
+    <div class="row"><h3>Mentett tételek</h3><button type="button" id="new-entry">Új tétel</button></div>
+    <ul id="entries" class="list"></ul>
+    <form id="entry-form" class="ledger">
+      <div class="fields">
+        <label>Típus<select name="kind" id="entry-kind">
+          <option value="work">Munkaidő</option><option value="material">Anyag</option>
+          <option value="travel">Utazás</option><option value="sub">Alvállalkozó</option>
+          <option value="other">Egyéb költség</option><option value="payment">Befizetés</option>
+        </select></label>
+        <label>Dátum<input name="date" type="date" min="1900-01-01" max="9999-12-31" required></label>
+        <label id="entry-hours-label">Munkaóra<input name="hours" type="number" min="0" max="100000" step="0.01"></label>
+        <label id="entry-amount-label">Összeg<input name="amount" type="number" min="0" max="1000000000" step="0.01"></label>
+        <label class="wide">Megjegyzés<input name="note" maxlength="250"></label>
+      </div>
+      <p id="entry-message" class="result" role="status"></p>
+      <button class="primary">Tétel mentése</button>
+    </form>
+  </dialog>
+</body>
+</html>
