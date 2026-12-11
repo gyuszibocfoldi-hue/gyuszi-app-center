@@ -1,7 +1,7 @@
 'use strict';
 
 const $ = id => document.getElementById(id);
-const views = {allasok:'Állások', alvallalkozok:'Alvállalkozói munkák', cegek:'Cégtár'};
+const views = {allasok:'Állások', alvallalkozok:'Alvállalkozói munkák', cegek:'Cégtár', kozvetitok:'Állásközpontok és közvetítők'};
 const regions = {'AT-1':'Burgenland', 'AT-3':'Alsó-Ausztria', 'AT-6':'Stájerország', 'AT-9':'Bécs', 'AT-4':'Felső-Ausztria', 'AT-5':'Salzburg', 'AT-2':'Karintia', 'AT-7':'Tirol', 'AT-8':'Vorarlberg'};
 const sectors = {
   epites:'Építőipar és szerelés', gyartas:'Gyártás és szalagmunka', takaritas:'Takarítás',
@@ -67,8 +67,11 @@ function setFilters(rows, directory, reset) {
   const location = $('region');
   const previous = location.value;
   const ordered = [...new Set(rows.map(row => row.country))].sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'hu'));
-  const options = [['', directory ? 'Minden tartomány' : 'Ausztria és EU'], ['AT-1', 'Burgenland'], ['near', 'Ausztria keleti része'], ['AT', 'Egész Ausztria']];
-  for (const [id, name] of Object.entries(regions)) if (id !== 'AT-1') options.push([id, name]);
+  const curated = current === 'kozvetitok';
+  const options = [['', curated ? 'Minden szolgáltató' : directory ? 'Minden tartomány' : 'Ausztria és EU'], ['AT-1', 'Burgenland']];
+  if (curated) options.push(['hu-support', 'Magyar vagy magyar nyelvű szolgáltató']);
+  else options.push(['near', 'Ausztria keleti része'], ['AT', 'Egész Ausztria']);
+  for (const [id, name] of Object.entries(regions)) if (id !== 'AT-1' && (!curated || rows.some(row => row.region === id))) options.push([id, name]);
   if (!directory) options.push(['other', 'EU · Ausztrián kívül'], ...ordered.filter(code => code !== 'AT').map(code => [code, nameOf(code)]));
   location.replaceChildren(...options.map(([id, label]) => new Option(label, id)));
   location.value = !reset && options.some(([value]) => value === previous) ? previous : '';
@@ -78,6 +81,7 @@ function setFilters(rows, directory, reset) {
 }
 function includesRegion(row, region) {
   if (!region) return true;
+  if (region === 'hu-support') return Boolean(row.hungarian);
   if (region === 'near') return order.includes(row.region);
   if (region === 'other') return row.country !== 'AT';
   return region.includes('-') ? row.region === region : row.country === region;
@@ -111,17 +115,19 @@ function card(row, directory) {
   const heading = el('h3', labelFor(row));
   const tags = el('div', '', 'pills');
   if (row.region === 'AT-1') tags.append(el('span', 'Burgenland', 'pill near'));
-  tags.append(el('span', sectors[row.sector] ?? 'Egyéb', 'pill'));
+  tags.append(el('span', row.service || sectors[row.sector] || 'Egyéb', 'pill'));
+  if (row.hungarian) tags.append(el('span', 'Magyarul is', 'pill'));
   if (row.standing) tags.append(el('span', 'Folyamatos partnerjelentkezés', 'pill'));
   if (!directory && row.stale) tags.append(el('span', 'Utolsó elérhető adat', 'pill'));
-  const place = [row.city, regions[row.region] || row.regionText, nameOf(row.country)].filter(Boolean).filter((x, i, list) => list.indexOf(x) === i).join(' · ');
+  const place = [row.city, regions[row.region] || row.regionText, row.market || nameOf(row.country)].filter(Boolean).filter((x, i, list) => list.indexOf(x) === i).join(' · ');
   card.append(tags, heading);
   if (place) card.append(el('p', place, 'muted'));
   if (directory) {
     if (row.address) card.append(el('p', row.address, 'muted'));
+    if (row.description) card.append(el('p', row.description));
     const links = el('div', '', 'buttons foot');
     const website = pathLink('Cég weboldala', row.website);
-    const map = pathLink('Adatlap a térképen', row.url);
+    const map = pathLink(row.service ? 'Megnyitás' : 'Adatlap a térképen', row.url);
     if (website) links.append(website);
     if (map) links.append(map);
     card.append(links);
@@ -143,12 +149,16 @@ function card(row, directory) {
 }
 function activeRows() {
   if (!datasets) return [];
+  if (current === 'kozvetitok') return datasets.intermediaries;
   return current === 'cegek' ? datasets.companies : datasets.opportunities.filter(row => row.type === (current === 'alvallalkozok' ? 'partner' : 'job'));
 }
 function render() {
-  const directory = current === 'cegek';
+  const companies = current === 'cegek';
+  const curated = current === 'kozvetitok';
+  const directory = companies || curated;
   $('results-title').textContent = views[current];
-  $('osm-attribution').hidden = !directory;
+  $('osm-attribution').hidden = !companies;
+  $('industry-filter').hidden = curated;
   for (const button of $('views').querySelectorAll('button')) button.setAttribute('aria-pressed', button.dataset.view === current);
   if (!datasets) return;
   const all = activeRows();
@@ -157,15 +167,15 @@ function render() {
   const queries = fold($('query').value).split(/\s+/).filter(Boolean);
   const rows = ordered(all.filter(row => {
     const text = fold([row.name, row.title, row.titleHu, row.company, row.city, row.address, regions[row.region], row.regionText,
-      nameOf(row.country), sectors[row.sector], row.summaryHu, row.workingTime].filter(Boolean).join(' '));
+      nameOf(row.country), sectors[row.sector], row.summaryHu, row.workingTime, row.service, row.market, row.description].filter(Boolean).join(' '));
     return includesRegion(row, area) && (!industry || row.sector === industry) && queries.every(word => text.includes(word));
   }));
   $('results').replaceChildren(...rows.slice(0, limit).map(row => card(row, directory)));
   $('more').hidden = limit >= rows.length;
-  const meta = datasets[directory ? 'companyEntries' : 'jobEntries'];
+  const meta = datasets[companies ? 'companyEntries' : 'jobEntries'];
   const count = meta.filter(entry => entry.ok).length;
   const last = asDate(latest(meta), dateFormat);
-  $('notice').textContent = [
+  $('notice').textContent = curated ? 'Hivatalos állásközpontok és külföldi munkákat kínáló szolgáltatók.' : [
     last && (directory ? 'Cégtár frissítve ' : 'Hirdetések frissítve ') + last,
     meta.length > count ? 'Egyes adatforrások átmenetileg nem elérhetők.' : '',
     !last ? 'A kereső első adatgyűjtése még nem fejeződött be. Addig használd a forrásoldalakat.' : ''
@@ -181,7 +191,8 @@ function route() {
   const target = location.hash.slice(1);
   current = Object.hasOwn(views, target) ? target : 'allasok';
   limit = pageSize;
-  setFilters(activeRows(), current === 'cegek', true);
+  if (current === 'kozvetitok') $('sector').value = '';
+  setFilters(activeRows(), current === 'cegek' || current === 'kozvetitok', true);
   render();
 }
 async function readData(url) {
@@ -207,9 +218,10 @@ $('more').addEventListener('click', () => {
 window.addEventListener('hashchange', route);
 route();
 $('notice').textContent = 'Adatok betöltése…';
-Promise.all([readData('./companies.json'), readData('./opportunities.json')]).then(([companies, jobs]) => {
+Promise.all([readData('./companies.json'), readData('./opportunities.json'), readData('./intermediaries.json')]).then(([companies, jobs, services]) => {
   datasets = {companies:sourceRows(companies, true), opportunities:sourceRows(jobs, false),
+              intermediaries:Array.isArray(services.items) ? services.items : [],
               companyEntries:Object.values(companies.regions ?? {}), jobEntries:Object.values(jobs.sources ?? {})};
-  setFilters(activeRows(), current === 'cegek', false);
+  setFilters(activeRows(), current === 'cegek' || current === 'kozvetitok', false);
   render();
 });

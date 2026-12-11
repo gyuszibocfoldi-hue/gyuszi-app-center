@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Munka- és Partnerkereső · Gyuszi App Center</title>
   <meta name="description" content="Osztrák és uniós állások, alvállalkozói felhívások és kereshető cégtár.">
-  <script src="./app.js?v=1" defer></script>
+  <script src="./app.js?v=2" defer></script>
   <style>
     :root { color-scheme:light; font:16px/1.55 system-ui,sans-serif; color:#172d3d; background:#f1f4f3; }
     * { box-sizing:border-box; }
@@ -63,12 +63,13 @@
       <button type="button" data-view="allasok" aria-pressed="true">Állások</button>
       <button type="button" data-view="alvallalkozok" aria-pressed="false">Alvállalkozói munkák</button>
       <button type="button" data-view="cegek" aria-pressed="false">Cégtár</button>
+      <button type="button" data-view="kozvetitok" aria-pressed="false">Állásközpontok és közvetítők</button>
     </nav>
     <section class="box" aria-label="Szűrők">
       <div class="filter-fields">
         <label>Keresés<input type="search" id="query" placeholder="Munka, cég vagy település"></label>
         <label>Térség<select id="region"></select></label>
-        <label>Ágazat<select id="sector"></select></label>
+        <label id="industry-filter">Ágazat<select id="sector"></select></label>
         <label>Rendezés<select id="sort"><option value="near">Határhoz közel elöl</option><option value="fresh">Legújabb elöl</option><option value="name">Név szerint</option></select></label>
       </div>
     </section>

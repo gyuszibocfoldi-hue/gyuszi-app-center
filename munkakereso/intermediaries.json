@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "ams-eisenstadt",
+      "name": "AMS Eisenstadt",
+      "city": "Eisenstadt",
+      "address": "Ödenburgerstraße 4",
+      "region": "AT-1",
+      "country": "AT",
+      "sector": "kozvetites",
+      "service": "Hivatalos állásközpont",
+      "url": "https://www.ams.at/arbeitsuchende/arbeitslos-was-tun/ihre-meldepflichten/meldestellen-ams-bundeslaender/meldestellen-bgld"
+    },
+    {
+      "id": "ams-mattersburg",
+      "name": "AMS Mattersburg",
+      "city": "Mattersburg",
+      "address": "Mozartgasse 2",
+      "region": "AT-1",
+      "country": "AT",
+      "sector": "kozvetites",
+      "service": "Hivatalos állásközpont",
+      "url": "https://www.ams.at/arbeitsuchende/arbeitslos-was-tun/ihre-meldepflichten/meldestellen-ams-bundeslaender/meldestellen-bgld"
+    },
+    {
+      "id": "ams-neusiedl",
+      "name": "AMS Neusiedl am See",
+      "city": "Neusiedl am See",
+      "address": "Wiener Straße 15",
+      "region": "AT-1",
+      "country": "AT",
+      "sector": "kozvetites",
+      "service": "Hivatalos állásközpont",
+      "url": "https://www.ams.at/arbeitsuchende/arbeitslos-was-tun/ihre-meldepflichten/meldestellen-ams-bundeslaender/meldestellen-bgld"
+    },
+    {
+      "id": "ams-oberpullendorf",
+      "name": "AMS Oberpullendorf",
+      "city": "Oberpullendorf",
+      "address": "Spitalstraße 26",
+      "region": "AT-1",
+      "country": "AT",
+      "sector": "kozvetites",
+      "service": "Hivatalos állásközpont",
+      "url": "https://www.ams.at/arbeitsuchende/arbeitslos-was-tun/ihre-meldepflichten/meldestellen-ams-bundeslaender/meldestellen-bgld"
+    },
+    {
+      "id": "ams-oberwart",
+      "name": "AMS Oberwart",
+      "city": "Oberwart",
+      "address": "Evangelische Kirchengasse 1a",
+      "region": "AT-1",
+      "country": "AT",
+      "sector": "kozvetites",
+      "service": "Hivatalos állásközpont",
+      "url": "https://www.ams.at/arbeitsuchende/arbeitslos-was-tun/ihre-meldepflichten/meldestellen-ams-bundeslaender/meldestellen-bgld"
+    },
+    {
+      "id": "ams-stegersbach",
+      "name": "AMS Stegersbach",
+      "city": "Stegersbach",
+      "address": "Vorstadt 3",
+      "region": "AT-1",
+      "country": "AT",
+      "sector": "kozvetites",
+      "service": "Hivatalos állásközpont",
+      "url": "https://www.ams.at/arbeitsuchende/arbeitslos-was-tun/ihre-meldepflichten/meldestellen-ams-bundeslaender/meldestellen-bgld"
+    },
+    {
+      "id": "ams-jennersdorf",
+      "name": "AMS Jennersdorf",
+      "city": "Jennersdorf",
+      "region": "AT-1",
+      "country": "AT",
+      "sector": "kozvetites",
+      "service": "Hivatalos ügyfélszolgálat",
+      "url": "https://www.ams.at/regionen/burgenland/news/2025/05/ams-schliesstag-jennersdorf"
+    },
+    {
+      "id": "rapersonal",
+      "name": "R.A. Personal",
+      "country": "AT",
+      "sector": "kozvetites",
+      "service": "Magyar munkaközvetítő",
+      "hungarian": true,
+      "market": "Ausztriai munkák",
+      "description": "Építőipar, fuvarozás és futármunka. A kapcsolati adatok a közvetítő oldalán találhatók.",
+      "url": "https://www.rapersonal.hu/"
+    },
+    {
+      "id": "dws",
+      "name": "Dream Work Solution Kft.",
+      "country": "AT",
+      "sector": "kozvetites",
+      "service": "Magyar munkaközvetítő",
+      "hungarian": true,
+      "market": "Ausztriai munkák",
+      "description": "Szakmunkák és ipari állások, például szerelőknek, hegesztőknek és gépkezelőknek.",
+      "url": "https://dwskft.hu/"
+    },
+    {
+      "id": "alpserv",
+      "name": "ALPSERV · Job4Gastro",
+      "country": "AT",
+      "region": "AT-5",
+      "sector": "kozvetites",
+      "service": "Osztrák munkaközvetítő",
+      "hungarian": true,
+      "market": "Ausztriai és németországi munkák",
+      "description": "Szállodai, szobalányi, konyhai és vendéglátóipari állások. Magyar nyelvű jelentkezési oldal.",
+      "url": "https://job4gastro.hu/kapcsolat/"
+    },
+    {
+      "id": "eures-hu",
+      "name": "EURES Magyarország",
+      "country": "AT",
+      "sector": "kozvetites",
+      "service": "Hivatalos európai állásközvetítés",
+      "hungarian": true,
+      "market": "Külföldi állások az EU-ban",
+      "description": "Magyar nyelvű tájékoztatás és segítség az európai munkakereséshez.",
+      "url": "https://eures.munka.hu/Lapok/eures_allasok.aspx"
+    },
+    {
+      "id": "ebures",
+      "name": "EURES · Európai álláskereső",
+      "country": "AT",
+      "sector": "kozvetites",
+      "service": "Hivatalos európai állásportál",
+      "market": "Külföldi állások az EU-ban",
+      "description": "Állásajánlatok és tanácsadói kapcsolatok az európai munkavállaláshoz.",
+      "url": "https://eures.europa.eu/jobseekers_en"
+    },
+    {
+      "id": "ausztriamunka",
+      "name": "Ausztria Munka",
+      "country": "AT",
+      "sector": "kozvetites",
+      "service": "Magyar nyelvű állásportál",
+      "hungarian": true,
+      "market": "Ausztriai munkák",
+      "description": "Osztrák szakmunkák, gyári és vendéglátóipari ajánlatok.",
+      "url": "https://www.ausztria-munka.hu/"
+    }
+  ]
+}
