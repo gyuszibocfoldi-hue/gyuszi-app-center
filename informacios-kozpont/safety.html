@@ -1,1 +1,261 @@
-<!doctype html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vészfigyelő</title><main style="font:18px system-ui;max-width:700px;margin:auto;padding:20px"><a href="./">← Információs Központ</a><h1>🚨 Vészfigyelő</h1><p>Nem automatikus riasztórendszer. Vészhelyzetben: 112.</p><p><a href="https://www.katasztrofavedelem.hu/">Katasztrófavédelem</a></p><p><a href="https://www.met.hu/">HungaroMet</a></p><p><a href="https://www.utinform.hu/">Útinform</a></p><p><a href="https://www.asfinag.at/">ASFINAG</a></p></main></html>
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gyuszi Vészfigyelő</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 18px/1.5 system-ui, sans-serif;
+      color: #202933;
+      background: #f5f5f3;
+      --ink: #263641;
+      --link: #284d62;
+      --line: #d7dddb;
+      --urgent: #982d33;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 66rem; margin: auto; padding: 1rem clamp(1rem, 4vw, 2.75rem) 3rem; }
+    h1, h2, h3 { line-height: 1.2; }
+    h1 { font-size: clamp(2.15rem, 5vw, 3.35rem); margin: 0.65rem 0 1rem; }
+    h2 { font-size: 1.55rem; margin: 0 0 0.85rem; }
+    h3 { font-size: 1.12rem; margin: 0 0 0.55rem; }
+    p { margin: 0; }
+    a { color: var(--link); text-underline-offset: 0.15em; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #a65c05; outline-offset: 3px; }
+    .emergency {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid #e4b8b3;
+      border-left: 5px solid var(--urgent);
+      border-radius: 0.55rem;
+      background: #fff2ef;
+    }
+    .emergency strong { color: #752028; font-size: 1.15rem; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.65rem;
+      padding: 0.45rem 0.8rem;
+      border: 1px solid currentColor;
+      border-radius: 0.4rem;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 650;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .button:hover { text-decoration: underline; }
+    .button.call { background: var(--urgent); color: #fff; border-color: var(--urgent); }
+    .button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .scope { margin: 0.7rem 0 1rem; color: #4b555a; }
+    nav, .actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    section { margin-top: 1.65rem; scroll-margin-top: 0.7rem; }
+    .sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.75rem; }
+    .panel {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 0.65rem;
+      padding: 0.9rem;
+      min-width: 0;
+    }
+    .sources ul { padding: 0; margin: 0; list-style: none; }
+    .sources li + li { border-top: 1px solid var(--line); }
+    .sources a {
+      display: flex;
+      align-items: center;
+      min-height: 2.55rem;
+      padding: 0.4rem 0;
+      line-height: 1.25;
+      font-weight: 600;
+    }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem 0.85rem; }
+    .field { display: grid; align-content: start; gap: 0.22rem; min-width: 0; }
+    .wide { grid-column: 1 / -1; }
+    label { font-weight: 600; }
+    input, select, textarea {
+      font: inherit;
+      color: inherit;
+      width: 100%;
+      min-width: 0;
+      min-height: 2.55rem;
+      border: 1px solid #8e9b9e;
+      border-radius: 0.4rem;
+      background: #fff;
+      padding: 0.4rem 0.6rem;
+    }
+    textarea { resize: vertical; }
+    textarea[readonly] { background: #f5f6f5; }
+    .hint { color: #4b555a; font-size: 0.88rem; margin: 0 0 0.75rem; }
+    .actions { margin-top: 0.8rem; }
+    #feedback { min-height: 1.5em; color: #344a55; margin-top: 0.35rem; }
+    @media (max-width: 39rem) { .fields { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="./">← Információs Központ</a>
+      <h1>Gyuszi Vészfigyelő</h1>
+      <div class="emergency">
+        <strong>Azonnali veszély esetén hívd a 112-t.</strong>
+        <a class="button call" href="tel:112">112 hívása</a>
+      </div>
+      <p class="scope">Ez az oldal a hivatalos forrásokhoz vezet. Automatikus riasztást a hivatalos szolgáltatások küldenek.</p>
+      <nav aria-label="Oldalszakaszok">
+        <a class="button" href="#forrasok">Hivatalos források</a>
+        <a class="button" href="#csaladi-uzenet">Családi üzenet</a>
+      </nav>
+    </header>
+
+    <section id="forrasok" aria-labelledby="forrasok-cim">
+      <h2 id="forrasok-cim">Hivatalos források</h2>
+      <div class="sources">
+        <div class="panel">
+          <h3>Magyarország</h3>
+          <ul>
+            <li><a data-source href="https://www.katasztrofavedelem.hu/modules/vesz/esemenyterkep" target="_blank" rel="noopener">Katasztrófavédelem – eseménytérkép</a></li>
+            <li><a href="https://www.katasztrofavedelem.hu/37/vesz" target="_blank" rel="noopener">VÉSZ – hivatalos alkalmazás</a></li>
+            <li><a data-source href="https://www.met.hu/idojaras/veszelyjelzes/" target="_blank" rel="noopener">HungaroMet – veszélyjelzés</a></li>
+            <li><a data-source href="https://www.utinform.hu/" target="_blank" rel="noopener">Útinform – útlezárások és forgalom</a></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Ausztria</h3>
+          <ul>
+            <li><a data-source href="https://warnungen.at-alert.at/en" target="_blank" rel="noopener">AT-Alert – aktuális hatósági jelzések</a></li>
+            <li><a href="https://www.bmi.gv.at/204/at-alert/" target="_blank" rel="noopener">AT-Alert – telefonos riasztások</a></li>
+            <li><a data-source href="https://geosphere.at/de/karten/wetterprognose" target="_blank" rel="noopener">GeoSphere Austria – időjárás és veszélyjelzés</a></li>
+            <li><a data-source href="https://routenplaner2.asfinag.at/" target="_blank" rel="noopener">ASFINAG – autópályák és forgalom</a></li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>Európa</h3>
+          <ul>
+            <li><a data-source href="https://www.meteoalarm.org/hu/live/" target="_blank" rel="noopener">MeteoAlarm – veszélyjelzési térkép</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="csaladi-uzenet" aria-labelledby="uzenet-cim">
+      <h2 id="uzenet-cim">Családi üzenet</h2>
+      <noscript><p>Az üzenet összeállításához engedélyezd a JavaScriptet a böngészőben.</p></noscript>
+      <form id="message-form" class="panel" autocomplete="off" hidden>
+        <p class="hint">A címzettet és a küldést a saját üzenetküldődben választod ki.</p>
+        <div class="fields">
+          <div class="field wide">
+            <label for="message">Mit szeretnél jelezni?</label>
+            <textarea id="message" rows="3" maxlength="600" required></textarea>
+          </div>
+          <div class="field">
+            <label for="place">Helyszín <span class="hint">(opcionális)</span></label>
+            <input id="place" type="text" maxlength="120">
+          </div>
+          <div class="field">
+            <label for="when">Esemény ideje <span class="hint">(helyi idő, opcionális)</span></label>
+            <input id="when" type="datetime-local">
+          </div>
+          <div class="field">
+            <label for="source">Hivatalos forrás <span class="hint">(opcionális)</span></label>
+            <select id="source"><option value="">Válassz forrást</option></select>
+          </div>
+          <div class="field">
+            <label for="source-link">Esemény közvetlen linkje <span class="hint">(opcionális)</span></label>
+            <input id="source-link" type="url" inputmode="url" maxlength="600" placeholder="https://…">
+          </div>
+          <div class="field wide">
+            <label for="preview">Másolható üzenet</label>
+            <textarea id="preview" rows="5" readonly></textarea>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="button primary" type="submit">Üzenet másolása</button>
+          <button class="button" id="share" type="button" hidden>Megosztás…</button>
+        </div>
+        <p id="feedback" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <script>
+    const form = document.getElementById('message-form');
+    const message = document.getElementById('message');
+    const place = document.getElementById('place');
+    const eventTime = document.getElementById('when');
+    const source = document.getElementById('source');
+    const sourceLink = document.getElementById('source-link');
+    const preview = document.getElementById('preview');
+    const share = document.getElementById('share');
+    const feedback = document.getElementById('feedback');
+
+    for (const link of document.querySelectorAll('[data-source]')) {
+      source.add(new Option(link.textContent, link.href));
+    }
+
+    function updatePreview() {
+      const text = message.value.trim();
+      const directLink = sourceLink.value.trim();
+      let validLink = !directLink;
+      if (directLink) {
+        try {
+          const url = new URL(directLink);
+          validLink = url.protocol === 'https:' && !url.username && !url.password;
+        } catch {
+          validLink = false;
+        }
+      }
+      message.setCustomValidity(text ? '' : 'Írd be, mit szeretnél jelezni.');
+      sourceLink.setCustomValidity(validLink ? '' : 'Érvényes, https:// kezdetű linket adj meg.');
+      const lines = [text];
+      if (place.value.trim()) lines.push('Helyszín: ' + place.value.trim());
+      if (eventTime.value) lines.push('Időpont (helyi idő): ' + eventTime.value.replace('T', ' '));
+      const link = validLink && directLink ? directLink : source.value;
+      if (link) lines.push('Forrás: ' + link);
+      preview.value = text ? lines.join('\n') : '';
+      feedback.textContent = '';
+    }
+
+    form.addEventListener('input', updatePreview);
+    form.addEventListener('change', updatePreview);
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      updatePreview();
+      if (!form.reportValidity()) return;
+      try {
+        await navigator.clipboard.writeText(preview.value);
+        feedback.textContent = 'Üzenet másolva. Illeszd be az üzenetküldődbe.';
+      } catch {
+        preview.focus();
+        preview.select();
+        feedback.textContent = 'Az üzenet ki van jelölve. Másold a böngésző Másolás parancsával vagy a Ctrl+C billentyűkkel.';
+      }
+    });
+
+    if (typeof navigator.share === 'function') {
+      share.hidden = false;
+      share.addEventListener('click', async () => {
+        updatePreview();
+        if (!form.reportValidity()) return;
+        try {
+          await navigator.share({ text: preview.value });
+        } catch (error) {
+          if (error.name !== 'AbortError') feedback.textContent = 'A megosztás nem indult el. Az üzenetet másolni is tudod.';
+        }
+      });
+    }
+
+    updatePreview();
+    form.hidden = false;
+  </script>
+</body>
+</html>
