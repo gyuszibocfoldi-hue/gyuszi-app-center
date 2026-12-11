@@ -414,13 +414,19 @@ def collect_ted(now, region, countries):
     lookback = (now - dt.timedelta(days=21)).strftime("%Y%m%d")
     query = (f"publication-date = ({lookback} <> {now:%Y%m%d}) AND notice-type IN (cn-standard cn-social cn-desg) "
              f"AND buyer-country IN ({countries}) SORT BY publication-date DESC")
-    data = fetch(TED, {
-        "query": query,
-        "fields": ["publication-number", "notice-title", "buyer-name", "buyer-country",
-                   "deadline-receipt-tender-date-lot", "contract-nature-main-proc"],
-        "limit": 100, "page": 1, "scope": "ACTIVE", "onlyLatestVersions": True,
-    })
-    return ted_items(json.loads(data), now, region)
+    rows = {}
+    for page in range(1, 4):
+        data = json.loads(fetch(TED, {
+            "query": query,
+            "fields": ["publication-number", "notice-title", "buyer-name", "buyer-country",
+                       "deadline-receipt-tender-date-lot", "contract-nature-main-proc"],
+            "limit": 100, "page": page, "scope": "ACTIVE", "onlyLatestVersions": True,
+        }))
+        for row in ted_items(data, now, region):
+            rows[row["id"]] = row
+        if len(data["notices"]) < 100:
+            break
+    return sorted(rows.values(), key=lambda row: row["deadline"])
 
 
 def safely_collect(source, read):
@@ -449,6 +455,7 @@ def main():
         ("een", collect_een),
         ("ted-hu", lambda: collect_ted(now, "HU", "HUN")),
         ("ted-eu", lambda: collect_ted(now, "EU", EU_COUNTRIES)),
+        ("ted-at", lambda: collect_ted(now, "EU", "AUT")),
     ]
     with ThreadPoolExecutor(max_workers=len(sources)) as pool:
         jobs = {source: pool.submit(safely_collect, source, read) for source, read in sources}
