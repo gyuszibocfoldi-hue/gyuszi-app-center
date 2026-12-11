@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Üzleti Segéd · Gyuszi App Center</title>
   <meta name="description" content="Ügyfelek, ajánlatok, munkák, költségek és fizetések nyilvántartása.">
-  <script src="./app.js?v=1" defer></script>
+  <script src="./app.js?v=2" defer></script>
   <style>
     :root { font:100%/1.48 system-ui,sans-serif; color:#243221; background:#f6f5ed; color-scheme:light; }
     * { box-sizing:border-box; }
@@ -73,6 +73,7 @@
       <button type="button" data-view="quotes" aria-pressed="false">Mentett ajánlatok</button>
       <button type="button" data-view="payments" aria-pressed="false">Pénzügyek</button>
       <button type="button" data-view="ideas" aria-pressed="false">Üzleti Ötlettár</button>
+      <button type="button" data-view="marketing" aria-pressed="false" hidden>Marketing és reklám</button>
       <button type="button" data-view="backup" aria-pressed="false">Adatmentés</button>
     </nav>
     <div class="metrics" id="dashboard" aria-label="Áttekintés">
@@ -100,6 +101,7 @@
       <h2 id="tool-title"></h2>
       <iframe class="tool-frame" id="quoteTool-frame" title="Ajánlat és Munkalap" hidden></iframe>
       <iframe class="tool-frame" id="ideas-frame" title="Üzleti Ötlettár" hidden></iframe>
+      <iframe class="tool-frame" id="marketing-frame" title="Marketing és reklám" hidden></iframe>
     </section>
     <section id="backup-panel" class="panel" aria-labelledby="backup-title" hidden>
       <h2 id="backup-title">Adatmentés</h2>
@@ -175,3 +177,4 @@
   </dialog>
 </body>
 </html>
+
