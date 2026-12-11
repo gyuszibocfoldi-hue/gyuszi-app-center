@@ -140,6 +140,7 @@
       <div class="head">
         <h2 id="gallery-title"></h2>
         <div class="actions"><button class="btn quiet" id="edit-album" type="button" hidden>Album szerkesztése</button>
+          <button class="btn quiet" type="button" id="restore-duplicates" hidden>Elrejtett másolatok visszaállítása</button>
           <button class="btn" type="button" id="add-photos" hidden>Képek hozzáadása</button></div>
       </div>
       <p class="muted note" id="album-note" hidden></p>
@@ -266,7 +267,14 @@
   let viewerIndex=-1;
   let viewerUrl='';
   let viewerRequest=0;
-  const model=()=>showingDemo?demos:mine;
+  const model=()=>{
+    if(showingDemo)return demos;
+    const byPhotoId=new Map(mine.photos.map(photo=>[photo.id,photo]));
+    return {...mine,photos:mine.photos.filter(photo=>{
+      const original=byPhotoId.get(photo.duplicateOf);
+      return !original||original.albumId!==photo.albumId;
+    })};
+  };
   const findAlbum=(id,data=model())=>data.albums.find((item)=>item.id===id);
   const findPhoto=(id,data=model())=>data.photos.find((item)=>item.id===id);
   const hasOwn=(photo)=>!showingDemo&&mine.photos.some(({id})=>id===photo.id);
@@ -570,6 +578,8 @@
     if(!Object.hasOwn(scopeTitles,selected)&&!findAlbum(selected))selected='all';
     const album=findAlbum(selected);
     byId('edit-album').hidden=showingDemo||!album;
+    byId('restore-duplicates').hidden=showingDemo||!album||
+      !mine.photos.some(photo=>photo.albumId===album.id&&photo.duplicateOf);
     byId('gallery-title').textContent=album?.name??scopeTitles[selected];
     byId('album-note').textContent=album?.description??'';
     byId('album-note').hidden=!album?.description;
@@ -903,6 +913,7 @@
     const known=new Set();
     for(const photo of mine.photos){
       if(photo.portableDigest)known.add(photo.portableDigest);
+      for(const digest of photo.duplicateDigests??[])known.add(digest);
       if(photo.digest){known.add(photo.digest);continue;}
       const stored=await readStore(database,'images',photo.id);
       if(stored?.original)known.add(await pictureDigest(stored.original));
@@ -1024,6 +1035,42 @@
       +(invalid?' '+invalid+' fájl nem olvasható.':''));
   }
 
+  function normalizeDuplicateDigests(item) {
+    return Array.isArray(item.duplicateDigests)?[...new Set(item.duplicateDigests
+      .slice(0,1000).filter(digest=>typeof digest==='string'&&/^[a-f0-9]{64}$/.test(digest)))]:[];
+  }
+
+  async function hideImportedDuplicates(rows,albumId,expected) {
+    const photos=new Map(mine.photos.filter(photo=>photo.albumId===albumId&&!photo.mediaType)
+      .map(photo=>[photo.digest,photo]));
+    const changes=new Map();
+    let hidden=0;
+    for(const row of rows){
+      const aliases=normalizeDuplicateDigests(row);
+      if(!aliases.length||row.mediaType)continue;
+      const copies=[...new Set([row.digest,...aliases].map(digest=>photos.get(digest)).filter(Boolean))];
+      if(!copies.length)continue;
+      const score=photo=>Number(Boolean(photo.caption))*4+Number(Boolean(photo.date||photo.approxDate))+
+        Number(Boolean(photo.location))+Number(Boolean(photo.people.length))+Number(photo.favorite===true);
+      const original=copies.reduce((best,photo)=>score(photo)>score(best)?photo:best);
+      const digests=[...new Set([row.digest,...aliases,...(original.duplicateDigests??[])])];
+      const oldDigests=original.duplicateDigests??[];
+      if(original.duplicateOf||oldDigests.length!==digests.length||digests.some(digest=>!oldDigests.includes(digest)))
+        changes.set(original.id,{duplicateOf:null,duplicateDigests:digests});
+      for(const copy of copies){
+        if(copy===original||copy.duplicateOf===original.id)continue;
+        changes.set(copy.id,{duplicateOf:original.id});
+        hidden++;
+      }
+    }
+    if(!changes.size)return 0;
+    if(revision!==expected)throw new Error('Közben változott az album. Indítsd újra a betöltést.');
+    await mutate(data=>{
+      data.photos=data.photos.map(photo=>changes.has(photo.id)?{...photo,...changes.get(photo.id)}:photo);
+    },'',{refreshView:false});
+    return hidden;
+  }
+
   async function importPortableAlbum(text,startRevision) {
     const payload=text.match(/<script\b[^>]*\bid="offline-library"[^>]*>([\s\S]*?)<\/script\s*>/i)?.[1];
     let library;
@@ -1038,6 +1085,7 @@
       throw new Error('A mentett albumban hibás adatok vannak.');
     const known=await libraryPictureDigests();
     const seen=new Set();
+    const accepted=[];
     const existing=mine.albums.find(item=>exactName(item.name)===exactName(name));
     const target=existing??{id:newId(),name,description:string(library.albums[0].description,1600),coverId:''};
     let added=0,duplicates=0,invalid=0,expected=startRevision,created=Boolean(existing);
@@ -1060,13 +1108,13 @@
       const row=index.get(id);
       if(!row||seen.has(id))continue;
       seen.add(id);
-      if(known.has(row.digest)){duplicates++;continue;}
+      if(known.has(row.digest)){duplicates++;accepted.push(row);continue;}
       try{
         const original=new Blob([Uint8Array.from(atob(base64),letter=>letter.charCodeAt(0))],{type:mime});
         const digest=await pictureDigest(original);
         const video=mime==='video/mp4';
         if((row.mediaType==='video')!==video||video&&digest!==row.digest||await mediaType(original)!==mime){invalid++;continue;}
-        if(known.has(digest)){duplicates++;continue;}
+        if(known.has(digest)){duplicates++;accepted.push(row);continue;}
         const thumb=video?null:await makeThumbnail(original);
         const id=newId();
         const date=string(row.date,10);
@@ -1082,6 +1130,7 @@
           resizedCopy:!video&&digest!==row.digest};
         if(video)image.mediaType='video';
         prepared.push({id,original,thumb,image});
+        accepted.push(row);
         known.add(digest);
         known.add(row.digest);
       }catch{invalid++;}
@@ -1089,12 +1138,14 @@
     }
     invalid+=index.size-seen.size;
     await flush();
+    const hidden=await hideImportedDuplicates(accepted,target.id,expected);
     if(created){
       byId('search').value='';
       selectedPerson='';
       choose(target.id);
     }
     report(added+' fájl hozzáadva a mentett albumból. '+duplicates+' ismétlődő fájl kihagyva.'
+      +(hidden?' '+hidden+' meglévő másolat elrejtve.':'')
       +(invalid?' '+invalid+' fájl nem olvasható.':''));
   }
 
@@ -1221,6 +1272,14 @@
   byId('album-form').addEventListener('submit',saveAlbum);
   byId('delete-album').addEventListener('click',deleteAlbum);
   byId('add-photos').addEventListener('click',()=>openPhotoEditor());
+  byId('restore-duplicates').addEventListener('click',async()=>{
+    const albumId=selected;
+    try{
+      await mutate(data=>{
+        for(const photo of data.photos)if(photo.albumId===albumId)delete photo.duplicateOf;
+      },'Az elrejtett másolatok ismét láthatók.');
+    }catch(error){report(failure(error));}
+  });
   byId('photo-form').addEventListener('submit',savePhoto);
   byId('delete-photo').addEventListener('click',deletePhoto);
   byId('viewer-close').addEventListener('click',()=>byId('viewer').close());
