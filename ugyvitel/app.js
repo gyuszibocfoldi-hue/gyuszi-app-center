@@ -9,16 +9,16 @@ const stages = {
   done:'Elkészült', declined:'Elutasítva', archived:'Lezárva'
 };
 const kinds = {work:'Munkaidő', material:'Anyag', travel:'Utazás', sub:'Alvállalkozó', other:'Egyéb költség', payment:'Befizetés'};
-const titles = {jobs:'Munkák', customers:'Ügyfelek', quoteTool:'Ajánlat és Munkalap', quotes:'Mentett ajánlatok', payments:'Kintlévőségek', ideas:'Üzleti Ötlettár', backup:'Adatmentés'};
-const tools = {quoteTool:'./ajanlat.html', ideas:'./otlettar.html'};
-const views = {jobs:'munkak', customers:'ugyfelek', quoteTool:'ajanlat', quotes:'mentett-ajanlatok', payments:'penzugyek', ideas:'otlettar', backup:'adatmentes'};
-const marketingTab = $('main-nav').querySelector('[data-view="marketing"]');
-if (marketingTab && $('marketing-frame')) {
-  titles.marketing = 'Marketing és reklám';
-  tools.marketing = './marketing.html';
-  views.marketing = 'marketing';
-  marketingTab.hidden = false;
-}
+const titles = {
+  jobs:'Munkák', customers:'Ügyfelek', quoteTool:'Ajánlat és Munkalap', quotes:'Ajánlatok',
+  payments:'Fizetési tételek', ideas:'Üzleti Ötlettár', marketing:'Marketing és reklám'
+};
+const tools = {quoteTool:'./ajanlat.html', ideas:'./otlettar.html', marketing:'./marketing.html'};
+const views = {
+  jobs:'munkak', customers:'ugyfelek', quoteTool:'ajanlat', quotes:'mentett-ajanlatok',
+  payments:'penzugyek', tools:'eszkozok', ideas:'otlettar', marketing:'marketing', backup:'adatmentes'
+};
+const sections = {quoteTool:'quotes', ideas:'tools', marketing:'tools', backup:'tools'};
 const currencies = ['HUF', 'EUR'];
 const moneyFormats = Object.fromEntries(currencies.map(currency => [currency, new Intl.NumberFormat('hu-HU', {
   style:'currency', currency, minimumFractionDigits:currency === 'HUF' ? 0 : 2, maximumFractionDigits:currency === 'HUF' ? 0 : 2
@@ -197,7 +197,7 @@ function quoteList() {
     const net = sum + Math.round(sum * Number(record.markup) / 100);
     const gross = net + Math.round(net * Number(record.vat) / 100);
     return [{
-      id:'center:' + record.id, title:txt(record.title, 140) || 'Névtelen ajánlat', customer:txt(record.customer, 140), address:txt(record.address, 240),
+      id:'center:' + record.id, recordId:record.id, title:txt(record.title, 140) || 'Névtelen ajánlat', customer:txt(record.customer, 140), address:txt(record.address, 240),
       stage:Object.hasOwn(stages, record.stage) ? record.stage : 'draft', currency:'HUF', net:moneyValue(net, 'HUF') ? net : null,
       gross:moneyValue(gross, 'HUF') ? gross : null, due:day(record.workDate) || day(record.validUntil), note:txt(record.scope), source:'Center'
     }];
@@ -207,35 +207,45 @@ function quoteList() {
 function jobRow(job) {
   const customer = find(state.customers, job.customer);
   const total = totals(job);
-  const tags = [[stages[job.stage]], ...deadlineTag(job.due, 'Munka határideje', isOpen(job))];
-  if (view === 'payments') tags.push(...deadlineTag(job.paymentDue, 'Fizetés határideje', total.balance > 0));
+  const paymentView = view === 'payments';
+  const tags = paymentView
+    ? deadlineTag(job.paymentDue, 'Fizetési határidő', total.balance > 0)
+    : [[stages[job.stage]], ...deadlineTag(job.due, 'Munka határideje', isOpen(job))];
   const finance = total.balance !== null
     ? (total.balance < 0 ? 'Túlfizetés ' : 'Hátralék ') + displayMoney(Math.abs(total.balance), job.currency)
     : total.paid ? 'Befizetés ' + displayMoney(total.paid, job.currency) + ' · Fizetendő összeg megadása' : '';
-  row($('results'), job.title, [customer?.name, view === 'payments' ? job.reference : job.next, finance].filter(Boolean).join(' · '),
-    [action('Adatlap', () => openJob(job)), action('Tételek', () => openLedger(job.id))], tags);
+  row($('results'), job.title, [customer?.name, paymentView ? job.reference : job.next, finance].filter(Boolean).join(' · '),
+    [action('Adatlap', () => openJob(job)), action(paymentView ? 'Pénzügyi tételek' : 'Tételek', () => openLedger(job.id))], tags);
 }
 function render() {
-  renderDashboard();
   const tool = tools[view];
   $('tool-panel').hidden = !tool;
+  $('tools-panel').hidden = view !== 'tools';
   $('backup-panel').hidden = view !== 'backup';
-  $('records-panel').hidden = Boolean(tool) || view === 'backup';
-  $('dashboard').hidden = $('records-panel').hidden;
-  for (const button of $('main-nav').querySelectorAll('button')) button.setAttribute('aria-pressed', button.dataset.view === view);
+  $('records-panel').hidden = Boolean(tool) || ['backup','tools'].includes(view);
+  $('dashboard').hidden = view !== 'jobs' || !state.jobs.length;
+  if (!$('dashboard').hidden) renderDashboard();
+  for (const link of $('main-nav').querySelectorAll('[data-section]')) {
+    if (link.dataset.section === (sections[view] || view)) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
   for (const key of Object.keys(tools)) $(key + '-frame').hidden = view !== key;
   if (tool) {
     $('tool-title').textContent = titles[view];
+    const back = $('tool-back');
+    back.href = view === 'quoteTool' ? '#mentett-ajanlatok' : '#eszkozok';
+    back.textContent = view === 'quoteTool' ? '← Ajánlatok' : '← Eszközök';
     const frame = $(view + '-frame');
     if (!frame.hasAttribute('src')) frame.src = tool;
     return;
   }
-  if (view === 'backup') return;
+  if ($('records-panel').hidden) return;
   $('view-title').textContent = titles[view];
   $('finance-summary').hidden = view !== 'payments';
   if (view === 'payments') renderMonthly();
   $('stage-filter-label').hidden = !['jobs', 'quotes'].includes(view);
   $('add').hidden = !['jobs', 'customers'].includes(view);
+  $('add-quote').hidden = view !== 'quotes';
   $('add').textContent = view === 'customers' ? 'Új ügyfél' : 'Új munka';
   const result = $('results');
   result.replaceChildren();
@@ -253,8 +263,15 @@ function render() {
     try {
       for (const quote of quoteList().reverse()) if ((!stage || stage === quote.stage) && matches(quote.title, quote.customer)) {
         const job = state.jobs.find(item => item.quoteId === quote.id);
+        const buttons = [];
+        if (quote.recordId) {
+          buttons.push(action('Szerkesztés', () => {
+            location.hash = views.quoteTool + '?' + new URLSearchParams({szerkesztes:quote.recordId});
+          }));
+        }
+        buttons.push(action(job ? 'Munka adatlapja' : 'Átvétel munkába', () => job ? openJob(job) : openJob(null, quote)));
         row(result, quote.title, [quote.customer, quote.source, 'Nettó ' + displayMoney(quote.net, quote.currency), 'Bruttó ' + displayMoney(quote.gross, quote.currency)].filter(Boolean).join(' · '),
-          [action(job ? 'Munka adatlapja' : 'Átvétel munkába', () => job ? openJob(job) : openJob(null, quote))], [[stages[quote.stage]]]);
+          buttons, [[stages[quote.stage]]]);
       }
     } catch {
       result.append(node('li', 'A Centerben mentett ajánlatokat nem sikerült megnyitni.'));
@@ -271,6 +288,7 @@ function render() {
     }
   }
   const count = result.children.length;
+  $('record-fields').hidden = !(count || query || stage);
   $('count').textContent = count ? count + ' találat' : (query || stage ? 'Nincs találat.' : {
     jobs:'Még nincs rögzített munka.', customers:'Még nincs ügyfél.', quotes:'Még nincs mentett ajánlat.', payments:'Jelenleg nincs nyitott fizetési tétel.'
   }[view]);
@@ -586,8 +604,10 @@ function route() {
   const [name, payload] = location.hash.slice(1).split('?', 2);
   view = Object.keys(views).find(key => views[key] === name) || 'jobs';
   if (view === 'quoteTool' && payload) {
-    const source = new URLSearchParams(payload);
-    if (source.has('felhivas')) $('quoteTool-frame').src = tools.quoteTool + '#' + source.toString();
+    const frame = $('quoteTool-frame');
+    const openQuote = frame.contentWindow?.openCenterQuote;
+    if (openQuote) openQuote(payload);
+    else frame.src = tools.quoteTool + '#' + payload;
   }
   $('search').value = '';
   $('stage-filter').value = '';
@@ -601,9 +621,6 @@ function refresh() {
   }
   render();
 }
-for (const button of $('main-nav').querySelectorAll('button')) button.addEventListener('click', () => {
-  if (view !== button.dataset.view) location.hash = views[button.dataset.view];
-});
 $('add').addEventListener('click', () => view === 'customers' ? openCustomer() : openJob());
 $('search').addEventListener('input', render);
 $('stage-filter').addEventListener('change', render);

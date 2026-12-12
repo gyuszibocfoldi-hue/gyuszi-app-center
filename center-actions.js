@@ -175,7 +175,10 @@
     try { localStorage.setItem(viewKey, JSON.stringify({page:location.pathname, y:Math.max(0, Math.floor(scrollY))})); } catch {}
     return updated;
   }
-  window.gyusziCenterActions = {pending,save};
+  function clearDraft(form) {
+    if (watched(form) && !saving.has(form)) dirty.delete(form);
+  }
+  window.gyusziCenterActions = {pending,save,clearDraft};
   if (!insideFrame) {
     window.addEventListener('pageshow', () => { navigationAllowed = false; });
     window.addEventListener('beforeunload', event => {

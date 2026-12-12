@@ -15,6 +15,7 @@
     .hero nav,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem .9rem}.hero nav a{color:var(--gold);font-size:.93rem}
     .hero h1{font:700 clamp(2.5rem,6vw,4.4rem)/1.05 Georgia,serif;margin:1.4rem 0 .4rem;letter-spacing:-.035em}.hero p{color:#e4eee7;max-width:56ch}
     main{margin-top:-1.35rem;padding-bottom:3rem}.panel,.card,dialog{border:1px solid var(--line);background:var(--paper);border-radius:1rem;padding:clamp(.9rem,2.5vw,1.35rem)}
+    .embedded .hero{display:none}.embedded main{margin-top:0}
     .controls,.fields{display:grid;gap:.65rem .85rem;grid-template-columns:repeat(2,minmax(0,1fr));margin:1rem 0 .65rem}
     .controls{grid-template-columns:minmax(14rem,2fr) repeat(3,minmax(8rem,1fr))}.wide{grid-column:1/-1}
     label{display:grid;align-content:start;min-width:0;gap:.25rem;font-size:.91rem;font-weight:650}
@@ -91,6 +92,7 @@
   </dialog>
   <script>
     'use strict';
+    document.body.classList.toggle('embedded', window.parent !== window);
     const key = 'gyuszi-uzleti-otlettar-v1';
     const statuses = ['Új ötlet','Ez jó!','Van benne fantázia','Most még nem','Túl nagy befektetés','Tovább vizsgáljuk','Félretesszük','Lomtár – végleg elvetve'];
     const archiveStatus = statuses.at(-1);

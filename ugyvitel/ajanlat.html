@@ -20,6 +20,8 @@
     .hero h1 { margin:1.3rem 0 .3rem; font:700 clamp(2.5rem,6vw,4.4rem)/1.05 Georgia,serif; letter-spacing:-.035em; }
     .hero p { color:#e3ede5; max-width:50ch; }
     main { margin-top:-1.55rem; padding-bottom:3rem; }
+    .embedded .hero { display:none; }
+    .embedded main { margin-top:0; }
     .layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(16rem,21rem); align-items:start; gap:1rem; }
     .stack, form { display:grid; gap:1rem; min-width:0; }
     .panel { padding:clamp(.95rem,2.6vw,1.5rem); background:var(--white); border:1px solid var(--rule); border-radius:1rem; }
@@ -161,7 +163,7 @@
           </dl>
           <p class="note">A haszonkulcs a teljes nettó költségre számolódik. A tételek összege egész forintra kerekítve jelenik meg.</p>
         </section>
-        <section class="panel" aria-labelledby="saved-title">
+        <section id="saved-panel" class="panel" aria-labelledby="saved-title">
           <h2 id="saved-title">Mentett ajánlatok</h2>
           <p class="note">A mentések ezen a böngészőn érhetők el.</p>
           <p id="empty-saved" class="note">Még nincs mentett ajánlat.</p>
@@ -315,6 +317,8 @@
       displaySource();
       calculate();
       baseline = JSON.stringify(readForm());
+      document.querySelector('#new-quote').hidden = embedded && !selected;
+      window.gyusziCenterActions?.clearDraft?.(form);
     }
 
     function changeAllowed() {
@@ -322,6 +326,7 @@
     }
 
     function renderSaved() {
+      if (embedded) return;
       const list = document.querySelector('#saved');
       try {
         const records = readSaved().sort((a,b) => String(b.updated).localeCompare(String(a.updated)));
@@ -387,6 +392,7 @@
         selected = { id, updated };
         baseline = JSON.stringify(data);
         document.querySelector('#edit-title').textContent = 'Mentett ajánlat szerkesztése';
+        document.querySelector('#new-quote').hidden = false;
         renderSaved();
         notify('Ajánlat elmentve ebben a böngészőben.');
       } catch {
@@ -440,12 +446,36 @@
       window.print();
     }
 
-    const incoming = new URLSearchParams(location.hash.slice(1));
-    const offerTitle = incoming.get('felhivas')?.trim().slice(0, 300);
-    loadRecord(offerTitle ? { title:offerTitle, source:{ url:incoming.get('forras'), deadline:incoming.get('hatarido') } } : {});
-    if (offerTitle) {
+    function openCenterQuote(payload) {
+      const incoming = new URLSearchParams(payload);
+      const id = incoming.get('szerkesztes');
+      const title = incoming.get('felhivas')?.trim().slice(0, 300);
+      if ((!id && !title && !incoming.has('uj')) || (id && id === selected?.id) || !changeAllowed()) return;
+      if (id) {
+        try {
+          const record = readSaved().find(item => item.id === id);
+          if (!record) throw new Error();
+          loadRecord(record);
+          notify('Mentett ajánlat megnyitva.');
+        } catch {
+          notify('A kiválasztott ajánlat nem érhető el.');
+        }
+      } else if (title) {
+        loadRecord({title, source:{url:incoming.get('forras'), deadline:incoming.get('hatarido')}});
+        notify('A felhívás adatait átvettük. A kalkulációhoz add meg a költségeidet.');
+      } else {
+        loadRecord();
+        notify('Új ajánlat megnyitva.');
+      }
+    }
+    const embedded = window.parent !== window;
+    document.body.classList.toggle('embedded',embedded);
+    document.querySelector('#saved-panel').hidden = embedded;
+    if (embedded) window.openCenterQuote = openCenterQuote;
+    loadRecord();
+    openCenterQuote(location.hash.slice(1));
+    if (new URLSearchParams(location.hash.slice(1)).has('felhivas')) {
       try { history.replaceState(null, '', location.pathname + location.search); } catch {}
-      notify('A felhívás adatait átvettük. A kalkulációhoz add meg a költségeidet.');
     }
     form.addEventListener('input', event => {
       event.target.setCustomValidity?.('');
