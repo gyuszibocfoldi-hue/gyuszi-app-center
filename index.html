@@ -110,6 +110,7 @@ header h1{font-family:Georgia,serif;letter-spacing:.025em}
 #calgrid button.cal-saturday{background:#254ec5;color:#fff;font-weight:800;box-shadow:inset 0 -3px #91b1ff}
 #calgrid button.cal-sunday{background:#960e21;color:#fff;font-weight:800;box-shadow:inset 0 -3px #f4838f}
 #calgrid button.cal-holiday{background:#b91f32;color:#fff;font-weight:800}
+#calgrid .cal-holiday-name{display:block;margin:2px 2px 0;font-size:clamp(.68rem,1.8vw,.9rem);line-height:1.15;font-weight:650;overflow-wrap:anywhere;hyphens:auto}
 #calgrid button.cal-scheduled{font-weight:800;text-decoration:underline;text-underline-offset:4px}
 #calgrid button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-4px}
 #calgrid button[aria-current=date]{font-weight:850}
@@ -419,6 +420,12 @@ function markCalendarTask(item,checked) {
   if(saved){calRender();calendarAlerts();}
 }
 
+const calendarHolidayCaptions={
+  'Az 1848–49-es forradalom és szabadságharc ünnepe':'1848–49 ünnepe',
+  'Államalapítás ünnepe':'Államalapítás',
+  'Az 1956-os forradalom ünnepe':'1956 ünnepe'
+};
+
 function calRender() {
   $('calmonth').textContent=calView.toLocaleDateString('hu-HU',{year:'numeric',month:'long'});
   const grid=$('calgrid');
@@ -445,7 +452,13 @@ function calRender() {
     if(date===today)button.setAttribute('aria-current','date');
     if(weekend)button.classList.add('cal-'+weekend);
     if(state)button.classList.add('cal-'+state);
-    if(holiday)button.classList.add('cal-holiday');
+    if(holiday){
+      button.classList.add('cal-holiday');
+      button.title=holiday;
+      const caption=calLabel('span',calendarHolidayCaptions[holiday]??holiday,'cal-holiday-name');
+      caption.setAttribute('aria-hidden','true');
+      button.append(caption);
+    }
     const info=[weekend==='saturday'?'Szombat':weekend==='sunday'?'Vasárnap':'',stateLabel[state],birthday&&other?'Születésnap':'',holiday].filter(Boolean);
     if(info.length)button.setAttribute('aria-description',info.join(' · '));
     const hasDateColor=Boolean(weekend||holiday);
