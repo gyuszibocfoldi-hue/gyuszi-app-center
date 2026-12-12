@@ -175,7 +175,7 @@ const oldOrigin = 'https://gyuszibocfoldi-hue.github.io';
 const privateOrigin = 'https://gyuszi-app-center-sajat.gyuszibocfoldi.chatgpt.site';
 const oldPage = oldOrigin + '/gyuszi-app-center/koltozes/';
 const newPage = privateOrigin + '/koltozes/';
-const channel = 'gyuszi-app-center-migration-v1';
+const channel = 'gyuszi-app-center-migration-v2';
 const status = byId('status');
 let inProgress = false;
 
@@ -228,12 +228,71 @@ function importDatabase(db, stores) {
   });
 }
 
+function importEntries(entries) {
+  const counts = {added:0,existing:0};
+  for (const [key,value] of entries) {
+    const present = localStorage.getItem(key);
+    if (present !== null) {
+      if (present !== value) counts.existing++;
+      continue;
+    }
+    localStorage.setItem(key,value);
+    counts.added++;
+  }
+  return counts;
+}
+
+function cursorBatch(db, name, after) {
+  return new Promise((resolve, reject) => {
+    const store = db.transaction(name,'readonly').objectStore(name);
+    const request = store.openCursor(after === undefined ? undefined : IDBKeyRange.lowerBound(after,true));
+    const records = [];
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (!cursor) {
+        resolve({records,done:true});
+        return;
+      }
+      records.push([cursor.primaryKey,cursor.value]);
+      if (records.length === 4) resolve({records,done:false});
+      else cursor.continue();
+    };
+  });
+}
+
+async function sendSnapshot(send) {
+  for (const entry of localEntries()) await send('text',{entry});
+  for (const {name} of await existingDatabases()) {
+    const db = await openExisting(name);
+    try {
+      const stores = [...db.objectStoreNames].map(storeName => {
+        const store = db.transaction(storeName,'readonly').objectStore(storeName);
+        return {name:storeName,keyPath:store.keyPath,autoIncrement:store.autoIncrement,records:[]};
+      });
+      await send('schema',{database:{name,version:db.version,stores}});
+      for (const store of stores) {
+        let last;
+        while (true) {
+          const batch = await cursorBatch(db,store.name,last);
+          if (batch.records.length) {
+            await send('batch',{name:store.name,keyPath:store.keyPath,records:batch.records});
+            last = batch.records.at(-1)[0];
+          }
+          if (batch.done) break;
+        }
+      }
+    } finally { db.close(); }
+    await send('close',{});
+  }
+  await send('done',{});
+}
+
 async function importSnapshot(data) {
   const text = readEntries(data);
   const databases = readArchive(data);
   const connections = [];
   const plans = [];
-  const totals = {added:0,existing:0};
   try {
     for (const source of databases) {
       const db = await prepareDatabase(source);
@@ -241,24 +300,16 @@ async function importSnapshot(data) {
       const stores = await Promise.all(source.stores.map(store => planStore(db,store)));
       plans.push({db,stores});
     }
-    for (const [key,value] of text) {
-      const present = localStorage.getItem(key);
-      if (present !== null) {
-        if (present !== value) totals.existing++;
-        continue;
-      }
-      localStorage.setItem(key,value);
-      totals.added++;
-    }
+    const totals = importEntries(text);
     for (const {db,stores} of plans) {
       const counts = await importDatabase(db,stores);
       totals.added += counts.added;
       totals.existing += counts.existing;
     }
+    return totals;
   } finally {
     for (const db of connections) db.close();
   }
-  return totals;
 }
 
 async function run(action) {
@@ -279,10 +330,33 @@ if (location.origin === oldOrigin) {
     addEventListener('message', event => {
       if (event.origin !== privateOrigin || event.source !== opener || event.data?.channel !== channel || event.data?.type !== 'read') return;
       if (typeof event.data.nonce !== 'string') return;
+      const nonce = event.data.nonce;
       run(async () => {
-        status.textContent = 'Mentett adatok olvasása…';
-        const backup = await snapshot();
-        opener.postMessage({channel,type:'backup',nonce:event.data.nonce,backup},privateOrigin);
+        let sequence = 0;
+        const send = (type,payload) => new Promise((resolve,reject) => {
+          const number = ++sequence;
+          const finish = error => {
+            clearTimeout(timer);
+            removeEventListener('message',accept);
+            if (error) reject(error);
+            else resolve();
+          };
+          const accept = reply => {
+            const result = reply.data;
+            if (reply.origin !== privateOrigin || reply.source !== opener || result?.channel !== channel || result.type !== 'ack' || result.nonce !== nonce || result.sequence !== number) return;
+            finish(result.error ? new Error(result.error) : null);
+          };
+          const timer = setTimeout(() => finish(new Error('A fogadó oldal nem válaszolt.')),45000);
+          addEventListener('message',accept);
+          try { opener.postMessage({channel,type,nonce,sequence:number,...payload},privateOrigin); }
+          catch (error) { finish(error); }
+        });
+        status.textContent = 'Mentett adatok átvitele…';
+        try { await sendSnapshot(send); }
+        catch (error) {
+          opener.postMessage({channel,type:'source-error',nonce,error:error.message},privateOrigin);
+          throw error;
+        }
         status.textContent = 'Az adatok átadva a privát oldalnak.';
       });
     });
@@ -300,41 +374,94 @@ if (location.origin === privateOrigin) {
   let sourceWindow;
   let nonce;
   let timeout;
-  const finish = async backup => {
-    status.textContent = 'Adatok átvitele…';
-    const counts = await importSnapshot(backup);
+  let receiving;
+  let database;
+  let sequence = 0;
+  let totals;
+  const setReceiving = value => {
+    receiving = value;
+    byId('transfer').disabled = value;
+    byId('import').disabled = value;
+  };
+  const showSuccess = counts => {
     status.textContent = counts.added + ' tétel átvitele kész.' +
       (counts.existing ? ' ' + counts.existing + ' meglévő tételhez nem nyúlt a költözés.' : '');
     byId('done').hidden = false;
   };
-  addEventListener('message', event => {
+  addEventListener('message', async event => {
     if (event.origin !== oldOrigin || event.source !== sourceWindow || event.data?.channel !== channel) return;
     if (event.data.type === 'ready') {
+      if (!receiving) return;
       clearTimeout(timeout);
       status.textContent = 'Adatok olvasása a régi címről…';
       sourceWindow.postMessage({channel,type:'read',nonce},oldOrigin);
       return;
     }
-    if (event.data.type !== 'backup' || event.data.nonce !== nonce) return;
-    sourceWindow.close();
-    sourceWindow = null;
-    run(() => finish(event.data.backup));
+    const data = event.data;
+    if (data.nonce !== nonce || !receiving) return;
+    if (data.type === 'source-error') {
+      database?.close();
+      database = null;
+      setReceiving(false);
+      status.textContent = 'A költözés nem fejeződött be. ' + data.error;
+      return;
+    }
+    if (data.sequence !== sequence + 1) return;
+    sequence = data.sequence;
+    const respond = error => sourceWindow.postMessage({channel,type:'ack',nonce,sequence,error},oldOrigin);
+    try {
+      let counts;
+      if (data.type === 'text') counts = importEntries(readEntries({entries:[data.entry]}));
+      if (data.type === 'schema') {
+        const [schema] = readArchive({format:archiveFormat,entries:[],databases:[data.database]});
+        database = await prepareDatabase(schema);
+        await Promise.all(schema.stores.map(store => planStore(database,store)));
+      }
+      if (data.type === 'batch') counts = await importDatabase(database,[data]);
+      if (data.type === 'close') {
+        database?.close();
+        database = null;
+      }
+      if (counts) {
+        totals.added += counts.added;
+        totals.existing += counts.existing;
+        status.textContent = 'Átvitel folyamatban. Eddig ' + totals.added + ' tétel készült el.';
+      }
+      respond(null);
+      if (data.type === 'done') {
+        setReceiving(false);
+        showSuccess(totals);
+        setTimeout(() => sourceWindow?.close(),1000);
+      }
+    } catch (error) {
+      database?.close();
+      database = null;
+      setReceiving(false);
+      respond(error.message);
+      status.textContent = 'A költözés nem fejeződött be. ' + error.message;
+    }
   });
   byId('transfer').onclick = () => {
     if (inProgress) return;
     clearTimeout(timeout);
     sourceWindow?.close();
+    database?.close();
+    database = null;
+    totals = {added:0,existing:0};
+    sequence = 0;
     nonce = crypto.randomUUID();
     sourceWindow = window.open(oldPage, 'gyuszi-source-migration');
+    setReceiving(Boolean(sourceWindow));
     status.textContent = sourceWindow ? 'Kapcsolódás a régi App Centerhez…' : 'Az új lap nem nyílt meg. Az alábbi mentésből is átviheted az adatokat.';
     if (sourceWindow) timeout = setTimeout(() => {
+      setReceiving(false);
       status.textContent = 'Használd az alábbi mentést, ha az automatikus átvitel nem indul el.';
     },12000);
   };
   byId('import').onchange = event => run(async () => {
     const file = event.target.files[0];
     event.target.value = '';
-    if (file) await finish(await readFile(file,archiveLimit));
+    if (file && !receiving) showSuccess(await importSnapshot(await readFile(file,archiveLimit)));
   });
 }
 
