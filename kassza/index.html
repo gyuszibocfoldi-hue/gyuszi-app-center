@@ -201,7 +201,7 @@
     <form id="settings-form">
       <div class="header"><h2 id="settings-title">Keret beállítása</h2><button class="btn quiet" type="button" data-close>Mégse</button></div>
       <div class="fields">
-        <label class="field">Keret időszakonként (Ft)<input id="budget-input" type="number" min="0" max="1000000000" step="1" required></label>
+        <label class="field">Keret időszakonként (Ft)<input id="budget-input" type="text" inputmode="numeric" maxlength="18" required autofocus></label>
         <label class="field">Időszak kezdete<select id="period-input"><option value="month">A hónap első napja</option><option value="pay">A fizetésnap</option></select></label>
         <label class="field wide" id="payday-label">A hónap melyik napján van a fizetésnap?<input id="payday" type="number" min="1" max="31" step="1"></label>
       </div>
@@ -217,9 +217,9 @@
     <form id="expense-form">
       <div class="header"><h2 id="expense-title">Kiadás rögzítése</h2><button class="btn quiet" type="button" data-close>Mégse</button></div>
       <div class="fields">
-        <label class="field wide">Megnevezés<input id="expense-name" maxlength="120" required></label>
+        <label class="field wide">Megnevezés<input id="expense-name" maxlength="120" required autofocus></label>
         <label class="field">Kategória<select id="expense-category"></select></label>
-        <label class="field">Összeg (Ft)<input id="expense-value" type="number" min="1" max="1000000000" step="1" required></label>
+        <label class="field">Összeg (Ft)<input id="expense-value" type="text" inputmode="numeric" maxlength="18" required></label>
         <label class="field wide">Dátum<input id="expense-date" type="date" required></label>
       </div>
       <p class="error" id="expense-error" role="status"></p>
@@ -230,8 +230,8 @@
     <form id="goal-form">
       <div class="header"><h2 id="goal-title">Családi cél</h2><button class="btn quiet" type="button" data-close>Mégse</button></div>
       <div class="fields">
-        <label class="field wide">Cél neve<input id="goal-name" maxlength="120" required></label>
-        <label class="field">Célösszeg (Ft)<input id="goal-value" type="number" min="1" max="1000000000" step="1" required></label>
+        <label class="field wide">Cél neve<input id="goal-name" maxlength="120" required autofocus></label>
+        <label class="field">Célösszeg (Ft)<input id="goal-value" type="text" inputmode="numeric" maxlength="18" required></label>
         <label class="field">Céldátum (opcionális)<input id="goal-date" type="date" max="9999-12-31"></label>
       </div>
       <p class="error" id="goal-error" role="status"></p>
@@ -244,7 +244,7 @@
       <p class="muted" id="move-goal"></p>
       <div class="fields">
         <label class="field wide">Művelet<select id="move-type"><option value="add">Félreteszek</option><option value="take">Visszateszek a költhető keretbe</option></select></label>
-        <label class="field">Összeg (Ft)<input id="move-value" type="number" min="1" max="1000000000" step="1" required></label>
+        <label class="field">Összeg (Ft)<input id="move-value" type="text" inputmode="numeric" maxlength="18" required autofocus></label>
         <label class="field">Dátum<input id="move-date" type="date" required></label>
       </div>
       <p class="error" id="move-error" role="status"></p>
@@ -256,8 +256,8 @@
       <div class="header"><h2 id="loan-title">Új kölcsön</h2><button class="btn quiet" type="button" data-close>Mégse</button></div>
       <div class="fields">
         <label class="field">Irány<select id="loan-type"><option value="given">Kölcsönadtam</option><option value="received">Kölcsönkaptam</option></select></label>
-        <label class="field">Kinek adtam / kitől kaptam?<input id="loan-person" maxlength="120" required></label>
-        <label class="field">Összeg (Ft)<input id="loan-amount" type="number" min="1" max="1000000000" step="1" required></label>
+        <label class="field">Kinek adtam / kitől kaptam?<input id="loan-person" maxlength="120" required autofocus></label>
+        <label class="field">Összeg (Ft)<input id="loan-amount" type="text" inputmode="numeric" maxlength="18" required></label>
         <label class="field">Kölcsön dátuma<input id="loan-date" type="date" required></label>
         <label class="field">Visszafizetési határidő (opcionális)<input id="loan-due" type="date" max="9999-12-31"></label>
         <label class="field wide">Megjegyzés<input id="loan-note" maxlength="250"></label>
@@ -271,7 +271,7 @@
       <div class="header"><h2 id="repayment-title">Törlesztés rögzítése</h2><button class="btn quiet" type="button" data-close>Mégse</button></div>
       <p class="muted small-margin" id="repayment-loan"></p>
       <div class="fields">
-        <label class="field">Törlesztett összeg (Ft)<input id="repayment-amount" type="number" min="1" max="1000000000" step="1" required></label>
+        <label class="field">Törlesztett összeg (Ft)<input id="repayment-amount" type="text" inputmode="numeric" maxlength="18" aria-describedby="repayment-loan" required autofocus></label>
         <label class="field">Dátum<input id="repayment-date" type="date" required></label>
       </div>
       <p class="error" id="repayment-error" role="status"></p>
@@ -397,16 +397,38 @@
     return base;
   }
 
+  function readCash(raw) {
+    if(raw===null)return blank();
+    const data=JSON.parse(raw);
+    if(data?.version!==1||!data.settings||!Array.isArray(data.expenses)||!Array.isArray(data.goals)||!Array.isArray(data.moves))
+      throw new Error('A mentett kassza nem olvasható.');
+    return {...data,loans:Array.isArray(data.loans)?data.loans:[]};
+  }
+
   function load() {
     try {
       const raw=localStorage.getItem(key);
-      const data=JSON.parse(raw??'null');
-      if(data?.version===1&&data.settings&&Array.isArray(data.expenses)&&Array.isArray(data.goals)&&Array.isArray(data.moves)){
-        savedText=raw;
-        return {...data,loans:Array.isArray(data.loans)?data.loans:[]};
-      }
-    }catch{}
-    return blank();
+      const data=readCash(raw);
+      savedText=raw;
+      return data;
+    }catch{
+      return blank();
+    }
+  }
+
+  function refreshCash() {
+    if(showingSample||document.querySelector('dialog[open]'))return false;
+    try {
+      const raw=localStorage.getItem(key);
+      if(raw===savedText)return false;
+      own=readCash(raw);
+      savedText=raw;
+    }catch{
+      return false;
+    }
+    byId('status').textContent='A kassza frissült a böngészőben mentett adatokból.';
+    render();
+    return true;
   }
 
   function inPeriod(item,period) { return item.date>=period.start&&item.date<period.end; }
@@ -443,8 +465,7 @@
     else {
       try {
         const current=localStorage.getItem(key);
-        if(current!==savedText&&savedText!==null)throw new Error('Egy másik lapon változott a kassza. Mentsd el, amit beírtál, majd töltsd újra az oldalt.');
-        if(current!==null&&savedText===null)throw new Error('Már van mentett kassza ebben a böngészőben. Töltsd újra az oldalt.');
+        if(current!==savedText)throw new Error('A kassza közben változott egy másik lapon. Másold ki a beírtakat, zárd be ezt az ablakot, majd nyisd meg újra a tételt.');
         const text=JSON.stringify(next);
         localStorage.setItem(key,text);
         savedText=text;
@@ -691,9 +712,14 @@
     if(view==='goals')goalView();
   }
   const fieldValue=(id)=>byId(id).value.trim();
-  const numeric=(id)=>byId(id).valueAsNumber;
   const errorFor=(kind,message)=>{byId(kind+'-error').textContent=message;};
   const maximumAmount=1000000000;
+
+  function readForints(id) {
+    const value=fieldValue(id);
+    if(!/^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(value))return NaN;
+    return Number(value.replace(/[ \u00a0\u202f]/g,''));
+  }
 
   function amountValid(amount,allowZero=false) {
     return Number.isSafeInteger(amount)&&amount>=(allowZero?0:1)&&amount<=maximumAmount;
@@ -719,6 +745,11 @@
     catch(error){errorFor(kind,error?.message||'A módosítást nem sikerült menteni.');}
   }
 
+  function showEditor(kind) {
+    byId('status').textContent='';
+    byId(kind+'-dialog').showModal();
+  }
+
   function updatePayday() {
     const usingPayday=fieldValue('period-input')==='pay';
     byId('payday-label').hidden=!usingPayday;
@@ -737,10 +768,9 @@
       const label=el('label',title+' (Ft)','field');
       const input=el('input');
       input.id='limit-'+id;
-      input.type='number';
-      input.min='1';
-      input.max=String(maximumAmount);
-      input.step='1';
+      input.type='text';
+      input.inputMode='numeric';
+      input.maxLength=18;
       input.value=settings.caps[id]??'';
       label.append(input);
       controls.push(label);
@@ -748,21 +778,21 @@
     byId('limits').replaceChildren(...controls);
     errorFor('settings','');
     updatePayday();
-    byId('settings-dialog').showModal();
+    showEditor('settings');
   }
 
   function saveSettings(event) {
     event.preventDefault();
     runDialog('settings',()=>{
-      const budget=numeric('budget-input');
+      const budget=readForints('budget-input');
       const mode=fieldValue('period-input');
-      const payday=mode==='pay'?numeric('payday'):model().settings.payday;
+      const payday=mode==='pay'?byId('payday').valueAsNumber:model().settings.payday;
       if(!amountValid(budget,true))throw new Error('Egész forintban add meg az időszaki keretet.');
       if(!Number.isInteger(payday)||payday<1||payday>31)throw new Error('A fizetésnap 1 és 31 közötti egész szám legyen.');
       const caps={};
       for(const id of categoryNames.keys()){
         if(!fieldValue('limit-'+id))continue;
-        const amount=numeric('limit-'+id);
+        const amount=readForints('limit-'+id);
         if(!amountValid(amount))throw new Error('A kategóriakereteket pozitív, egész forintban add meg.');
         caps[id]=amount;
       }
@@ -785,14 +815,14 @@
     byId('expense-category').value=item?(categoryNames.has(item.category)?item.category:'other'):defaultCategory;
     byId('delete-expense').hidden=!item;
     errorFor('expense','');
-    byId('expense-dialog').showModal();
+    showEditor('expense');
   }
 
   function saveExpense(event) {
     event.preventDefault();
     runDialog('expense',()=>{
       const name=fieldValue('expense-name');
-      const amount=numeric('expense-value');
+      const amount=readForints('expense-value');
       const date=fieldValue('expense-date');
       const category=fieldValue('expense-category');
       if(!name||!amountValid(amount)||!categoryNames.has(category)||!recordedDate(date))
@@ -814,14 +844,14 @@
     byId('goal-date').value=goal?.due??'';
     byId('delete-goal').hidden=!goal;
     errorFor('goal','');
-    byId('goal-dialog').showModal();
+    showEditor('goal');
   }
 
   function saveGoal(event) {
     event.preventDefault();
     runDialog('goal',()=>{
       const name=fieldValue('goal-name');
-      const target=numeric('goal-value');
+      const target=readForints('goal-value');
       const due=fieldValue('goal-date');
       if(!name||!amountValid(target)||(due&&!dateValid(due)))throw new Error('Adj meg nevet, pozitív célösszeget és érvényes dátumot, ha van.');
       const item={id:goalDraft?.id??newId(),name,target,due};
@@ -844,13 +874,13 @@
     byId('move-date').max=today();
     byId('delete-move').hidden=!item;
     errorFor('move','');
-    byId('move-dialog').showModal();
+    showEditor('move');
   }
 
   function saveMove(event) {
     event.preventDefault();
     runDialog('move',()=>{
-      const amount=numeric('move-value');
+      const amount=readForints('move-value');
       const date=fieldValue('move-date');
       if(!amountValid(amount)||!recordedDate(date))throw new Error('Adj meg pozitív egész összeget és mai vagy korábbi dátumot.');
       const item={id:moveDraft?.id??newId(),goalId:moveGoalId,amount:fieldValue('move-type')==='take'?-amount:amount,
@@ -899,7 +929,7 @@
     byId('loan-note').value=loan?.note??'';
     byId('delete-loan').hidden=!loan;
     errorFor('loan','');
-    byId('loan-dialog').showModal();
+    showEditor('loan');
   }
 
   function saveLoan(event) {
@@ -907,7 +937,7 @@
     runDialog('loan',()=>{
       const type=fieldValue('loan-type');
       const person=fieldValue('loan-person');
-      const amount=numeric('loan-amount');
+      const amount=readForints('loan-amount');
       const date=fieldValue('loan-date');
       const due=fieldValue('loan-due');
       const note=fieldValue('loan-note');
@@ -942,19 +972,18 @@
     byId('repayment-title').textContent=payment?'Törlesztés szerkesztése':'Törlesztés rögzítése';
     byId('repayment-loan').textContent=loan.person+' · Legfeljebb '+money(available);
     byId('repayment-amount').value=payment?.amount??'';
-    byId('repayment-amount').max=available;
     byId('repayment-date').value=payment?.date??today();
     byId('repayment-date').min=loan.date;
     byId('repayment-date').max=today();
     byId('delete-repayment').hidden=!payment;
     errorFor('repayment','');
-    byId('repayment-dialog').showModal();
+    showEditor('repayment');
   }
 
   function saveRepayment(event) {
     event.preventDefault();
     runDialog('repayment',()=>{
-      const amount=numeric('repayment-amount');
+      const amount=readForints('repayment-amount');
       const date=fieldValue('repayment-date');
       const payment={id:repaymentDraft?.id??newId(),amount,date};
       commit((data)=>{
@@ -991,7 +1020,7 @@
     offset=0;
     byId('status').textContent='';
     byId('filter').value='';
-    render();
+    if(!refreshCash())render();
   }
   byId('workspace').addEventListener('click',()=>switchWorkspace(true));
   byId('leave-sample').addEventListener('click',()=>switchWorkspace(false));
@@ -1026,10 +1055,14 @@
   byId('delete-repayment').addEventListener('click',deleteRepayment);
   for(const dialog of document.querySelectorAll('dialog')){
     dialog.querySelector('[data-close]').addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('close',refreshCash);
   }
+  window.addEventListener('storage',(event)=>{
+    if(event.storageArea===localStorage&&(event.key===key||event.key===null))refreshCash();
+  });
   render();
   function refreshDate() {
-    if(!document.hidden&&renderedDate!==today())render();
+    if(!document.hidden&&!refreshCash()&&renderedDate!==today())render();
   }
   document.addEventListener('visibilitychange',refreshDate);
   setInterval(refreshDate,60000);
