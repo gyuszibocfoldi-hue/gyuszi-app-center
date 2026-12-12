@@ -107,6 +107,7 @@ header h1{font-family:Georgia,serif;letter-spacing:.025em}
 #calgrid button.cal-past{background:#ffc6bd;color:#54160b}
 #calgrid button.cal-close{background:#ffe3a2;color:#533712}
 #calgrid button.cal-week{background:#c9e8ca;color:#173b1e}
+.cal-reminder,#calgrid button.cal-reminder{background:#65da36;color:#17330b}
 #calgrid button.cal-saturday{background:#254ec5;color:#fff;font-weight:800;box-shadow:inset 0 -3px #91b1ff}
 #calgrid button.cal-sunday{background:#960e21;color:#fff;font-weight:800;box-shadow:inset 0 -3px #f4838f}
 #calgrid button.cal-holiday{background:#b91f32;color:#fff;font-weight:800}
@@ -119,6 +120,7 @@ header h1{font-family:Georgia,serif;letter-spacing:.025em}
 .cal-markers{display:flex;position:absolute;bottom:4px;left:50%;transform:translateX(-50%);gap:3px;pointer-events:none}
 .cal-markers span{width:7px;height:7px;border-radius:50%;border:1px solid #fff}
 .cal-markers .cal-birthday-dot{background:#ffef38;border-color:#332800}
+.cal-markers .cal-reminder-dot{background:#65da36}
 .cal-past-dot{background:#ffc6bd}
 .cal-close-dot{background:#ffe3a2}
 .cal-week-dot{background:#93d79b}
@@ -167,6 +169,7 @@ body:not(.light) #calerror{color:#ffb6a5}
     <li><span class="cal-past" aria-hidden="true"></span>Elmúlt</li>
     <li><span class="cal-close" aria-hidden="true"></span>Ma–3 nap</li>
     <li><span class="cal-week" aria-hidden="true"></span>4–7 nap</li>
+    <li><span class="cal-reminder" aria-hidden="true"></span>Emlékeztető</li>
     <li><span class="cal-birthday" aria-hidden="true"></span>Születésnap</li>
     <li><span class="cal-holiday" aria-hidden="true"></span>Munkaszüneti nap</li>
     <li><span class="cal-saturday" aria-hidden="true"></span>Szombat</li>
@@ -334,6 +337,10 @@ function remindersFor(item) {
   return [...new Set(values.filter(value=>Number.isInteger(value)&&value>=0&&value<=10080))].sort((a,b)=>b-a);
 }
 
+function calendarHasReminder(item) {
+  return item.kind!=='Születésnap'&&(item.kind==='Emlékeztető'||remindersFor(item).length>0);
+}
+
 function offsetLabel(offset) {
   return ({10080:'1 héttel előtte',4320:'3 nappal előtte',1440:'1 nappal előtte',0:'aznap',60:'1 órával előtte'})[offset]
     || offset+' perccel előtte';
@@ -435,15 +442,17 @@ function calRender() {
   grid.replaceChildren(...['H','K','Sze','Cs','P','Szo','V'].map(name=>calLabel('span',name,'cal-weekday')));
   for(let i=0;i<(calView.getDay()+6)%7;i++)grid.append(document.createElement('span'));
   const last=new Date(calView.getFullYear(),calView.getMonth()+1,0).getDate();
-  const stateLabel={birthday:'Születésnap',past:'Elmúlt esemény',close:'Ma vagy három napon belül',week:'Egy héten belül',scheduled:'Esemény'};
+  const stateLabel={birthday:'Születésnap',reminder:'Emlékeztető',past:'Elmúlt esemény',close:'Ma vagy három napon belül',week:'Egy héten belül',scheduled:'Esemény'};
   for(let day=1;day<=last;day++) {
     const local=new Date(calView.getFullYear(),calView.getMonth(),day,12);
     const date=calDate(local);
     const events=calEvents.filter(item=>occurs(item,date)&&!calendarCompleted(item,date));
+    const dayRelated=related.filter(item=>item.date===date);
     const birthday=events.some(item=>item.kind==='Születésnap');
-    const other=events.some(item=>item.kind!=='Születésnap')||related.some(item=>item.date===date);
+    const other=events.some(item=>item.kind!=='Születésnap')||dayRelated.length>0;
+    const reminder=events.some(calendarHasReminder)||dayRelated.some(item=>item.kind==='Emlékeztető');
     const days=(Date.parse(date)-Date.parse(today))/calendarDayMs;
-    const state=dayState(days,birthday,other);
+    const state=reminder?'reminder':dayState(days,birthday,other);
     const holiday=holidays.get(date);
     const weekend=local.getDay()===6?'saturday':local.getDay()===0?'sunday':'';
     const button=calendarButton(String(day),()=>changeCalendarDate(date,true),date);
@@ -501,6 +510,7 @@ function calRender() {
     }
     heading.append(calLabel('strong',item.title));
     if(item.kind==='Születésnap')heading.append(calLabel('span','Születésnap','cal-birthday cal-kind'));
+    else if(calendarHasReminder(item))heading.append(calLabel('span','Emlékeztető','cal-reminder cal-kind'));
     row.append(heading);
     const offsets=remindersFor(item);
     const alarm=offsets.length?'Jelzés '+calendarTime(item.time)+' · '+offsets.map(offsetLabel).join(', '):'';
