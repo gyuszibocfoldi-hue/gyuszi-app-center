@@ -19,6 +19,10 @@ main{max-width:1060px;margin:auto;padding:0 24px 44px}nav{display:flex;justify-c
 @media(max-width:640px){.groups{grid-template-columns:minmax(0,1fr)}.group{overflow-wrap:anywhere}}
 @media(max-width:480px){.plan .fields,.message-tool .fields{grid-template-columns:1fr}.tabs{flex-wrap:wrap}}
 @media print{.plan,.message-tool{display:none!important}body.printing-plan .workspace{display:none!important}body.printing-plan #print-plan{display:block!important}#print-plan h1{max-width:none;margin:0 0 12pt;font-size:21pt}}
+.hero h1{max-width:16ch}.hero div{padding:clamp(18px,4vw,36px)}.hero p{margin-top:8px}.hero img{min-height:145px}.section-nav{gap:0 14px}.controls{margin-bottom:10px}.list-tools{margin-top:9px}.quantity-error{margin-top:6px;color:var(--warn)}#print-supplies{margin-top:5px}.custom-form{display:flex;flex-wrap:wrap;align-items:end;gap:8px;max-width:420px;margin-top:12px}.custom-form label{flex:1 1 190px;display:grid;gap:4px;font-weight:650}.custom-form input{width:100%}
+@media(max-width:640px){.hero{grid-template-columns:1fr}.hero img{display:none}.hero h1{max-width:none}.hero p{max-width:none}.section-nav{margin-top:4px;padding-top:0}.workspace{margin-top:8px}.list-tools{gap:4px 14px}}
+.tips{margin-top:8px;padding:8px 13px;border:1px solid var(--border);border-radius:10px;background:var(--paper)}.tips summary{cursor:pointer;min-height:32px;padding:4px 0;font-weight:700;color:var(--green)}.tips ul{margin:5px 0 8px;padding-left:22px}.tips li{margin:4px 0}.tips p{margin:6px 0}.tips-links{font-size:.87rem;color:var(--muted)}
+@media print{.tips{display:none!important}}
 </style>
 </head>
 <body>
@@ -35,27 +39,54 @@ main{max-width:1060px;margin:auto;padding:0 24px 44px}nav{display:flex;justify-c
 <button type="button" data-place="home" aria-pressed="true">Otthon</button>
 <button type="button" data-place="car" aria-pressed="false">Autóban</button>
 <button type="button" data-place="bag" aria-pressed="false">Vészhátizsák</button>
+<button type="button" data-place="trail" aria-pressed="false">Túrára</button>
 </div>
-<button id="print" type="button">Nyomtatás</button>
+<button id="print" type="button">Lista nyomtatása</button>
 </div>
-<div class="pr-only"><h1 id="print-title"></h1><p id="print-summary"></p></div>
+<div class="pr-only"><h1 id="print-title"></h1><p id="print-summary"></p><p id="print-supplies"></p></div>
 <section class="overview" aria-labelledby="scope">
-<div class="overview-header"><div><h2 id="scope">Otthoni készlet</h2><p id="scope-note"></p></div><label class="people" id="people-control" for="people">Hány főre?<input id="people" type="number" step="1" min="1" max="99" inputmode="numeric" value="2"> fő</label></div>
+<div class="overview-header"><div><h2 id="scope">Otthoni készlet</h2><p id="scope-note"></p></div><label class="people" id="people-control" for="people">Hány főre?<input id="people" type="number" step="1" min="1" max="99" inputmode="numeric" value="2" aria-describedby="quantity-error"> fő</label></div>
 <div class="metrics" id="quantity-metrics">
 <div class="metric">
 <h3>Ivóvíz</h3><p><strong class="target" id="water-target">24</strong> liter a cél</p>
-<label for="water">Megvan <input id="water" type="number" min="0" max="9999" step="any" inputmode="decimal" value="0"> liter</label>
+<label for="water">Megvan <input id="water" type="text" inputmode="decimal" maxlength="8" autocomplete="off" value="0" aria-describedby="quantity-error"> liter</label>
 <output class="status" id="water-status" for="people water"></output>
 </div>
 <div class="metric">
 <h3>Tartós étel</h3><p><strong class="target" id="food-target">6</strong> egynapi adag a cél</p>
-<label for="food">Megvan <input id="food" type="number" min="0" max="999" step="1" inputmode="numeric" value="0"> egynapi adag</label>
+<label for="food">Megvan <input id="food" type="number" min="0" max="999" step="1" inputmode="numeric" value="0" aria-describedby="quantity-error"> egynapi adag</label>
 <output class="status" id="food-status" for="people food"></output>
 </div>
 </div>
-<p class="note" id="quantity-note">A napi 4 liter víz fejenként tervezési alap. Hőségben és egyéni igény szerint tervezz többet. Egy egynapi adag egy ember egész napi étele. Válassz hűtés nélkül eltartható, főzés nélkül fogyasztható ételeket.</p>
+<p class="note" id="quantity-note">A számítás napi 4 liter vízzel tervez fejenként, ivásra és alapvető használatra. Hőségben és egyéni igény szerint tervezz többet. Egy egynapi adag egy ember egész napi étele.</p>
+<p class="note quantity-error" id="quantity-error" role="status" hidden></p>
 <p class="save-status" id="save-status" role="status" hidden>A böngésző nem tudja elmenteni a listát. Nyomtasd ki, ha később is szükséged lesz rá.</p>
 </section>
+<details class="tips" id="food-ideas">
+<summary>Tészták, konzervek és aszalt gyümölcsök</summary>
+<ul>
+<li><strong>Halkonzerv</strong> Tonhal, szardínia, makréla vagy lazac.</li>
+<li><strong>Hús- és készételkonzerv</strong> Csirke, löncshús vagy babos készétel. Nézd meg a címkén, hogy fogyasztható-e melegítés nélkül.</li>
+<li><strong>Zöldség- és hüvelyeskonzerv</strong> Kukorica, zöldborsó, sárgarépa, csicseriborsó, lencse vagy vörösbab. Gyümölcsből őszibarack- vagy almakompót.</li>
+<li><strong>Aszalt gyümölcs és harapnivaló</strong> Aszalt szilva, sárgabarack, alma vagy mazsola. Mehet mellé kétszersült, sós keksz, zab- vagy müzliszelet, magvak és diófélék, ha megfelelnek az étrendeteknek.</li>
+<li><strong>Tészta és hozzá való</strong> Fusilli, penne, spagetti, teljes kiőrlésű vagy gluténmentes tészta. Paradicsomszósz, tonhal és babkonzerv mellé is jó. A száraztésztához számolj főzővízzel és főzési lehetőséggel.</li>
+</ul>
+<p class="note">A háromnapos tartalékban legyen főzés nélkül ehető étel is. Tegyél mellé kézi konzervnyitót és evőeszközt. Tartsd hűvös, száraz helyen, és nézd meg a lejáratokat.</p>
+<p class="tips-links"><a href="https://extension.illinois.edu/food-safety/emergency-food-supply" target="_blank" rel="noopener">Bevásárlási és tárolási útmutató (angolul)</a></p>
+</details>
+<details class="tips" id="aid-ideas">
+<summary>Elsősegély és gyógyszerek</summary>
+<ul>
+<li><strong>Alap elsősegélycsomag</strong> Több méretű sebtapasz, steril gézlap, pólya, rögzítőszalag, fertőtlenítő törlő, egyszer használatos kesztyű, olló és csipesz. Otthon lázmérő is jó, ha van.</li>
+<li><strong>Saját gyógyszerek</strong> A rendszeresen szedett gyógyszerek tartalékáról kérdezd meg az orvost vagy a gyógyszerészt. Tartsd be a tárolási előírást, és ellenőrizd a lejáratot.</li>
+<li><strong>Papíron is legyen meg</strong> Gyógyszerlista az előírt adagolással, ismert allergiák és egy elérhető kapcsolattartó. Számolj a szükséges szemüveggel vagy más személyes segédeszközzel is.</li>
+</ul>
+<p class="tips-links"><a href="https://www.redcross.org/get-help/how-to-prepare-for-emergencies/anatomy-of-a-first-aid-kit.html" target="_blank" rel="noopener">Elsősegélycsomag útmutató</a> · <a href="https://www.cdc.gov/prepare-your-health/take-action/prescriptions.html" target="_blank" rel="noopener">Gyógyszertartalék útmutató</a></p>
+</details>
+<details class="tips" id="tool-ideas">
+<summary>Jó, ha van</summary>
+<ul id="tool-ideas-list"></ul>
+</details>
 <div class="list-tools">
 <label><input id="only-missing" type="checkbox"> Csak a hiányzók</label>
 <label id="winter-control" hidden><input id="winter" type="checkbox"> Téli felszerelés</label>
@@ -63,6 +94,10 @@ main{max-width:1060px;margin:auto;padding:0 24px 44px}nav{display:flex;justify-c
 </div>
 <p class="empty" id="empty" hidden>Minden tétel megvan ezen a listán.</p>
 <div class="groups" id="groups"></div>
+<form class="custom-form" id="custom-form">
+<label>Saját tétel<input id="custom-name" type="text" maxlength="100" placeholder="Pl. kutyaeledel, pelenka" required></label>
+<button type="submit">Hozzáadás</button>
+</form>
 </section>
 <section class="plan" id="csaladi-terv" aria-labelledby="plan-title">
 <h2 id="plan-title">Családi terv</h2>
@@ -101,8 +136,9 @@ main{max-width:1060px;margin:auto;padding:0 24px 44px}nav{display:flex;justify-c
 <li><a href="https://katasztrofavedelem.hu/311/katasztrofatipusok-magatartasi-szabalyok-kitelepites-eseten" target="_blank" rel="noopener">Katasztrófavédelem – teendők és csomag kitelepítéskor</a></li>
 <li><a href="https://nograd.katasztrofavedelem.hu/25068/hirek/300677/keszuljunk-a-telre-tippek-hogy-mire-erdemes-figyelni" target="_blank" rel="noopener">Katasztrófavédelem – felkészülés otthon és útközben</a></li>
 <li><a href="https://www.katasztrofavedelem.hu/381/katasztrofatipusok-teli-veszelyek-specialis-felszerelesek-teli-idojarasra" target="_blank" rel="noopener">Katasztrófavédelem – téli autós felszerelés</a></li>
-<li><a href="https://commission.europa.eu/topics/preparedness_en" target="_blank" rel="noopener">Európai Bizottság – az első 72 óra (angolul)</a></li>
+<li><a href="https://civil-protection-knowledge-network.europa.eu/preparedness-0/guidelines-population-preparedness" target="_blank" rel="noopener">Európai Bizottság – felkészülés az első 72 órára (angolul)</a></li>
 <li><a href="https://www.cdc.gov/water-emergency/about/how-to-create-and-store-an-emergency-water-supply.html" target="_blank" rel="noopener">CDC – vészhelyzeti ivóvíztartalék (angolul)</a></li>
+<li><a href="https://www.nps.gov/articles/10essentials.htm" target="_blank" rel="noopener">National Park Service – túrafelszerelés (angolul)</a></li>
 </ul>
 </section>
 <section class="pr-only" id="print-plan" aria-hidden="true"><h1>Családi vészhelyzeti terv</h1><dl id="print-plan-list" class="print-plan-list"></dl><p>Segélyhívás az EU-ban: 112</p></section>
@@ -114,11 +150,6 @@ const storageKey = 'gyuszi-veszkeszlet-v1';
 const number = new Intl.NumberFormat('hu-HU',{maximumFractionDigits:2});
 const lists = {
   home: [
-    {title:'Étel és víz', items:[
-      ['home-water','Palackos ivóvíz','water'],
-      ['home-food','Háromnapi tartós étel','food'],
-      ['opener','Konzervnyitó és evőeszköz','Például készételkonzerv, babkonzerv, kétszersült és aszalt gyümölcs mellé.']
-    ]},
     {title:'Fény és kapcsolattartás',items:[
       ['light','Elemlámpa vagy fejlámpa','Tartalék elemmel.'],
       ['radio','Elemes rádió','Tartalék elemmel.'],
@@ -127,10 +158,11 @@ const lists = {
     ]},
     {title:'Egészség és tisztálkodás',items:[
       ['aid','Elsősegélydoboz','Nézd át a tartalmát és a lejáratokat.'],
-      ['meds','Rendszeresen szedett gyógyszerek','Egyeztetett tartalék, az előírt tárolási feltételekkel.'],
+      ['meds','Rendszeresen szedett gyógyszerek és segédeszközök','Egyeztetett tartalék, az előírt tárolási feltételekkel.'],
       ['hygiene','Tisztálkodási eszközök','Szappan, WC-papír, nedves törlő és szemeteszsák.']
     ]},
-    {title:'Meleg és iratok',items:[
+    {title:'Felszerelés és iratok',items:[
+      ['opener','Kézi konzervnyitó és evőeszköz'],
       ['warm','Takaró, meleg váltóruha és cipő'],
       ['papers','Fontos iratok másolatai','Vízálló tasakban, könnyen hozzáférhető helyen.'],
       ['cash','Némi készpénz kis címletekben'],
@@ -148,8 +180,6 @@ const lists = {
       ['map','Papírtérkép vagy előre letöltött térkép']
     ]},
     {title:'Induláskor tedd be',items:[
-      ['car-water','Palackos ivóvíz az utasoknak','water'],
-      ['car-food','Tartós étel az utasoknak','food'],
       ['car-power','Feltöltött telefon és külső akkumulátor'],
       ['car-meds','Szükséges gyógyszerek','Az előírt tárolási feltételekkel.'],
       ['layers','Időjárásnak megfelelő váltóruha és cipő']
@@ -181,14 +211,45 @@ const lists = {
       ['bag-map','Papírtérkép vagy letöltött offline térkép'],
       ['bag-children','Gyerekek és állatok szükséges felszerelése']
     ]}
+  ],
+  trail: [
+    {title:'Tájékozódás és jelzés',items:[
+      ['trail-map','Papírtérkép, iránytű és letöltött térkép'],
+      ['trail-phone','Feltöltött telefon, kábel és külső akkumulátor'],
+      ['trail-light','Fejlámpa tartalék elemmel és jelzősíp']
+    ]},
+    {title:'Víz, étel és elsősegély',items:[
+      ['trail-water','Ivóvíz és tartalék az útra','A mennyiséget az időjáráshoz és a túra hosszához igazítsd.'],
+      ['trail-food','Főzés nélkül ehető tartalék étel','Például aszalt gyümölcs, müzliszelet, kétszersült vagy magkeverék.'],
+      ['trail-aid','Elsősegélycsomag és saját gyógyszerek','Sebtapasz, steril kötszer és hólyagtapasz is legyen benne.']
+    ]},
+    {title:'Védelem és tartalék',items:[
+      ['trail-layers','Esőkabát, meleg réteg és száraz zokni'],
+      ['trail-sun','Sapka, napszemüveg és naptej'],
+      ['trail-shelter','Vészfólia vagy könnyű vészmenedék']
+    ]}
   ]
 };
 
-const titles = {home:'Otthoni készlet',car:'Autós készlet',bag:'Vészhátizsák'};
+const titles = {home:'Otthoni készlet',car:'Autós készlet',bag:'Vészhátizsák',trail:'Túrafelszerelés'};
+const quantities = [['water','Ivóvíz','liter'],['food','Tartós étel','egynapi adag']];
 const notes = {
-  home:'Tegyétek a készletet egy ismert, könnyen elérhető helyre. Időnként nézzétek át a lejáratokat és a töltöttséget.',
-  car:'A víz és az étel itt a teljes, háromnapos úti tartalékot mutatja. Hosszabb útra induláskor tedd be, fagyban és nagy melegben vidd ki az autóból. A csomagokat rögzítsd.',
-  bag:'A gyorsan felkapható táskába könnyen hordható felszerelés kerüljön. Tartsd ismert helyen, és az indulást ne késleltesd a pakolással.'
+  home:'Tartsátok elérhető helyen a készletet, és időnként ellenőrizzétek a lejáratokat és a töltöttséget.',
+  car:'A számláló a háromnapos úti tartalékot mutatja. Induláskor pakold be az élelmet és a vizet, a csomagokat rögzítsd.',
+  bag:'Tartsd könnyen elérhető helyen. Hatósági kitelepítéskor kövesd az utasításokat.',
+  trail:'Indulás előtt ellenőrizd az időjárást, és mondd el valakinek, merre mész és mikorra tervezed a visszaérkezést.'
+};
+const toolIdeas = {
+  home:['Állítható kulcs, fogó, csillag- és lapos csavarhúzó.',
+    'Erős ragasztószalag, kábelkötegelő és munkakesztyű.',
+    'Fedeles, élelmiszerhez való tárolódoboz és kisebb adagokhoz való konzerv.'],
+  car:['Az autóhoz illő pótkerék, emelő és kerékkulcs, vagy a gyári defektjavító készlet.',
+    'Indítókábel vagy az autóhoz való indítósegéd. A használathoz kövesd a jármű kézikönyvét.',
+    'Guminyomásmérő, kis kompresszor és kézi konzervnyitó, ha konzervet csomagolsz.'],
+  bag:['Könnyű kézi konzervnyitó, kanál és szivárgásmentes kulacs.',
+    'Vízálló tasak, kis tekercs erős ragasztószalag és vészfólia.'],
+  trail:['Kis javítókészlet fogóval vagy bitfejes csavarhúzóval, erős ragasztószalaggal és kábelkötegelővel.',
+    'Vízálló tasak, tartalék kulacs és az útvonalhoz illő könnyű menedék.']
 };
 
 function bounded(value, min, max, digits) {
@@ -229,6 +290,7 @@ const kits = Object.fromEntries(Object.keys(lists).map(place => [place,readKit(s
 let active = 'home';
 let winter = saved.winter ?? [11,0,1].includes(new Date().getMonth());
 let onlyMissing = false;
+let quantityDraft = null;
 
 function save() {
   try {
@@ -251,22 +313,35 @@ function supplyMessage(missing,unit) {
   return missing ? 'Még kell ' + number.format(missing) + ' ' + unit : 'Megvan';
 }
 
+function displayQuantity(field,value) {
+  return field === 'water' ? String(value).replace('.',',') : String(value);
+}
+
+function parseQuantity(text,min,max,decimal) {
+  const pattern = decimal ? /^\d+(?:[.,]\d{0,2})?$/ : /^\d+$/;
+  if (!pattern.test(text)) return null;
+  const value = Number(text.replace(',','.'));
+  return value >= min && value <= max ? value : null;
+}
+
 function render() {
   const kit = kits[active];
-  const bag = active === 'bag';
-  const amounts = requirements(kit);
-  const quantities = {water:'liter',food:'egynapi adag'};
+  const measured = active === 'home' || active === 'car';
+  const shown = quantityDraft ? {...kit,...quantityDraft} : kit;
+  const amounts = requirements(shown);
   const placeTitle = titles[active];
   const selection = document.activeElement?.dataset.item;
   get('scope').textContent = placeTitle;
   get('scope-note').textContent = notes[active];
   get('winter-control').hidden = active !== 'car';
-  for (const id of ['people-control','quantity-metrics','quantity-note']) get(id).hidden = bag;
+  get('food-ideas').hidden = active !== 'home';
+  get('tool-ideas-list').replaceChildren(...toolIdeas[active].map(text=>node('li',text)));
+  for (const id of ['people-control','quantity-metrics','quantity-note']) get(id).hidden = !measured;
   get('winter').checked = winter;
   for (const field of ['people','water','food']) {
-    if (document.activeElement !== get(field)) get(field).value = kit[field];
+    if (document.activeElement !== get(field)) get(field).value = displayQuantity(field,kit[field]);
   }
-  for (const [field,unit] of Object.entries(quantities)) {
+  for (const [field,,unit] of quantities) {
     get(field + '-target').textContent = number.format(amounts[field + 'Target']);
     const status = get(field + '-status');
     status.textContent = supplyMessage(amounts[field],unit);
@@ -275,40 +350,37 @@ function render() {
   for (const tab of document.querySelectorAll('[data-place]')) {
     tab.setAttribute('aria-pressed',String(tab.dataset.place === active));
   }
-  get('print-title').textContent = '72 órás vészkészlet – ' + placeTitle.toLowerCase();
-  get('print-summary').textContent = (bag ? '' : kit.people + ' fő · ') + (onlyMissing ? 'Hiányzó tételek' : 'Teljes lista');
+  get('print-title').textContent = active === 'trail' ? placeTitle : '72 órás vészkészlet – ' + placeTitle.toLowerCase();
+  get('print-summary').textContent = (measured ? shown.people + ' fő · ' : '') + (onlyMissing ? 'Hiányzó tételek' : 'Teljes lista') + ' · Segélyhívó 112';
+  const supplies = measured ? quantities : [];
+  get('print-supplies').textContent = supplies.filter(([field])=>!onlyMissing||amounts[field]>0)
+    .map(([field,label,unit])=>`${label} ${number.format(shown[field])} / ${number.format(amounts[field+'Target'])} ${unit} · ${supplyMessage(amounts[field],unit)}`).join(' | ');
 
   const groups = lists[active].filter(group => !group.winter || winter);
   const ownRows = kit.custom.map(item => [item.id,item.name]);
   const container = get('groups');
   container.replaceChildren();
-  let total = 0;
-  let checked = 0;
+  let total = supplies.length;
+  let checked = supplies.filter(([field])=>amounts[field]===0).length;
   let restoreFocus;
   for (const {title,items,own} of [...groups,{title:'Saját tételek',items:ownRows,own:true}]) {
     const section = node('section',null,'group');
     section.append(node('h3',title));
     const list = node('ul');
     for (const [id,label,detail] of items) {
-      const auto = Object.hasOwn(quantities,detail);
-      const done = auto ? amounts[detail] === 0 : kit.checked.has(id);
+      const done = kit.checked.has(id);
       total++;
       if (done) checked++;
       if (onlyMissing && done) continue;
 
       const row = node('li',null,own ? 'custom-item' : '');
       const text = node('span',label);
-      const description = auto
-        ? number.format(amounts[detail + 'Target']) + ' ' + quantities[detail] + ' a cél · ' +
-          supplyMessage(amounts[detail],quantities[detail])
-        : detail;
-      if (description) text.append(node('small',description));
+      if (detail) text.append(node('small',detail));
       const wrapper = node('label');
       const checkbox = node('input');
       checkbox.type = 'checkbox';
       checkbox.checked = done;
       checkbox.dataset.item = id;
-      checkbox.disabled = auto;
       if (id === selection) restoreFocus = checkbox;
       checkbox.addEventListener('change',() => {
         if (checkbox.checked) kit.checked.add(id);
@@ -333,52 +405,70 @@ function render() {
       }
       list.append(row);
     }
-    if (list.childElementCount) section.append(list);
-    if (own) {
-      const form = node('form');
-      const input = node('input');
-      input.id = 'custom-name';
-      input.type = 'text';
-      input.maxLength = 100;
-      input.required = true;
-      input.placeholder = 'Pl. kutyaeledel, pelenka';
-      input.setAttribute('aria-label','Új saját tétel neve');
-      form.append(input,node('button','Hozzáadás'));
-      form.addEventListener('submit',event => {
-        event.preventDefault();
-        const name = input.value.trim();
-        if (!name) return;
-        kit.custom.push({id:'sajat-' + crypto.randomUUID(),name});
-        save();
-        render();
-        get('custom-name').focus();
-      });
-      section.append(form);
-      if (!list.childElementCount) section.classList.add('form-only');
+    if (list.childElementCount) {
+      section.append(list);
+      container.append(section);
     }
-    if (list.childElementCount || own) container.append(section);
   }
   get('empty').hidden = !onlyMissing || checked !== total;
-  get('progress').textContent = checked + ' / ' + total + ' tétel megvan';
+  get('progress').textContent = checked === total ? 'Mind a ' + total + ' tétel megvan' :
+    (total-checked) + ' hiányzik · ' + checked + ' / ' + total + ' megvan';
   if (restoreFocus) restoreFocus.focus();
   else if (selection && onlyMissing) get('only-missing').focus();
 }
 
 for (const tab of document.querySelectorAll('[data-place]')) {
-  tab.addEventListener('click',() => { active = tab.dataset.place; render(); });
+  tab.addEventListener('click',() => {
+    if (active === tab.dataset.place) return;
+    active = tab.dataset.place;
+    quantityDraft = null;
+    get('custom-name').value = '';
+    render();
+  });
 }
-for (const [field,min,max,digits] of [['people',1,99,0],['water',0,9999,2],['food',0,999,0]]) {
+get('custom-form').addEventListener('submit',event => {
+  event.preventDefault();
+  const input=get('custom-name');
+  const name=input.value.trim();
+  if (!name) return;
+  kits[active].custom.push({id:'sajat-' + crypto.randomUUID(),name});
+  input.value='';
+  save();
+  render();
+  input.focus();
+});
+for (const [field,min,max] of [['people',1,99],['water',0,9999],['food',0,999]]) {
   const input = get(field);
-  const update = () => {
-    const value = bounded(input.value,min,max,digits);
-    if (kits[active][field] === value) return;
+  const error=get('quantity-error');
+  input.addEventListener('input',() => {
+    const text=input.value.trim();
+    const value=parseQuantity(text,min,max,field==='water');
+    const invalid=value===null&&(text!==''||input.validity.badInput);
+    input.setAttribute('aria-invalid',String(invalid));
+    error.hidden=!invalid;
+    error.textContent=!invalid?'':field==='water'?'Adj meg 0 és 9999 liter közötti értéket legfeljebb két tizedesjeggyel.':
+      `Adj meg egész számot ${min} és ${max} között.`;
+    quantityDraft=value===null?null:{[field]:value};
+    render();
+  });
+  input.addEventListener('change',() => {
+    const value=parseQuantity(input.value.trim(),min,max,field==='water');
+    if (value===null||kits[active][field]===value) return;
+    const wasPreviewed=quantityDraft?.[field]===value;
     kits[active][field] = value;
     save();
-    render();
-  };
-  input.addEventListener('input',() => { if (input.value !== '') update(); });
-  input.addEventListener('change',() => { update(); input.value = kits[active][field]; });
-  input.addEventListener('blur',() => { input.value = kits[active][field]; });
+    if (!wasPreviewed) render();
+  });
+  input.addEventListener('blur',() => {
+    quantityDraft=null;
+    input.value=displayQuantity(field,kits[active][field]);
+    input.removeAttribute('aria-invalid');
+    error.hidden=true;
+    error.textContent='';
+  });
+  input.addEventListener('keydown',event => {
+    if (event.key==='Enter') input.blur();
+  });
 }
 get('only-missing').addEventListener('change',event => { onlyMissing = event.target.checked; render(); });
 get('winter').addEventListener('change',event => { winter = event.target.checked; save(); render(); });
@@ -489,8 +579,9 @@ function renderCountrySources() {
 }
 get('source-country').addEventListener('change',renderCountrySources);
 renderCountrySources();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('../center-worker.js').catch(()=>{});
 </script>
-<style media="print">.form-only{display:none}.pr-only h1{max-width:none;font-size:21pt;margin:0 0 5px}</style>
+<style media="print">.pr-only h1{max-width:none;font-size:21pt;margin:0 0 5px}</style>
 <script src="../center-actions.js" data-center-app="kit" data-center-return="#magan" defer></script>
 </body>
 </html>

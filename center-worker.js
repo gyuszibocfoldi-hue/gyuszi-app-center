@@ -1,12 +1,14 @@
 'use strict';
 const home=new URL(self.registration.scope);
-const cacheName='gyuszi-center-offline-v342';
+const cacheName='gyuszi-center-offline-v343';
 const root=new URL('index.html',home).href;
 const safety=new URL('informacios-kozpont/safety.html',home).href;
+const kit=new URL('veszkeszlet/index.html',home).href;
 const actions=new URL('center-actions.js',home).href;
 const backup=new URL('center-backup.js',home).href;
 const scripts=new Set([actions,backup].map(url=>new URL(url).pathname));
-const paths=new Map([[home.pathname,root],...[root,safety,actions,backup].map(url=>[new URL(url).pathname,url])]);
-self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(cacheName);for(const url of [root,safety,actions,backup]){const response=await fetch(url,{cache:'reload'});if(!response.ok)throw Error('Offline setup failed');await cache.put(url,response)}await self.skipWaiting()})()));
+const offlineFiles=[root,safety,kit,actions,backup];
+const paths=new Map([[home.pathname,root],[new URL('veszkeszlet/',home).pathname,kit],...offlineFiles.map(url=>[new URL(url).pathname,url])]);
+self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(cacheName);for(const url of offlineFiles){const response=await fetch(url,{cache:'reload'});if(!response.ok)throw Error('Offline setup failed');await cache.put(url,response)}await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('gyuszi-center-offline-')&&key!==cacheName)await caches.delete(key);await self.clients.claim()})()));
 self.addEventListener('fetch',event=>{const request=event.request;if(request.method!=='GET')return;const url=new URL(request.url);if(url.origin!==home.origin||!paths.has(url.pathname)||(request.mode!=='navigate'&&!scripts.has(url.pathname)))return;const target=paths.get(url.pathname);event.respondWith((async()=>{const cache=await caches.open(cacheName);try{const response=await fetch(request);if(response.ok)try{await cache.put(target,response.clone())}catch{}return response}catch{const saved=await cache.match(target);if(saved)return saved;return new Response('<!doctype html><html lang="hu"><meta charset="utf-8"><h1>Gyuszi App Center</h1><p>Az első megnyitáshoz internet szükséges. Közvetlen veszélyben: 112.</p></html>',{headers:{'Content-Type':'text/html; charset=utf-8'}})}})())});
