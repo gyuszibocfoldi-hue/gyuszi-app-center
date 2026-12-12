@@ -85,6 +85,7 @@
     .actions { margin-top:8px; flex-wrap:wrap; }
     .actions .button { font-size:.88rem; }
     .sample-label { color:var(--muted); font-size:.82rem; margin-top:3px; }
+    .card-phone { font-weight:700; font-variant-numeric:tabular-nums; margin-top:3px; }
     .detail { white-space:pre-wrap; font-size:.88rem; color:var(--muted); margin-top:5px; }
     .empty { border:1px dashed #b5c1d4; padding:15px; border-radius:10px; margin-top:10px; }
     footer { margin-top:18px; }
@@ -126,7 +127,7 @@
       <label class="field" for="search">Névjegyek keresése</label>
       <div class="search-row">
         <input type="search" id="search" autocomplete="off" placeholder="Név, szám, szakma vagy település">
-        <button class="button quiet" id="clear-search" type="button">Törlés</button>
+        <button class="button quiet" id="clear-search" type="button">Keresés törlése</button>
       </div>
       <p class="status" id="status" role="status"></p>
     </form>
@@ -140,15 +141,15 @@
           <h2 id="quick-title">Országos fontos számok</h2>
           <div class="quick-grid">
             <div class="quick-item"><strong>Segélyhívó</strong><a class="call urgent" href="tel:112" aria-label="Segélyhívó hívása, 112">112</a><a class="source" href="https://www.police.hu/hu/112" target="_blank" rel="noopener noreferrer">Forrás</a></div>
-            <div class="quick-item"><strong>Orvosi ügyelet</strong><a class="call" href="tel:1830" aria-label="Orvosi ügyelet hívása, 1830">1830</a><a class="source" href="https://egeszsegvonal.gov.hu/hova-forduljak/ellatasi-rend/uj-ugyeleti-rendszer.html" target="_blank" rel="noopener noreferrer">Forrás</a></div>
+            <div class="quick-item"><strong>Orvosi ügyelet</strong><a class="call" href="tel:1830" aria-label="Orvosi ügyelet hívása, 1830">1830</a><a class="source" href="https://www.mentok.hu/ugyelet/" target="_blank" rel="noopener noreferrer">Forrás</a></div>
             <div class="quick-item"><strong>Egészségvonal</strong><a class="call" href="tel:1812" aria-label="Egészségvonal hívása, 1812">1812</a><a class="source" href="https://egeszsegvonal.gov.hu/rolunk/egeszsegvonal/kapcsolat.html" target="_blank" rel="noopener noreferrer">Forrás</a></div>
-            <div class="quick-item"><strong>Kormányzati ügyfélvonal</strong><a class="call" href="tel:1818" aria-label="Kormányzati ügyfélvonal hívása, 1818">1818</a><a class="source" href="https://www.kormanyhivatalok.hu/kormanyhivatalok/pest/megye/e-ugyintezes-regi" target="_blank" rel="noopener noreferrer">Forrás</a></div>
+            <div class="quick-item"><strong>Kormányzati ügyfélvonal</strong><a class="call" href="tel:1818" aria-label="Kormányzati ügyfélvonal hívása, 1818">1818</a><a class="source" href="https://ugyseged.magyarorszag.hu/ugyseged/Elerhetoseg.xhtml" target="_blank" rel="noopener noreferrer">Forrás</a></div>
           </div>
         </section>
         <section id="directory" aria-labelledby="result-title">
           <div class="panel-head">
             <div><h2 id="result-title"></h2><p class="muted" id="result-count" aria-live="polite"></p></div>
-            <label class="toggle"><input id="show-examples" type="checkbox" checked> Kitölthető minták</label>
+            <label class="toggle" id="example-toggle"><input id="show-examples" type="checkbox"> Kitölthető minták</label>
           </div>
           <div id="results"></div>
         </section>
@@ -192,7 +193,59 @@
     {id:'other',name:'Egyéb névjegyek',roles:[]},
   ];
   const groupMap = new Map(groups.map((group) => [group.id,group]));
-  const filters = [{id:'all',name:'Összes névjegy'},{id:'starred',name:'Kedvencek'},...groups];
+  const filters = [{id:'local',name:'Zalaegerszeg'},{id:'all',name:'Összes névjegy'},{id:'starred',name:'Kedvencek'},...groups];
+  const cityHealth='https://zalaegerszeg.hu/zalaegerszegi-vagyok/elet-a-varosban/egeszsegugy/';
+  const cityNurseries='https://zalaegerszeg.bolcsi.hu/';
+  const localRows = [
+    ['rafael','health','Zala Vármegyei Szent Rafael Kórház','Kórházi központ','+36 92 507 500','Zalaegerszeg, Zrínyi Miklós utca 1.',cityHealth],
+    ['rafael-idopont','health','Szent Rafael Kórház – betegirányító','Szakrendelési időpont és tájékoztatás','+36 92 507 509','Zalaegerszeg, Zrínyi Miklós utca 1.',cityHealth,'A város tájékoztatója szerint munkanapokon 7–16 óráig.'],
+    ['fogaszugyelet','health','Zalaegerszegi fogorvosi ügyelet','Fogorvosi ügyelet','+36 70 595 3211','Zalaegerszeg, Munkácsy Mihály utca 14.',cityHealth,'Az ügyeleti idő a város oldalán olvasható.'],
+    ['benu-belvaros','health','BENU Belváros Gyógyszertár','Gyógyszertár','+36 92 511 610','Zalaegerszeg, Széchenyi tér 2.','https://benu.hu/pages/pharmacies/benu-gyogyszertar-zalaegerszeg-belvaros'],
+    ['benu-interspar','health','BENU Interspar Gyógyszertár','Gyógyszertár','+36 92 511 519','Zalaegerszeg, Ola utca 1–7.','https://benu.hu/pages/pharmacies/benu-gyogyszertar-zalaegerszeg-interspar'],
+
+    ['varoshaza','office','Zalaegerszegi Polgármesteri Hivatal','Önkormányzati ügyintézés','+36 92 502 100','Zalaegerszeg, Kossuth Lajos utca 17–19.','https://zalaegerszeg.hu/zalaegerszegi-vagyok/polgarmesteri-hivatal/ugyfelfogadas-ugyintezes/'],
+    ['kormanyablak-kossuth','office','Kormányablak – Kossuth Lajos utca','Okmányügyek és ügyintézés','+36 92 549 590','Zalaegerszeg, Kossuth Lajos utca 17–19.','https://kormanyhivatalok.hu/kormanyhivatalok/zala/megye/kormanyablak/zalaegerszeg-8900','Telefonos időpontfoglalás: 1818.'],
+    ['kormanyablak-munkacsy','office','Kormányablak – Munkácsy Mihály utca','Országos időpontfoglalás a helyi kormányablakhoz','1818','Zalaegerszeg, Munkácsy Mihály utca 2.','https://www.kormanyhivatalok.hu/kormanyhivatalok/zala/megye/kormanyablak/zalaegerszeg-8900-0'],
+    ['nav','office','NAV – zalaegerszegi központi ügyfélszolgálat','Adó- és vámügyek','+36 92 505 600','Zalaegerszeg, Balatoni út 2.','https://nav.gov.hu/igazgatosagok/igazgatosagok/Zala_megye/ugyfelszolgalatok/customerservices_1_214874','NAV Infóvonal: 1819.'],
+
+    ['sprinthome','repair','SprintHome Kft.','Duguláselhárító és vízszerelő','+36 30 160 1275','Zalaegerszeg, Zrínyi Miklós út 83.','https://dugulasmegoldasok.hu/'],
+    ['lakasfelujitas','repair','Lakásfelújítás Zalaegerszeg','Vízszerelő és lakásfelújítás','+36 70 410 5531','Zalaegerszeg és környéke','https://lakasfelujitas-zalaegerszeg.hu/vizszereles/'],
+    ['technicool','repair','Technicool','Klímaszerelő és hőszivattyú-szerviz','+36 30 378 7172','Zalaegerszeg','https://www.technicool.hu/'],
+    ['villtest','repair','VillTest Villamosipari Kft.','Villanyszerelő és hálózati hibakeresés','+36 30 246 4133','Zalaegerszeg és környéke','https://villtest.hu/villanyszerelo-zalaegerszeg-szombathely/'],
+    ['kozma','repair','Kozma Kft. Épületgépészet','Épületgépészeti kivitelezés nagyobb beruházásokhoz','+36 92 599 910','Zalaegerszeg, Virágzó mező utca 2/B','https://kozmakft.hu/kapcsolat/'],
+
+    ['zalaviz-hiba','utility','ZALAVÍZ – műszaki hibabejelentés','Ivóvíz- és szennyvízhálózat','+36 80 202 178','Zalaegerszeg és a ZALAVÍZ ellátási területe','https://www.zalaviz.hu/index.php/kapcsolat','A szolgáltató ezt a zöldszámot vezetékes hálózatról jelöli.'],
+    ['zalaviz-ugyfel','utility','ZALAVÍZ – ügyfélszolgálat','Víziközmű-ügyintézés','+36 92 500 390','Zalaegerszeg, Deák Ferenc tér 3–5/C','https://www.zalaviz.hu/index.php/kapcsolat'],
+    ['eon-aram','utility','E.ON Észak-dunántúli Áramhálózat – hibabejelentés','Áramhálózati hiba','+36 80 533 533','Zalaegerszeg – észak-dunántúli elosztó','https://www.eon.hu/content/dam/eon/eon-hungary/documents/Lakossagi/Hibabejelentes_tudnivalok.pdf#page=5'],
+    ['eon-gaz','utility','E.ON Közép-dunántúli Gázhálózat – hibabejelentés','Gázszivárgás és hálózati üzemzavar','+36 80 301 301','Zalaegerszeg – közép-dunántúli elosztó','https://www.mvmnext.hu/foldgaz/Egyetemes-Szolgaltatas/Ugyintezes/ugyfelkapcsolat/gazszivargas-bejelentes','Az illetékes elosztó a gázszámlán szerepel.'],
+    ['zkn','utility','Zalai Közszolgáltató Nonprofit Kft.','Hulladékszállítási ügyfélszolgálat','+36 1 776 7777','Zalaegerszeg, Deák tér 3–5/C','https://zkn.hu/'],
+
+    ['automentom','car','Marai Autómentés és Autószerviz','Autómentés és autószerviz','+36 30 929 5032','Zalaegerszeg, Hegyi út 17.','https://maraiautomentes.com/'],
+    ['horvath-auto','car','Horváth Autószerviz','Autószerelő és műszaki vizsgáztatás','+36 92 599 047','Zalaegerszeg, Bartók Béla út 55.','https://horvath-autoszerviz.hu/'],
+    ['general-bau','car','General Bau Gruppe Autószerviz és Vizsgaállomás','Műszaki vizsga és autószerviz','+36 20 933 8445','Zalaegerszeg, Hock János utca 92/A','https://generalbaugruppe.hu/'],
+    ['egi-taxi','car','Egerszeg Taxi','Taxi diszpécser','+36 92 333 333','Zalaegerszeg','https://www.egerszegtaxi.hu/hu/kik-vagyunk/'],
+    ['6x6-taxi','car','Zegi 6×6 Taxi','Taxi diszpécser','+36 92 666 666','Zalaegerszeg, Széchenyi tér 1.','https://zegi6x6taxi.hu/kapcsolat/'],
+
+    ['gabi-kozmetika','care','Gabi kozmetikája','Kozmetikus','+36 30 483 4288','Zalaegerszeg, Berzsenyi Dániel út 9.','https://kozmetikazalaegerszeg.hu/kapcsolat/'],
+    ['orchidea-haj','care','Orchidea Szépségszalon – fodrászat','Fodrászat','+36 20 376 1996','Zalaegerszeg, Mikes Kelemen utca 1-E','https://orchideaszepsegszalon.hu/'],
+    ['orchidea-lab','care','Orchidea Szépségszalon – kéz- és lábápolás','Manikűrös és pedikűrös','+36 20 584 8095','Zalaegerszeg, Mikes Kelemen utca 1-E','https://orchideaszepsegszalon.hu/'],
+    ['toy-masszazs','care','Toy Thai Masszázs Stúdió','Thai masszázs','+36 20 385 2453','Zalaegerszeg, Balatoni út 2.','https://toythaimasszazs.hu/'],
+
+    ['petofi-iskola','school','Zalaegerszegi Petőfi Sándor Általános Iskola','Magyar–angol két tanítási nyelvű általános iskola','+36 92 596 437','Zalaegerszeg, Kosztolányi Dezső utca 17–21.','https://kk.gov.hu/download/3/66/53000/Int_elerhetos_2024_2025.pdf#page=4'],
+    ['oveges-iskola','school','Zalaegerszegi Öveges József Általános Iskola','Iskolai titkárság','+36 92 596 693','Zalaegerszeg, Iskola utca 1.','https://www.ovegesiskola.hu/kapcsolat4/'],
+    ['szent-csalad-ovi','school','Szent Család Óvoda','Óvoda','+36 92 596 932','Zalaegerszeg, Köztársaság út 12.','https://zalaegerszeg.hu/intezmenyek/ovodak/'],
+    ['cseperedo-bolcsi','school','Cseperedő Bölcsőde','Bölcsőde','+36 92 598 873','Zalaegerszeg, Petőfi Sándor utca 21–25.',cityNurseries],
+    ['napsugar-bolcsi','school','Napsugár Bölcsőde','Bölcsőde','+36 92 598 853','Zalaegerszeg, Napsugár utca 32.',cityNurseries],
+
+    ['vadoc-vet','pets','Vadóc Állatorvosi Rendelő','Állatorvos','+36 20 519 6154','Zalaegerszeg','https://www.allatorvos-zalaegerszeg.hu/hu/rolunk/kapcsolat','Rendelés előzetes telefonos egyeztetéssel.'],
+    ['kertvaros-vet','pets','Kertvárosi Állatorvosi Rendelő és Állatpatika','Állatorvos és állatpatika','+36 92 311 092','Zalaegerszeg, Átalszegett utca 1.','https://www.kertvarosiallatorvos.hu/kapcsolat'],
+    ['bogancs','pets','Bogáncs Állatmenhely','Állatmenhely és örökbefogadás','+36 30 424 3579','Zalaegerszeg, Csilla dűlő 6.','https://bogancsmenhely.hu/'],
+    ['ebrendeszet','pets','Zalaegerszegi Ebrendészeti Telep','Kóbor kutyák bejelentése','+36 30 348 0904','Zalaegerszeg, Csilla dűlő 6.','https://zalaegerszeg.hu/kategoria/allatvedelem/'],
+  ];
+  const localDirectory = localRows.map(([key,group,name,role,phone,location,source,notes=''])=>({
+    id:'zeg-'+key,group,name,role,phone,location,source,notes,listed:true,
+  }));
+  const localById = new Map(localDirectory.map(item=>[item.id,item]));
   const samples = groups.flatMap(({id,roles}) => roles.map((role,index) => ({
     id:id+'-'+index,group:id,name:role,role,sample:true,
   })));
@@ -200,7 +253,7 @@
   const byId = (id) => document.getElementById(id);
   const collator = new Intl.Collator('hu',{sensitivity:'base',numeric:true});
   let state = load();
-  let selected = 'all';
+  let selected = location.hash==='#zalaegerszeg'||!state.contacts.length?'local':'all';
   let editing = null;
   const filterButtons = new Map();
 
@@ -210,10 +263,11 @@
       if(Array.isArray(saved?.contacts)){
         return {contacts:saved.contacts.filter((item) => item && groupMap.has(item.group)
           && ['id','name','phone','role','location','notes'].every((name) => typeof item[name]==='string')
-          && Boolean(phoneLink(item.phone))),showExamples:saved.showExamples!==false};
+          && Boolean(phoneLink(item.phone))),showExamples:saved.showExamples!==false,
+          localFavorites:Array.isArray(saved.localFavorites)?saved.localFavorites.filter(id=>localById.has(id)):[]};
       }
     } catch {}
-    return {contacts:[],showExamples:true};
+    return {contacts:[],showExamples:false,localFavorites:[]};
   }
 
   function persist(message='') {
@@ -287,9 +341,15 @@
   }
 
   function toggleFavorite(item) {
-    item.favorite=!item.favorite;
-    persist(item.favorite?'Kedvencekhez adva.':'Eltávolítva a kedvencek közül.');
-    document.getElementById('favorite-'+item.id)?.focus();
+    const liked=!item.favorite;
+    if(item.listed){
+      const favorites=new Set(state.localFavorites);
+      if(liked)favorites.add(item.id);
+      else favorites.delete(item.id);
+      state.localFavorites=[...favorites];
+    }else item.favorite=liked;
+    persist(liked?'Kedvencekhez adva.':'Eltávolítva a kedvencek közül.');
+    (byId('favorite-'+item.id)||filterButtons.get(selected))?.focus();
   }
 
   function card(item) {
@@ -301,13 +361,14 @@
     body.append(el('h4',item.name,'card-name'));
     if(item.role&&item.role!==item.name)body.append(el('p',item.role,'muted'));
     if(item.location)body.append(el('p',item.location,'muted'));
-    if(item.phone)body.append(el('p',item.phone));
+    if(item.phone)body.append(el('p',item.phone,'card-phone'));
     if(item.sample)body.append(el('p','Kitölthető minta','sample-label'));
     head.append(icon,body);
     if(!item.sample){
-      const star=button(item.favorite?'★':'☆',()=>toggleFavorite(item),'quiet favorite');
+      const liked=Boolean(item.favorite);
+      const star=button(liked?'★':'☆',()=>toggleFavorite(item),'quiet favorite');
       star.id='favorite-'+item.id;
-      star.setAttribute('aria-pressed',String(item.favorite));
+      star.setAttribute('aria-pressed',String(liked));
       star.setAttribute('aria-label','Kedvenc: '+item.name);
       head.append(star);
     }
@@ -318,25 +379,42 @@
       const fill=button('Kitöltés',()=>openEditor(item));
       fill.setAttribute('aria-label','Kitöltés: '+item.name);
       actions.append(fill);
+    }else if(item.listed){
+      const copy=button('Saját névjegybe',()=>openEditor(item),'quiet');
+      copy.setAttribute('aria-label','Saját névjegybe: '+item.name);
+      actions.append(link('Hívás','tel:'+phoneLink(item.phone),'','Hívás: '+item.name),copy);
     }else{
       const phone=phoneLink(item.phone);
       const edit=button('Szerkesztés',()=>openEditor(item),'quiet');
       edit.setAttribute('aria-label','Szerkesztés: '+item.name);
-      actions.append(link('Hívás','tel:'+phone,'','Hívás: '+item.name),link('SMS','sms:'+phone,'secondary','SMS: '+item.name),edit);
+      actions.append(link('Hívás','tel:'+phone,'','Hívás: '+item.name));
+      if(!item.sourceId||/^\+36(?:20|30|31|50|70)\d{7}$/.test(phone))actions.append(link('SMS','sms:'+phone,'secondary','SMS: '+item.name));
+      actions.append(edit);
+    }
+    const source=item.source||localById.get(item.sourceId)?.source;
+    if(source){
+      const official=link('Forrás',source,'quiet','Forrás: '+item.name);
+      official.target='_blank';
+      official.rel='noopener noreferrer';
+      actions.append(official);
     }
     card.append(actions);
     return card;
   }
 
   function directoryItems(query) {
-    const contacts=state.contacts.filter((item)=>selected!=='starred'||item.favorite);
+    const contacts=state.contacts.filter(item=>selected!=='local'||localById.has(item.sourceId));
     const used=new Set(state.contacts.map(({sampleId})=>sampleId));
-    const visibleSamples=state.showExamples&&selected!=='starred'?samples.filter(({id})=>!used.has(id)):[];
-    return [...contacts,...visibleSamples]
-      .filter((item)=>(selected==='all'||selected==='starred'||item.group===selected)
+    const copied=new Set(contacts.map(item=>item.sourceId));
+    const favorites=new Set(state.localFavorites);
+    const listed=localDirectory.filter(item=>!copied.has(item.id)).map(item=>({...item,favorite:favorites.has(item.id)}));
+    const visibleSamples=state.showExamples&&selected!=='starred'&&selected!=='local'?samples.filter(({id})=>!used.has(id)):[];
+    return [...contacts,...listed,...visibleSamples]
+      .filter((item)=>(selected==='starred'?item.favorite:!groupMap.has(selected)||item.group===selected)
         && matchesSearch(item,query,groupMap.get(item.group).name))
       .sort((a,b)=>Number(Boolean(a.sample))-Number(Boolean(b.sample))
-        || Number(Boolean(b.favorite))-Number(Boolean(a.favorite)) || collator.compare(a.name,b.name));
+        || Number(Boolean(b.favorite))-Number(Boolean(a.favorite))
+        || Number(Boolean(a.listed))-Number(Boolean(b.listed)) || collator.compare(a.name,b.name));
   }
 
   function section(group,items,preview) {
@@ -359,11 +437,13 @@
   function render() {
     const query=byId('search').value.trim();
     const items=directoryItems(query);
-    const actual=items.filter((item)=>!item.sample).length;
-    const examples=items.length-actual;
+    const actual=items.filter((item)=>!item.sample&&!item.listed).length;
+    const local=items.filter(item=>item.listed).length;
+    const examples=items.length-actual-local;
     for(const [id,control] of filterButtons)control.setAttribute('aria-pressed',String(id===selected));
     byId('result-title').textContent=filters.find(({id})=>id===selected).name;
-    byId('result-count').textContent=actual+' névjegy'+(examples?' · '+examples+' minta':'');
+    byId('result-count').textContent=[actual?actual+' saját névjegy':'',local?local+' helyi elérhetőség':'',examples?examples+' minta':''].filter(Boolean).join(' · ')||'0 névjegy';
+    byId('example-toggle').hidden=selected==='local'||selected==='starred';
     const view=byId('results');
     view.replaceChildren();
     if(!items.length){
@@ -396,7 +476,7 @@
   function openEditor(item=null) {
     editing=item;
     byId('contact-form').reset();
-    byId('editor-heading').textContent=item?.sample?'Minta kitöltése':item?'Névjegy szerkesztése':'Új névjegy';
+    byId('editor-heading').textContent=item?.listed?'Mentés saját névjegybe':item?.sample?'Minta kitöltése':item?'Névjegy szerkesztése':'Új névjegy';
     byId('contact-group').value=item?.group??(groupMap.has(selected)?selected:'close');
     byId('contact-name').value=item?.name??'';
     byId('contact-role').value=item?.role??'';
@@ -404,7 +484,7 @@
     byId('contact-location').value=item?.location??'';
     byId('contact-notes').value=item?.notes??'';
     byId('contact-favorite').checked=Boolean(item?.favorite||selected==='starred');
-    byId('delete').hidden=!item||Boolean(item.sample);
+    byId('delete').hidden=!item||Boolean(item.sample||item.listed);
     byId('form-error').textContent='';
     setRoles();
     byId('editor').showModal();
@@ -420,15 +500,16 @@
       byId(!name?'contact-name':'contact-phone').focus();
       return;
     }
-    const existing=editing&&!editing.sample;
+    const existing=editing&&!editing.sample&&!editing.listed;
     const contact={
       id:existing?editing.id:crypto.randomUUID(),group:value('group'),name,phone,role:value('role'),
       location:value('location'),notes:value('notes'),favorite:byId('contact-favorite').checked,
       sampleId:editing?.sample?editing.id:editing?.sampleId,
+      sourceId:editing?.listed?editing.id:editing?.sourceId,
     };
     if(existing)state.contacts=state.contacts.map((item)=>item.id===contact.id?contact:item);
     else state.contacts.push(contact);
-    if(groupMap.has(selected)&&selected!==contact.group)selected=contact.group;
+    if((groupMap.has(selected)&&selected!==contact.group)||(selected==='local'&&!contact.sourceId))selected=contact.group;
     if(selected==='starred'&&!contact.favorite)selected=contact.group;
     if(!matchesSearch(contact,byId('search').value,groupMap.get(contact.group).name))byId('search').value='';
     byId('editor').close();
@@ -437,7 +518,7 @@
   }
 
   function deleteContact() {
-    if(!editing||editing.sample||!window.confirm('Törlöd ezt a névjegyet?'))return;
+    if(!editing||editing.sample||editing.listed||!window.confirm('Törlöd ezt a névjegyet?'))return;
     state.contacts=state.contacts.filter(({id})=>id!==editing.id);
     byId('editor').close();
     persist('Névjegy törölve.');
