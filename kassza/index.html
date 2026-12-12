@@ -282,9 +282,10 @@
   'use strict';
   const key='gyuszi-app-center.kassza.v1';
   const categoryNames=new Map([
-    ['food','Konyha, élelmiszer'],['housing','Lakhatás, albérlet'],['bills','Rezsi'],
+    ['food','Konyha, élelmiszer'],['dining','Étterem, ételrendelés'],['housing','Lakhatás, albérlet'],['bills','Rezsi'],
     ['car','Autó'],['home','Háztartás'],['health','Egészség'],['school','Iskola, gyerekek'],
-    ['leisure','Kikapcsolódás'],['other','Egyéb'],
+    ['leisure','Szórakozás, kikapcsolódás'],['hobby','Hobbi'],['visiting','Vendégségbe megyünk'],
+    ['hosting','Vendéget várunk'],['gifts','Ajándékok'],['other','Egyéb'],
   ]);
   const formatter=new Intl.NumberFormat('hu-HU',{style:'currency',currency:'HUF',maximumFractionDigits:0});
   const dateFormatter=new Intl.DateTimeFormat('hu-HU',{dateStyle:'long',timeZone:'UTC'});
