@@ -100,25 +100,29 @@ header h1{font-family:Georgia,serif;letter-spacing:.025em}
 .cal-close{background:#ffe3a2;color:#533712}
 .cal-week{background:#c9e8ca;color:#173b1e}
 .cal-birthday{background:#c9e1ff;color:#162f67}
-.cal-holiday{background:#e8d1ff;color:#452660}
-.cal-saturday{background:#beece5;color:#103e39}
-.cal-sunday{background:#f6d2e2;color:#5e2341}
-#calgrid button{position:relative;margin:0;padding:4px 0;min-width:0}
-#calgrid button.cal-saturday{background:#beece5;color:#103e39;box-shadow:inset 0 -3px #187c77}
-#calgrid button.cal-sunday{background:#f6d2e2;color:#5e2341;box-shadow:inset 0 -3px #9a4f74}
+.cal-holiday{background:#b91f32;color:#fff}
+.cal-saturday{background:#254ec5;color:#fff}
+.cal-sunday{background:#960e21;color:#fff}
+#calgrid button{position:relative;margin:0;padding:4px 0;min-width:0;font-variant-numeric:tabular-nums}
 #calgrid button.cal-past{background:#ffc6bd;color:#54160b}
 #calgrid button.cal-close{background:#ffe3a2;color:#533712}
 #calgrid button.cal-week{background:#c9e8ca;color:#173b1e}
 #calgrid button.cal-birthday{background:#c9e1ff;color:#162f67}
-#calgrid button.cal-holiday{background:#e8d1ff;color:#452660}
+#calgrid button.cal-saturday{background:#254ec5;color:#fff;font-weight:800;box-shadow:inset 0 -3px #91b1ff}
+#calgrid button.cal-sunday{background:#960e21;color:#fff;font-weight:800;box-shadow:inset 0 -3px #f4838f}
+#calgrid button.cal-holiday{background:#b91f32;color:#fff;font-weight:800}
 #calgrid button.cal-scheduled{font-weight:800;text-decoration:underline;text-underline-offset:4px}
 #calgrid button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-4px}
 #calgrid button[aria-current=date]{font-weight:850}
 #calgrid button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-.cal-markers{display:flex;position:absolute;top:3px;right:3px;gap:2px;pointer-events:none}
-.cal-markers span{width:7px;height:7px;border-radius:50%;border:1px solid white}
-.cal-birthday-dot{background:#236ac8}
-.cal-holiday-dot{background:#7854b9}
+#calgrid button.cal-has-markers{padding-bottom:11px}
+.cal-markers{display:flex;position:absolute;bottom:4px;left:50%;transform:translateX(-50%);gap:3px;pointer-events:none}
+.cal-markers span{width:7px;height:7px;border-radius:50%;border:1px solid #fff}
+.cal-birthday-dot{background:#5b9ef5}
+.cal-past-dot{background:#ffc6bd}
+.cal-close-dot{background:#ffe3a2}
+.cal-week-dot{background:#93d79b}
+.cal-scheduled-dot{background:#d9dce6}
 .cal-legend{display:flex;flex-wrap:wrap;gap:5px 13px;font-size:.81rem;padding:0;margin:6px 0 11px;list-style:none}
 .cal-legend li{display:flex;align-items:center;gap:5px}
 .cal-legend span{width:13px;height:13px;border-radius:3px}
@@ -442,14 +446,18 @@ function calRender() {
     if(date===today)button.setAttribute('aria-current','date');
     if(weekend)button.classList.add('cal-'+weekend);
     if(state)button.classList.add('cal-'+state);
-    if(holiday&&!state)button.classList.add('cal-holiday');
+    if(holiday)button.classList.add('cal-holiday');
     const info=[weekend==='saturday'?'Szombat':weekend==='sunday'?'Vasárnap':'',stateLabel[state],birthday&&other?'Születésnap':'',holiday].filter(Boolean);
     if(info.length)button.setAttribute('aria-description',info.join(' · '));
-    if((birthday&&other)||(holiday&&state)){
+    const hasDateColor=Boolean(weekend||holiday);
+    const dotColors=[];
+    if(hasDateColor&&state&&state!=='birthday')dotColors.push(state);
+    if(birthday&&(other||hasDateColor))dotColors.push('birthday');
+    if(dotColors.length){
       const markers=calLabel('span','','cal-markers');
       markers.setAttribute('aria-hidden','true');
-      if(birthday&&other)markers.append(calLabel('span','','cal-birthday-dot'));
-      if(holiday&&state)markers.append(calLabel('span','','cal-holiday-dot'));
+      for(const color of dotColors)markers.append(calLabel('span','','cal-'+color+'-dot'));
+      button.classList.add('cal-has-markers');
       button.append(markers);
     }
     grid.append(button);
