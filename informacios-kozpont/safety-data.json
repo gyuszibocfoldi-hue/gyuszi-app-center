@@ -1,25 +1,14 @@
 {
   "vesz": {
-    "checked": "2026-12-11T09:56:35+00:00",
+    "checked": "2026-12-12T03:19:49+00:00",
     "available": true,
-    "updated": "2026-12-11T09:56:35+00:00",
-    "items": [
-      {
-        "title": "Összeütközött két autó Kecskeméten",
-        "url": "https://www.katasztrofavedelem.hu/modules/vesz/esemeny/94617",
-        "date": "2026-12-11T09:20:00+00:00"
-      },
-      {
-        "title": "Kamion és két autó karambolozott az M3-as bevezető szakaszán",
-        "url": "https://www.katasztrofavedelem.hu/modules/vesz/esemeny/94616",
-        "date": "2026-12-11T09:01:00+00:00"
-      }
-    ]
+    "updated": "2026-12-12T03:19:49+00:00",
+    "items": []
   },
   "who": {
-    "checked": "2026-12-11T09:56:35+00:00",
+    "checked": "2026-12-12T03:19:49+00:00",
     "available": true,
-    "updated": "2026-12-11T09:56:35+00:00",
+    "updated": "2026-12-12T03:19:49+00:00",
     "items": [
       {
         "title": "Ebola disease caused by Bundibugyo virus- Democratic Republic of the Congo",
@@ -49,45 +38,45 @@
     ]
   },
   "earthquake": {
-    "checked": "2026-12-11T09:56:35+00:00",
+    "checked": "2026-12-12T03:19:49+00:00",
     "available": true,
-    "updated": "2026-12-11T09:56:35+00:00",
+    "updated": "2026-12-12T03:19:49+00:00",
     "items": [
       {
-        "title": "53 km E of Onagawa Chō, Japan",
-        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5k4",
-        "date": "2026-12-11T07:40:24.492000+00:00",
-        "magnitude": 4.8
-      },
-      {
-        "title": "16 km ESE of Shi Yomi, India",
-        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5je",
-        "date": "2026-12-11T05:46:54.753000+00:00",
-        "magnitude": 4.8
-      },
-      {
-        "title": "8 km NNW of Minto, Alaska",
-        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yltogv",
-        "date": "2026-12-11T05:00:44.616000+00:00",
-        "magnitude": 5.2
-      },
-      {
-        "title": "south of the Fiji Islands",
-        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5im",
-        "date": "2026-12-11T03:11:20.345000+00:00",
-        "magnitude": 4.6
-      },
-      {
-        "title": "81 km S of Panguna, Papua New Guinea",
-        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5ic",
-        "date": "2026-12-11T02:17:07.302000+00:00",
+        "title": "178 km NW of Tobelo, Indonesia",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5s0",
+        "date": "2026-12-12T01:20:31.651000+00:00",
         "magnitude": 5
       },
       {
-        "title": "Kuril Islands",
-        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5i7",
-        "date": "2026-12-11T01:44:32.297000+00:00",
-        "magnitude": 4.5
+        "title": "145 km S of Isangel, Vanuatu",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5p8",
+        "date": "2026-12-11T19:02:14.164000+00:00",
+        "magnitude": 4.7
+      },
+      {
+        "title": "120 km SSE of Sarangani, Philippines",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5m4",
+        "date": "2026-12-11T16:24:55.582000+00:00",
+        "magnitude": 4.9
+      },
+      {
+        "title": "104 km E of Tomioka, Japan",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5ly",
+        "date": "2026-12-11T15:53:29.259000+00:00",
+        "magnitude": 5
+      },
+      {
+        "title": "238 km W of Adak, Alaska",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5lg",
+        "date": "2026-12-11T13:20:00.264000+00:00",
+        "magnitude": 5.1
+      },
+      {
+        "title": "77 km ENE of Mutsu, Japan",
+        "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5ld",
+        "date": "2026-12-11T12:58:22.665000+00:00",
+        "magnitude": 5
       }
     ]
   }
