@@ -160,6 +160,7 @@ function lock(text = '') {
   $('access').hidden = false;
   for (const control of $('profile-buttons').querySelectorAll('button')) control.setAttribute('aria-pressed', 'false');
   clearTimeout(idleTimer);
+  renderAustriaCalendar();
   message(text);
 }
 
@@ -265,6 +266,7 @@ function render() {
   $('results').replaceChildren(...(items.length
     ? items.map(view === 'contacts' ? contactRow : caseRow)
     : [node('li', view === 'deadlines' ? 'Nincs megjeleníthető nyitott határidő.' : 'Nincs megjeleníthető tétel.', 'muted')]));
+  renderAustriaCalendar();
 }
 
 function caseRow(item) {
@@ -305,7 +307,7 @@ function contactRow(item) {
   return row;
 }
 
-function editCase(item) {
+function editCase(item, due = '') {
   if (busy) return;
   editedCase = item?.id ?? null;
   keptFiles = [...(item?.files ?? [])];
@@ -318,8 +320,10 @@ function editCase(item) {
   if (item) {
     for (const field of ['title', 'category', 'country', 'office', 'reference', 'status', 'due', 'contact', 'next', 'notes'])
       form.elements.namedItem(field).value = item[field] ?? '';
-  }
+  } else form.elements.namedItem('due').value = due;
   selectMail(draftMail[0]?.id ?? null);
+  const details = $('case-details');
+  if (details) details.open = Boolean(item && (item.office || item.reference || item.contact || item.notes || (item.country && item.country !== 'AT')));
   $('mail-details').open = draftMail.length > 0;
   $('file-details').open = keptFiles.length > 0;
   $('remove-case').hidden = !item;
@@ -504,6 +508,179 @@ document.addEventListener('pointerdown', restartIdle);
 document.addEventListener('keydown', restartIdle);
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 
+const calendarRegions = {
+  B: 'Burgenland', K: 'Karintia', N: 'Alsó-Ausztria', O: 'Felső-Ausztria', S: 'Salzburg',
+  ST: 'Stájerország', T: 'Tirol', V: 'Vorarlberg', W: 'Bécs',
+};
+const schoolCalendarSource = 'https://www.bmb.gv.at/Themen/schule/schulpraxis/termine/';
+const schoolCalendars = {
+  2025: [
+    ['Őszi szünet', '2025-10-27', '2025-10-31'],
+    ['Karácsonyi szünet', '2025-12-24', '2026-01-06'],
+    ['Téli félévi szünet', '2026-02-02', '2026-02-07', 'N W'],
+    ['Téli félévi szünet', '2026-02-09', '2026-02-14', 'B K S T V'],
+    ['Téli félévi szünet', '2026-02-16', '2026-02-21', 'O ST'],
+    ['Húsvéti szünet', '2026-03-28', '2026-04-06'],
+    ['Pünkösdi szünet', '2026-05-23', '2026-05-25'],
+    ['Nyári szünet', '2026-07-04', '2026-09-06', 'B N W'],
+    ['Nyári szünet', '2026-07-11', '2026-09-13', 'K O S ST T V'],
+  ],
+  2026: [
+    ['Őszi szünet', '2026-10-27', '2026-10-31'],
+    ['Halottak napja · tanítási szünet', '2026-11-02', '2026-11-02'],
+    ['Karácsonyi szünet', '2026-12-24', '2027-01-06'],
+    ['Téli félévi szünet', '2027-02-01', '2027-02-06', 'N W'],
+    ['Téli félévi szünet', '2027-02-08', '2027-02-13', 'B K'],
+    ['Téli félévi szünet', '2027-02-15', '2027-02-20', 'O S ST T V'],
+    ['Húsvéti szünet', '2027-03-20', '2027-03-29'],
+    ['Pünkösdi szünet', '2027-05-15', '2027-05-17'],
+    ['Nyári szünet', '2027-07-03', '2027-09-05', 'B N W'],
+    ['Nyári szünet', '2027-07-10', '2027-09-12', 'K O S ST T V'],
+  ],
+};
+const calendarMonthFormat = new Intl.DateTimeFormat('hu-HU', { year: 'numeric', month: 'long', timeZone: 'UTC' });
+const calendarDateFormat = new Intl.DateTimeFormat('hu-HU', { dateStyle: 'full', timeZone: 'UTC' });
+const viennaDate = new Intl.DateTimeFormat('sv-SE', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/Vienna' });
+let calendarSelected = viennaDate.format(new Date());
+
+function austrianHolidays(year) {
+  const fixed = [
+    ['01-01', 'Újév'], ['01-06', 'Vízkereszt'], ['05-01', 'A munka ünnepe'], ['08-15', 'Nagyboldogasszony'],
+    ['10-26', 'Osztrák nemzeti ünnep'], ['11-01', 'Mindenszentek'], ['12-08', 'Szeplőtelen fogantatás'],
+    ['12-25', 'Karácsony'], ['12-26', 'Karácsony másnapja'],
+  ];
+  const holidays = new Map(fixed.map(([date, name]) => [year + '-' + date, name]));
+  // Gregorian Easter calculation, Meeus/Jones/Butcher.
+  const floor = Math.floor;
+  const cycle = year % 19, century = floor(year / 100), part = year % 100;
+  const moon = (19 * cycle + century - floor(century / 4) - floor((century - floor((century + 8) / 25) + 1) / 3) + 15) % 30;
+  const weekday = (32 + 2 * (century % 4) + 2 * floor(part / 4) - moon - part % 4) % 7;
+  const correction = floor((cycle + 11 * moon + 22 * weekday) / 451);
+  const easter = moon + weekday - 7 * correction + 114;
+  const movable = [[1, 'Húsvéthétfő'], [39, 'Mennybemenetel'], [50, 'Pünkösdhétfő'], [60, 'Úrnapja']];
+  for (const [offset, name] of movable) {
+    const date = new Date(Date.UTC(year, floor(easter / 31) - 1, easter % 31 + 1 + offset));
+    holidays.set(date.toISOString().slice(0, 10), name);
+  }
+  return holidays;
+}
+
+function schoolBreaks(schoolYear, region) {
+  return (schoolCalendars[schoolYear] ?? []).filter(([, , , regions]) => !regions || regions.split(' ').includes(region));
+}
+
+function rangeLabel([name, from, to]) {
+  const start = dateFormat.format(dateAtUtc(from));
+  return name + ' · ' + (from === to ? start : start + ' – ' + dateFormat.format(dateAtUtc(to)));
+}
+
+function moveAustriaCalendar(offset) {
+  const date = dateAtUtc(calendarSelected);
+  date.setUTCDate(1);
+  date.setUTCMonth(date.getUTCMonth() + offset);
+  calendarSelected = date.toISOString().slice(0, 10);
+  renderAustriaCalendar();
+}
+
+function renderAustriaCalendar(focusDay = false) {
+  if (!$('austria-calendar')) return;
+  const date = dateAtUtc(calendarSelected);
+  const year = date.getUTCFullYear(), month = date.getUTCMonth();
+  const today = viennaDate.format(new Date());
+  const region = $('calendar-region').value;
+  const schoolYear = year - Number(month < 8);
+  const breaks = schoolBreaks(schoolYear, region);
+  const priorBreaks = schoolBreaks(schoolYear - 1, region).filter(([, , to]) => to >= calendarSelected.slice(0, 7) + '-01');
+  const ranges = [...priorBreaks, ...breaks];
+  const holidays = austrianHolidays(year);
+  const cases = (session?.data.cases ?? []).filter(item => item.due && item.status !== 'Lezárva');
+  const dueDates = new Set(cases.map(item => item.due));
+  $('calendar-month').textContent = calendarMonthFormat.format(date);
+  $('calendar-prev').disabled = year === 1900 && month === 0;
+  $('calendar-next').disabled = year === 9999 && month === 11;
+
+  const grid = $('calendar-grid');
+  const first = new Date(Date.UTC(year, month, 1));
+  const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  grid.replaceChildren(...['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'].map(name => node('span', name)));
+  for (let blank = 0; blank < (first.getUTCDay() + 6) % 7; blank++) grid.append(node('span'));
+  for (let day = 1; day <= last; day++) {
+    const current = new Date(Date.UTC(year, month, day));
+    const iso = current.toISOString().slice(0, 10);
+    const weekday = current.getUTCDay();
+    const holiday = holidays.get(iso);
+    const school = ranges.find(([, from, to]) => from <= iso && iso <= to);
+    const due = dueDates.has(iso);
+    const dayButton = button(String(day), () => {
+      calendarSelected = iso;
+      renderAustriaCalendar(true);
+    }, 'calendar-day');
+    dayButton.id = 'calendar-date-' + iso;
+    dayButton.setAttribute('aria-label', [calendarDateFormat.format(current), holiday, school?.[0], due ? 'Ügy határideje' : ''].filter(Boolean).join(' · '));
+    dayButton.setAttribute('aria-pressed', String(iso === calendarSelected));
+    if (iso === today) dayButton.setAttribute('aria-current', 'date');
+    if (weekday === 6) dayButton.classList.add('calendar-saturday');
+    if (weekday === 0) dayButton.classList.add('calendar-sunday');
+    if (school) dayButton.classList.add('calendar-school');
+    if (due) dayButton.classList.add('calendar-due');
+    if (holiday) {
+      dayButton.classList.add('calendar-holiday');
+      dayButton.append(node('span', holiday, 'calendar-holiday-name'));
+    }
+    const coloredDate = holiday || weekday === 6 || weekday === 0;
+    const dots = node('span', '', 'calendar-dots');
+    if (school && (coloredDate || due)) dots.append(node('span', '', 'calendar-dot calendar-school'));
+    if (due && coloredDate) dots.append(node('span', '', 'calendar-dot calendar-due'));
+    if (dots.childElementCount) {
+      dots.setAttribute('aria-hidden', 'true');
+      dayButton.append(dots);
+    }
+    grid.append(dayButton);
+  }
+
+  $('calendar-due-key').hidden = !session;
+  $('calendar-add-case').hidden = !session;
+  $('calendar-date-title').textContent = calendarDateFormat.format(date);
+  const dateEvents = $('calendar-date-events');
+  const holiday = holidays.get(calendarSelected);
+  const school = ranges.find(([, from, to]) => from <= calendarSelected && calendarSelected <= to);
+  dateEvents.replaceChildren();
+  if (holiday) dateEvents.append(badge(holiday + ' · Munkaszüneti nap', 'calendar-holiday'));
+  if (school) dateEvents.append(badge(rangeLabel(school), 'calendar-school'));
+  for (const item of cases.filter(item => item.due === calendarSelected))
+    dateEvents.append(button(item.title, () => editCase(item), 'calendar-case'));
+
+  const schoolList = $('calendar-school-ranges');
+  $('calendar-school-title').textContent = `Iskolai szünetek · ${calendarRegions[region]} · ${schoolYear}/${schoolYear + 1}`;
+  schoolList.replaceChildren(...(breaks.length ? breaks : priorBreaks).map(range => node('li', rangeLabel(range))));
+  if (!breaks.length) schoolList.append(node('li', 'Ehhez a tanévhez még nincs rögzített hivatalos naptár.', 'muted'));
+  const shortYear = schoolYear % 100;
+  $('calendar-school-source').href = breaks.length ? schoolCalendarSource + `ferientermine_${shortYear}_${shortYear + 1}.html` : schoolCalendarSource;
+  if (focusDay) $('calendar-date-' + calendarSelected).focus();
+}
+
+function startAustriaCalendar() {
+  const region = $('calendar-region');
+  if (!region) return;
+  region.replaceChildren(...Object.entries(calendarRegions).map(([id, name]) => new Option(name, id)));
+  try { region.value = localStorage.getItem('gyuszi-austria-school-region') || 'B'; } catch { region.value = 'B'; }
+  if (!region.value) region.value = 'B';
+  region.addEventListener('change', () => {
+    try { localStorage.setItem('gyuszi-austria-school-region', region.value); } catch {}
+    renderAustriaCalendar();
+  });
+  $('calendar-prev').addEventListener('click', () => moveAustriaCalendar(-1));
+  $('calendar-next').addEventListener('click', () => moveAustriaCalendar(1));
+  $('calendar-today').addEventListener('click', () => {
+    calendarSelected = viennaDate.format(new Date());
+    renderAustriaCalendar();
+  });
+  $('calendar-add-case').addEventListener('click', () => {
+    if (session) editCase(null, calendarSelected);
+  });
+  renderAustriaCalendar();
+}
+
 async function start() {
   if (!globalThis.crypto?.subtle || !globalThis.indexedDB) {
     message('A személyes mappához biztonságos kapcsolat és helyi tárhely szükséges.', true);
@@ -526,4 +703,5 @@ async function start() {
   }
 }
 
+startAustriaCalendar();
 start();
