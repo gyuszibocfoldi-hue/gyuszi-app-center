@@ -61,6 +61,12 @@
     .album-button[aria-pressed=true] { outline:2px solid #a47730; outline-offset:-2px; border-radius:11px; }
     .thumbnail { width:100%; aspect-ratio:1.45; display:block; background:#e2e8de; object-fit:cover; overflow:hidden; }
     .thumbnail img { width:100%; height:100%; display:block; object-fit:cover; }
+    .photo-orientation { position:relative; --photo-ratio:1.45; --photo-angle:0deg; }
+    .photo-orientation img { position:absolute; top:50%; left:50%; width:100%; height:100%; display:block;
+      transform:translate(-50%,-50%) rotate(var(--photo-angle)); }
+    .photo-orientation.sideways img { width:calc(100% / var(--photo-ratio)); height:calc(100% * var(--photo-ratio)); }
+    .photo-preview { width:min(100%,calc(var(--photo-max-height,65vh) * var(--photo-ratio))); aspect-ratio:var(--photo-ratio); margin-inline:auto; }
+    .photo-preview img { object-fit:contain; }
     .thumbnail.demo-tile { aspect-ratio:1; background-image:var(--demo-sheet); background-size:300% 200%; }
     .thumbnail.demo-group { background-image:var(--group-picture); background-size:cover; background-position:center; }
     .album-grid .thumbnail.demo-tile { max-height:190px; }
@@ -72,6 +78,11 @@
     .chip { display:inline-block; border-radius:20px; color:#34443c; background:#e9eee4; padding:3px 7px; font-size:.81rem; overflow-wrap:anywhere; }
     .chip-button { font-weight:670; border:1px solid transparent; cursor:pointer; }
     .chip-button:hover { border-color:#74908a; }
+    .photo-details { display:grid; gap:4px; margin:5px 0 0; }
+    .photo-details > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; min-width:0; }
+    .photo-details dt { font-weight:700; font-size:.88rem; }
+    .photo-details dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+    .photo-details .chips { margin-top:1px; }
     .album-panel { margin-bottom:12px; }
     .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-block:8px; }
     .filters { grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr)); }
@@ -87,8 +98,11 @@
       border:1px solid var(--line); border-radius:12px; padding:14px; color:var(--ink); background:var(--paper); }
     dialog::backdrop { background:#12272ac4; }
     #viewer { width:min(850px,calc(100% - 20px)); }
-    #viewer-picture { background:#252e31; border-radius:9px; overflow:hidden; margin-block:9px; }
-    #viewer-picture img, #viewer-picture video { width:100%; max-height:65vh; object-fit:contain; display:block; }
+    #viewer-picture,#rotation-preview { background:#252e31; border-radius:9px; overflow:hidden; margin-block:9px; }
+    #viewer-picture > video { width:100%; max-height:65vh; object-fit:contain; display:block; }
+    #rotation-preview { --photo-max-height:min(34vh,240px); }
+    #rotation-preview > p { padding:8px; color:#fff; }
+    #rotation-status { margin-top:4px; }
     #viewer-picture .demo-tile { width:min(100%,65vh); margin:auto; }
     #viewer-picture .demo-group { max-height:65vh; width:min(100%,97.5vh); margin:auto; aspect-ratio:1.5; }
     .viewer-actions { justify-content:space-between; margin-block:9px; }
@@ -169,17 +183,25 @@
   </dialog>
   <dialog id="photo-dialog" aria-labelledby="photo-title">
     <form id="photo-form">
-      <div class="head"><h2 id="photo-title">Képek hozzáadása</h2><button class="btn quiet" type="button" data-close>Mégse</button></div>
+      <div class="head"><h2 id="photo-title" tabindex="-1" autofocus>Képek hozzáadása</h2><button class="btn quiet" type="button" data-close>Mégse</button></div>
+      <section id="rotation-panel" aria-label="Képforgatás" hidden>
+        <div id="rotation-preview"></div>
+        <div class="actions">
+          <button class="btn quiet" id="rotate-left" type="button">↶ Forgatás balra</button>
+          <button class="btn quiet" id="rotate-right" type="button">↷ Forgatás jobbra</button>
+          <button class="btn quiet" id="reset-rotation" type="button">Eredeti állás</button>
+        </div>
+        <p class="muted" id="rotation-status" role="status"></p>
+      </section>
       <div class="fields">
         <label class="field wide" id="file-label">Képfájlok<input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,.jpg,.jpeg,.png,.webp,.gif,.avif" multiple></label>
         <label class="field wide">Cím<input id="photo-name" maxlength="150"></label>
-        <label class="field" for="photo-album">Album<select id="photo-album"></select></label>
-        <label class="field">Hol készült?<input id="location" maxlength="160" placeholder="Település vagy helyszín"></label>
+        <label class="field wide">Kik vannak a képen?<textarea id="people" maxlength="4000" placeholder="A neveket vesszővel vagy új sorral válaszd el."></textarea></label>
+        <label class="field wide">Hol készült?<input id="location" maxlength="160" placeholder="Település vagy helyszín"></label>
         <label class="field">Pontos dátum<input type="date" id="date" max="9999-12-31"></label>
         <label class="field">Pontos idő (opcionális)<input type="time" id="time"></label>
         <label class="field wide">Hozzávetőleges dátum<input id="approx-date" maxlength="120" placeholder="Például 1998 nyara"></label>
-        <label class="field wide">Kik szerepelnek rajta?<textarea id="people" maxlength="4000" aria-describedby="people-help" placeholder="A nevek vesszővel vagy külön sorokban"></textarea></label>
-        <p class="muted wide" id="people-help">A neveket vesszővel vagy új sorral válaszd el.</p>
+        <label class="field wide" for="photo-album">Album<select id="photo-album"></select></label>
         <label class="field wide" id="person-count-field">Hány ember van a képen?
           <select id="person-count">
             <option value="">Automatikus besorolás</option>
@@ -199,8 +221,7 @@
   <dialog id="viewer" aria-labelledby="viewer-title">
     <div class="head"><h2 id="viewer-title"></h2><button class="btn quiet" type="button" id="viewer-close">Bezárás</button></div>
     <div id="viewer-picture"></div>
-    <p class="muted" id="viewer-location"></p>
-    <div class="chips" id="viewer-people"></div>
+    <dl id="viewer-details" class="photo-details"></dl>
     <p class="note" id="viewer-caption"></p>
     <div class="actions viewer-actions">
       <div class="actions"><button class="btn quiet" id="previous" type="button">← Előző</button><button class="btn quiet" id="next" type="button">Következő →</button></div>
@@ -267,6 +288,9 @@
   let viewerIndex=-1;
   let viewerUrl='';
   let viewerRequest=0;
+  let editorRotation=0;
+  let rotationPreviewUrl='';
+  let rotationPreviewRequest=0;
   const model=()=>{
     if(showingDemo)return demos;
     const byPhotoId=new Map(mine.photos.map(photo=>[photo.id,photo]));
@@ -297,8 +321,28 @@
     return Number.isFinite(+date)&&date.toISOString().slice(0,10)===value;
   }
 
-  function description(photo) {
-    return [photo.location,photo.date?showDate(photo.date):photo.approxDate,photo.time].filter(Boolean).join(' · ');
+  function captureDate(photo) {
+    return [photo.date?showDate(photo.date):photo.approxDate,photo.time].filter(Boolean).join(' · ');
+  }
+
+  function rotationAngle(degrees) {
+    if(!Number.isInteger(degrees)||degrees%90!==0)return 0;
+    return ((degrees%360)+360)%360;
+  }
+
+  function setPhotoAngle(frame,degrees) {
+    const angle=rotationAngle(degrees);
+    const sideways=angle%180!==0;
+    frame.style.setProperty('--photo-angle',angle+'deg');
+    frame.classList.toggle('sideways',sideways);
+    return sideways;
+  }
+
+  function fitPreview(frame,image,degrees) {
+    const sideways=setPhotoAngle(frame,degrees);
+    const width=sideways?image.naturalHeight:image.naturalWidth;
+    const height=sideways?image.naturalWidth:image.naturalHeight;
+    if(width&&height)frame.style.setProperty('--photo-ratio',String(width/height));
   }
 
   function photoCategory(photo) {
@@ -462,6 +506,24 @@
     host.hidden=!people.length;
   }
 
+  function showPhotoDetails(list,photo) {
+    list.replaceChildren();
+    const add=(label,value)=>{
+      const line=el('div');
+      line.append(el('dt',label),value);
+      list.append(line);
+    };
+    if(photo.people.length){
+      const names=el('dd','','chips');
+      photoLabels(names,photo.people);
+      add('A képen',names);
+    }
+    if(photo.location)add('Helyszín',el('dd',photo.location));
+    const date=captureDate(photo);
+    if(date)add('Készült',el('dd',date));
+    list.hidden=!list.children.length;
+  }
+
   const thumbnailObserver=new IntersectionObserver((entries)=>{
     for(const entry of entries){
       if(!entry.isIntersecting)continue;
@@ -488,7 +550,8 @@
     if(!photo)return el('div','Üres album','thumbnail empty-art');
     if(showingDemo)return sampleArt(photo,true);
     if(photo.mediaType==='video')return el('div','▶ Videó','thumbnail empty-art');
-    const box=el('div','','thumbnail');
+    const box=el('div','','thumbnail photo-orientation');
+    setPhotoAngle(box,photo.rotationDegrees);
     box.dataset.thumbnail=photo.id;
     thumbnailObserver.observe(box);
     return box;
@@ -556,9 +619,14 @@
       heading.append(el('h3',photo.name));
       if(photo.favorite)heading.append(el('span','★','chip'));
       details.append(heading);
-      if(description(photo))details.append(el('p',description(photo),'muted'));
-      const names=el('div','','chips');
-      photoLabels(names,photo.people);details.append(names);
+      const facts=el('dl','','photo-details');
+      showPhotoDetails(facts,photo);
+      details.append(facts);
+      if(hasOwn(photo)){
+        const controls=el('div','','actions tip');
+        controls.append(button('Szerkesztés',()=>openPhotoEditor(photo),'quiet','Kép szerkesztése: '+photo.name));
+        details.append(controls);
+      }
       card.append(open,details);list.append(card);
     }
     target.append(list);
@@ -604,7 +672,7 @@
     if(showingDemo){target.append(sampleArt(photo));return;}
     const request=viewerRequest;
     target.append(el('p','Kép megnyitása…','muted'));
-    readStore(database,'images',photo.id).then((entry)=>{
+    readStore(database,'images',photo.id).then(async(entry)=>{
       if(request!==viewerRequest||!byId('viewer').open)return;
       if(!entry?.original){target.replaceChildren(el('p','A kép nem érhető el.','empty'));return;}
       const node=el(photo.mediaType==='video'?'video':'img');
@@ -615,7 +683,13 @@
       }else node.alt=photo.name;
       viewerUrl=URL.createObjectURL(entry.original);
       node.src=viewerUrl;
-      target.replaceChildren(node);
+      if(photo.mediaType==='video'){target.replaceChildren(node);return;}
+      await node.decode();
+      if(request!==viewerRequest||!byId('viewer').open)return;
+      const frame=el('div','','photo-preview photo-orientation');
+      fitPreview(frame,node,photo.rotationDegrees);
+      frame.append(node);
+      target.replaceChildren(frame);
     }).catch(()=>{if(request===viewerRequest)target.replaceChildren(el('p','A kép nem érhető el.','empty'));});
   }
 
@@ -624,8 +698,7 @@
     if(!photo){byId('viewer').close();return;}
     byId('viewer-title').textContent=photo.name;
     if(image)viewerImage(photo);
-    byId('viewer-location').textContent=description(photo);
-    photoLabels(byId('viewer-people'),photo.people);
+    showPhotoDetails(byId('viewer-details'),photo);
     byId('viewer-caption').textContent=photo.caption;
     byId('previous').disabled=viewerIndex<=0;
     byId('next').disabled=viewerIndex>=viewerIds.length-1;
@@ -634,7 +707,7 @@
     if(!hasOwn(photo))return;
     const star=button(photo.favorite?'★ Kedvenc':'☆ Kedvenchez adás',()=>favorite(photo),'soft');
     star.setAttribute('aria-pressed',String(photo.favorite));
-    tools.append(star,button('Képaláírás és adatok',()=>{
+    tools.append(star,button(photo.mediaType==='video'?'Videó adatainak szerkesztése':'Kép szerkesztése és forgatása',()=>{
       byId('viewer').close();openPhotoEditor(photo);
     },'quiet'),button(photo.resizedCopy?'Kép letöltése':'Eredeti letöltése',()=>downloadPhoto(photo),'quiet'));
     const album=findAlbum(photo.albumId);
@@ -739,11 +812,71 @@
     } finally {URL.revokeObjectURL(url);}
   }
 
+  function clearRotationPreview() {
+    rotationPreviewRequest++;
+    if(rotationPreviewUrl)URL.revokeObjectURL(rotationPreviewUrl);
+    rotationPreviewUrl='';
+    byId('rotation-preview').replaceChildren();
+  }
+
+  function updateRotationPreview() {
+    const frame=byId('rotation-preview').firstElementChild;
+    const image=frame?.querySelector('img');
+    byId('rotate-left').disabled=!image;
+    byId('rotate-right').disabled=!image;
+    byId('reset-rotation').disabled=!image||editorRotation===0;
+    if(!image)return;
+    fitPreview(frame,image,editorRotation);
+    byId('rotation-status').textContent={
+      0:'Eredeti állás',90:'90° jobbra',180:'180°-kal elforgatva',270:'90° balra',
+    }[editorRotation];
+  }
+
+  async function loadRotationPreview(photo) {
+    clearRotationPreview();
+    const panel=byId('rotation-panel');
+    panel.hidden=!photo||photo.mediaType==='video';
+    if(panel.hidden)return;
+    const request=rotationPreviewRequest;
+    const target=byId('rotation-preview');
+    const status=byId('rotation-status');
+    status.textContent='';
+    target.append(el('p','Előnézet betöltése…'));
+    updateRotationPreview();
+    try {
+      const entry=await readStore(database,'images',photo.id);
+      if(request!==rotationPreviewRequest||!byId('photo-dialog').open)return;
+      const blob=entry?.thumb??entry?.original;
+      if(!blob)throw new Error('A kép nem érhető el.');
+      const image=el('img');
+      image.alt='A szerkesztett kép előnézete';
+      rotationPreviewUrl=URL.createObjectURL(blob);
+      image.src=rotationPreviewUrl;
+      await image.decode();
+      if(request!==rotationPreviewRequest||!byId('photo-dialog').open)return;
+      const frame=el('div','','photo-preview photo-orientation');
+      frame.append(image);
+      target.replaceChildren(frame);
+      updateRotationPreview();
+    }catch{
+      if(request===rotationPreviewRequest&&byId('photo-dialog').open)
+        target.replaceChildren(el('p','A kép előnézete nem érhető el.'));
+    }
+  }
+
+  function setEditorRotation(degrees) {
+    if(byId('photo-dialog').getAttribute('aria-busy')==='true')return;
+    editorRotation=rotationAngle(degrees);
+    updateRotationPreview();
+    byId('photo-form').dispatchEvent(new Event('input',{bubbles:true}));
+  }
+
   function openPhotoEditor(photo=null) {
     if(showingDemo)return;
     readingPhoto=photo;
+    editorRotation=rotationAngle(photo?.rotationDegrees);
     byId('photo-form').reset();
-    byId('photo-title').textContent=photo?'Képaláírás és adatok':'Képek hozzáadása';
+    byId('photo-title').textContent=photo?(photo.mediaType==='video'?'Videó szerkesztése':'Kép szerkesztése'):'Képek hozzáadása';
     byId('person-count-field').hidden=photo?.mediaType==='video';
     byId('person-count').value=photo?.personCount==null?'':String(Math.min(2,photo.personCount));
     byId('file-label').hidden=Boolean(photo);
@@ -764,6 +897,7 @@
     byId('photo-error').textContent='';
     byId('progress').textContent='';
     byId('photo-dialog').showModal();
+    loadRotationPreview(photo);
   }
 
   function movePhoto(data,photo) {
@@ -825,7 +959,12 @@
       const metadata=readMetadata();
       if(readingPhoto){
         const photo={...readingPhoto,...metadata,name:metadata.name||readingPhoto.filename};
-        await mutate((data)=>movePhoto(data,photo),'Fénykép adatai mentve.');
+        const rotationChanged=photo.mediaType!=='video'&&editorRotation!==rotationAngle(readingPhoto.rotationDegrees);
+        if(rotationChanged){
+          if(editorRotation)photo.rotationDegrees=editorRotation;
+          else delete photo.rotationDegrees;
+        }
+        await mutate((data)=>movePhoto(data,photo),rotationChanged?'Fénykép adatai és forgatása mentve.':'Fénykép adatai mentve.');
         dialog.close();return;
       }
       if(!database)throw new Error('A böngésző helyi tárhelye nem érhető el.');
@@ -1281,6 +1420,10 @@
     }catch(error){report(failure(error));}
   });
   byId('photo-form').addEventListener('submit',savePhoto);
+  byId('rotate-left').addEventListener('click',()=>setEditorRotation(editorRotation-90));
+  byId('rotate-right').addEventListener('click',()=>setEditorRotation(editorRotation+90));
+  byId('reset-rotation').addEventListener('click',()=>setEditorRotation(0));
+  byId('photo-dialog').addEventListener('close',()=>{if(!byId('photo-dialog').open)clearRotationPreview();});
   byId('delete-photo').addEventListener('click',deletePhoto);
   byId('viewer-close').addEventListener('click',()=>byId('viewer').close());
   byId('viewer').addEventListener('close',clearViewer);
