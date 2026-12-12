@@ -217,11 +217,16 @@
     <form id="expense-form">
       <div class="header"><h2 id="expense-title">Kiadás rögzítése</h2><button class="btn quiet" type="button" data-close>Mégse</button></div>
       <div class="fields">
-        <label class="field wide">Megnevezés<input id="expense-name" maxlength="120" required autofocus></label>
-        <label class="field">Kategória<select id="expense-category"></select></label>
-        <label class="field">Összeg (Ft)<input id="expense-value" type="text" inputmode="numeric" maxlength="18" required></label>
-        <label class="field wide">Dátum<input id="expense-date" type="date" required></label>
+        <label class="field">Összeg (Ft)<input id="expense-value" type="text" inputmode="numeric" maxlength="18" required autofocus></label>
+        <label class="field">Mire ment a pénz?<input id="expense-name" maxlength="120" placeholder="Pl. vacsora, vonatjegy, ajándék" required></label>
       </div>
+      <details class="disclosure" id="expense-details">
+        <summary>Kategória és dátum</summary>
+        <div class="fields">
+          <label class="field">Kategória (választható)<select id="expense-category"></select></label>
+          <label class="field">Dátum<input id="expense-date" type="date" required></label>
+        </div>
+      </details>
       <p class="error" id="expense-error" role="status"></p>
       <div class="actions"><button class="btn" type="submit">Mentés</button><button class="btn danger" id="delete-expense" type="button" hidden>Törlés</button></div>
     </form>
@@ -813,8 +818,9 @@
     byId('expense-date').value=item?.date??defaultDate();
     byId('expense-date').max=today();
     const filter=view==='period'?fieldValue('filter'):'';
-    const defaultCategory=categoryNames.has(filter)?filter:'food';
+    const defaultCategory=categoryNames.has(filter)?filter:'other';
     byId('expense-category').value=item?(categoryNames.has(item.category)?item.category:'other'):defaultCategory;
+    byId('expense-details').open=Boolean(item);
     byId('delete-expense').hidden=!item;
     errorFor('expense','');
     showEditor('expense');
@@ -826,7 +832,7 @@
       const name=fieldValue('expense-name');
       const amount=readForints('expense-value');
       const date=fieldValue('expense-date');
-      const category=fieldValue('expense-category');
+      const category=fieldValue('expense-category')||'other';
       if(!name||!amountValid(amount)||!categoryNames.has(category)||!recordedDate(date))
         throw new Error('Adj meg megnevezést, pozitív egész összeget és mai vagy korábbi dátumot.');
       const item={id:expenseDraft?.id??newId(),name,category,amount,date,created:expenseDraft?.created??new Date().toISOString()};
@@ -835,6 +841,10 @@
         else data.expenses.push(item);
       },date===today()?'Kiadás mentve.':'Kiadás mentve erre a napra: '+displayDate(date));
       byId('expense-dialog').close();
+      if(view==='expenses'&&inPeriod(item,expenseRange(selectedRange,today()))){
+        const group=byId('expense-groups').querySelector('details[data-category="'+category+'"]');
+        if(group)group.open=true;
+      }
     });
   }
 
@@ -1043,6 +1053,7 @@
   byId('expense-category').replaceChildren(...[...categoryNames].map(([key,title])=>option(key,title)));
   byId('filter').addEventListener('change',render);
   byId('add-expense').addEventListener('click',()=>openExpense());
+  byId('expense-date').addEventListener('invalid',()=>{byId('expense-details').open=true;});
   byId('expense-form').addEventListener('submit',saveExpense);
   byId('delete-expense').addEventListener('click',()=>removeEntry('expense',expenseDraft));
   byId('add-goal').addEventListener('click',()=>openGoal());
