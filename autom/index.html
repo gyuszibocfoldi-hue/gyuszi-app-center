@@ -9,7 +9,7 @@
   <style>
     :root {
       color-scheme: light; font: 100%/1.5 system-ui, sans-serif;
-      --paper:#f4f6f1; --white:#fff; --ink:#21332d; --soft:#edf3ee; --muted:#52635a; --green:#245143;
+      --paper:#f4f6f1; --ink:#21332d; --soft:#edf3ee; --muted:#52635a; --green:#245143;
       --deep:#183c32; --line:#d5dfd6; --gold:#f3d594; --late:#8a3026;
     }
     *, *::before, *::after { box-sizing:border-box; }
@@ -22,18 +22,29 @@
     button,input,select,textarea { font:inherit; }
     button { cursor:pointer; }
     :focus-visible { outline:3px solid #987326; outline-offset:3px; }
-    .wrap { width:min(1060px,calc(100% - 32px)); margin-inline:auto; }
-    .masthead { background:var(--deep); color:white; padding:15px 0 23px; }
-    .brand { display:inline-flex; min-height:44px; align-items:center; color:var(--gold); font-weight:750; font-size:.84rem; letter-spacing:.09em; }
-    h1 { margin:8px 0 4px; font:500 clamp(2.5rem,7vw,4.35rem)/1.07 Georgia,serif; letter-spacing:-.04em; }
-    .intro { color:#e4eee6; }
-    .nav { display:flex; flex-wrap:wrap; gap:0 15px; margin-top:9px; }
-    .nav a { display:inline-flex; align-items:center; min-height:44px; font-size:.94rem; font-weight:650; }
-    main { padding:16px 0 34px; }
-    .panel { padding:14px; border:1px solid var(--line); background:white; border-radius:14px; margin-bottom:12px; scroll-margin-top:12px; }
+    .wrap { width:min(920px,calc(100% - 36px)); margin-inline:auto; }
+    .masthead { background:var(--deep); color:white; padding:12px 0 17px; }
+    .brand { display:inline-flex; min-height:38px; align-items:center; color:var(--gold); font-weight:700; font-size:.82rem; }
+    h1 { margin:3px 0 13px; font:500 clamp(2rem,6vw,3.15rem)/1.08 Georgia,serif; letter-spacing:-.025em; }
+    .nav { display:flex; flex-wrap:wrap; gap:5px; }
+    .nav a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:6px 12px; border:1px solid #587467; border-radius:8px; color:#f2f7f3; font-size:.92rem; font-weight:650; text-align:center; text-decoration:none; }
+    .nav a:hover { background:#315549; }
+    .nav a[aria-current] { color:var(--deep); background:#eef4ed; border-color:#eef4ed; }
+    main { padding:18px 0 34px; }
+    .panel { padding:16px; border:1px solid var(--line); background:white; border-radius:12px; margin-bottom:12px; scroll-margin-top:12px; }
     .panel-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:7px; margin-bottom:8px; }
     .vehicle-tools { display:flex; flex-wrap:wrap; align-items:end; gap:8px; }
     .vehicle-tools .field { flex:1 1 190px; }
+    .vehicle-details { margin-top:9px; }
+    .vehicle-details summary,.cost-details summary { width:fit-content; color:var(--green); cursor:pointer; padding:7px 0; font-size:.9rem; font-weight:650; }
+    .vehicle-details:not([open]) summary { padding-bottom:0; }
+    .vehicle-details[open] { border-top:1px solid var(--line); padding-top:5px; }
+    .vehicle-details .specs:empty { display:none; }
+    .vehicle-panel .muted { margin-top:8px; }
+    .quick-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+    .section-title { margin:4px 0 12px; }
+    .disclosure summary { cursor:pointer; font-size:1.04rem; font-weight:700; }
+    .disclosure-actions { margin:12px 0 7px; }
     .actions { display:flex; flex-wrap:wrap; gap:5px 7px; align-items:center; }
     .button {
       display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:0; max-width:100%;
@@ -48,21 +59,25 @@
     .button.remove { color:var(--late); }
     .sample { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px 10px; padding:5px 12px; margin-bottom:12px; background:#fbf2da; color:#514021; border:1px solid #e3d6b7; border-radius:10px; font-size:.91rem; }
     .sample .button:hover { background:#eee2c3; }
-    .summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin:0 0 12px; }
-    .summary div { border:1px solid var(--line); padding:9px; border-radius:10px; background:#fff; overflow-wrap:anywhere; }
-    .summary dt,.muted,.meta { color:var(--muted); font-size:.9rem; }
+    .summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:0 0 12px; }
+    .summary div { border:1px solid var(--line); padding:11px 12px; border-radius:10px; background:#fff; overflow-wrap:anywhere; }
+    .summary dt,.muted { color:var(--muted); font-size:.9rem; }
     .summary dd { margin:2px 0 0; color:var(--deep); font-weight:750; font-size:1.1rem; }
     .specs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 12px; margin:9px 0 0; }
     .specs dd { margin:0; overflow-wrap:anywhere; }
     .specs dt { font-size:.87rem; color:var(--muted); font-weight:650; }
-    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; }
     .card-list { list-style:none; margin:0; padding:0; }
     .card { padding:9px 0; border-top:1px solid var(--line); min-width:0; overflow-wrap:anywhere; }
     .card:first-child { border-top:0; }
     .card > .actions { margin-top:5px; }
     .card .button { font-size:.86rem; padding-inline:7px; }
     .card-top { display:flex; flex-wrap:wrap; align-items:start; justify-content:space-between; gap:3px 8px; }
-    .meta { display:flex; align-items:center; flex-wrap:wrap; gap:4px 9px; margin:3px 0; }
+    .service-list .card { padding-block:12px; }
+    .service-date { color:var(--green); font-size:.89rem; font-weight:650; }
+    .service-details { display:grid; gap:4px; margin:8px 0 0; }
+    .service-details div { display:grid; grid-template-columns:minmax(105px,auto) 1fr; gap:8px; }
+    .service-details dt { font-weight:650; }
+    .service-details dd { margin:0; white-space:pre-wrap; }
     .pill { font-size:.85rem; padding:1px 6px; border-radius:5px; color:var(--deep); background:var(--soft); }
     .pill.late { color:var(--late); background:#f9e5e2; }
     .pill.soon { color:#6b3f15; background:#faeed3; }
@@ -78,6 +93,7 @@
     input[type=checkbox] { width:19px; height:19px; accent-color:var(--green); }
     textarea { min-height:70px; resize:vertical; }
     .filters { margin-bottom:7px; }
+    .cost-details { margin-bottom:6px; }
     .status { position:fixed; z-index:3; right:12px; bottom:12px; width:min(420px,calc(100% - 24px)); color:#fff; background:var(--deep); padding:8px 12px; border-radius:8px; pointer-events:none; }
     .status:empty { padding:0; }
     .budget { display:grid; gap:7px; margin:7px 0 12px; }
@@ -90,8 +106,14 @@
     dialog { width:min(620px,calc(100% - 22px)); max-height:calc(100% - 22px); overflow:auto; padding:14px; border:1px solid var(--line); border-radius:14px; background:#fff; color:var(--ink); }
     dialog::backdrop { background:#10251fbf; }
     .dialog-actions { margin-top:12px; }
-    @media (max-width:740px) { .grid { grid-template-columns:minmax(0,1fr); } .specs { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    @media (max-width:500px) { .wrap { width:calc(100% - 22px); } .summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:740px) { .specs { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:500px) {
+      .wrap { width:calc(100% - 24px); }
+      .nav,.summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .panel { padding:12px; }
+      .vehicle-tools .field { flex-basis:135px; }
+      .service-details div { grid-template-columns:1fr; gap:0; }
+    }
     @media (max-width:355px) { .fields { grid-template-columns:minmax(0,1fr); } }
   </style>
 </head>
@@ -100,52 +122,74 @@
     <div class="wrap">
       <a class="brand" href="../">GYUSZI APP CENTER</a>
       <h1>Az én autóm</h1>
-      <p class="intro">Autóadatok, tankolás, szerviz, biztosítás és határidők.</p>
-      <nav class="nav" aria-label="Az autó menüje">
-        <a href="#naplo">Napló</a><a href="#karbantartas">Karbantartás</a><a href="#biztositas">Biztosítás</a>
-        <a href="#kolcsonadas">Kölcsönadás</a><a href="#birsagok">Bírságok</a>
+      <nav class="nav" id="car-nav" aria-label="Az autó menüje">
+        <a href="#attekintes" aria-current="page">Áttekintés</a>
+        <a href="#szerviznaplo">Szerviznapló</a>
+        <a href="#naplo">Tankolás és költségek</a>
+        <a href="#ugyek">Ügyek</a>
       </nav>
     </div>
   </header>
   <main class="wrap">
     <p class="status" id="status" role="status" aria-live="polite"></p>
     <aside class="sample" id="sample-bar" hidden>
-      <p><strong>Mintaadatok.</strong> A dátumok, költségek, szervizközök és méretek példák.</p>
+      <p><strong>Mintaadatok</strong></p>
       <button class="button text" type="button" id="clear-samples">Minták törlése</button>
     </aside>
-    <section class="panel" aria-labelledby="vehicles-title">
-      <div class="panel-head"><h2 id="vehicles-title">Autó adatlapja</h2></div>
+    <section class="panel vehicle-panel" aria-label="Autó kiválasztása">
       <div class="vehicle-tools">
-        <label class="field">Kiválasztott autó <select id="vehicle-select"></select></label>
-        <button class="button" type="button" id="add-vehicle">Autó hozzáadása</button>
-        <button class="button secondary" type="button" id="edit-vehicle">Autó adatai</button>
+        <label class="field">Autó <select id="vehicle-select"></select></label>
+        <button class="button secondary" type="button" id="add-vehicle">Autó hozzáadása</button>
       </div>
-      <dl class="specs" id="vehicle-specs"></dl>
+      <details class="vehicle-details" id="vehicle-details"><summary>Autó adatai</summary>
+        <dl class="specs" id="vehicle-specs"></dl>
+        <button class="button text" type="button" id="edit-vehicle">Adatok szerkesztése</button>
+      </details>
       <p class="muted" id="vehicle-empty" hidden>Adj hozzá autót a napló megkezdéséhez.</p>
     </section>
     <div id="vehicle-dashboard" hidden>
-      <dl class="summary" aria-label="Az autó áttekintése">
-        <div><dt>Kilométeróra</dt><dd id="current-km"></dd></div>
-        <div><dt>Ebben a hónapban</dt><dd id="month-cost"></dd></div>
-        <div><dt>Mért fogyasztás</dt><dd id="fuel-average"></dd></div>
-        <div><dt>Figyelendő határidők</dt><dd id="due-count"></dd></div>
-      </dl>
-      <section class="panel" id="hataridok" aria-labelledby="deadlines-title">
-        <div class="panel-head"><h2 id="deadlines-title">Határidők</h2><button class="button secondary" type="button" id="add-deadline">Új határidő</button></div>
-        <ul class="card-list" id="deadline-list"></ul>
+      <section id="attekintes" data-car-view aria-label="Áttekintés">
+        <dl class="summary" aria-label="Az autó áttekintése">
+          <div><dt>Kilométeróra</dt><dd id="current-km"></dd></div>
+          <div><dt>Havi kiadás</dt><dd id="month-cost"></dd></div>
+          <div><dt>Mért fogyasztás</dt><dd id="fuel-average"></dd></div>
+          <div><dt>Figyelendő határidők</dt><dd id="due-count"></dd></div>
+        </dl>
+        <div class="quick-actions" aria-label="Gyors rögzítés">
+          <button type="button" class="button" id="quick-service">Szerviz rögzítése</button>
+          <button type="button" class="button secondary" id="quick-fuel">Tankolás rögzítése</button>
+          <button type="button" class="button secondary" id="add-odometer">Km-óra rögzítése</button>
+        </div>
+        <section class="panel" id="hataridok" aria-labelledby="deadlines-title">
+          <div class="panel-head"><h2 id="deadlines-title">Határidők</h2><button class="button secondary" type="button" id="add-deadline">Új határidő</button></div>
+          <ul class="card-list" id="deadline-list"></ul>
+        </section>
       </section>
-      <section class="panel" id="naplo" aria-labelledby="log-title">
-        <div class="panel-head">
-          <h2 id="log-title">Autónapló</h2>
-          <div class="actions">
-            <button type="button" class="button" id="add-entry">Új bejegyzés</button>
-            <button type="button" class="button secondary" id="add-odometer">Km-óra rögzítése</button>
+      <section id="szerviznaplo" data-car-view aria-labelledby="service-history-title" hidden>
+        <section class="panel">
+          <div class="panel-head"><h2 id="service-history-title">Szerviznapló</h2>
+            <button type="button" class="button" id="add-service">Új szervizbejegyzés</button>
           </div>
+          <label class="field filters">Keresés a szerviznaplóban
+            <input id="service-search" type="search" placeholder="Javítás, alkatrész vagy műhely">
+          </label>
+          <ul class="card-list service-list" id="service-list"></ul>
+        </section>
+        <details class="panel disclosure" id="karbantartas">
+          <summary>Karbantartási terv</summary>
+          <div class="actions disclosure-actions"><button class="button secondary" type="button" id="add-plan">Új karbantartás</button></div>
+          <ul class="card-list" id="plan-list"></ul>
+        </details>
+      </section>
+      <section class="panel" id="naplo" data-car-view aria-labelledby="log-title" hidden>
+        <div class="panel-head">
+          <h2 id="log-title">Tankolás és költségek</h2>
+          <button type="button" class="button" id="add-entry">Új bejegyzés</button>
         </div>
         <div class="fields filters">
           <label class="field">Bejegyzés típusa
             <select id="log-filter">
-              <option value="">Minden bejegyzés</option><option value="odo">Kilométeróra</option><option value="fuel">Tankolás</option>
+              <option value="costs">Minden költség</option><option value="">Minden bejegyzés</option><option value="odo">Kilométeróra</option><option value="fuel">Tankolás</option>
               <option value="service">Szerviz</option><option value="expense">Egyéb költség</option>
             </select>
           </label>
@@ -153,32 +197,34 @@
             <select id="period-filter"><option value="">Összes időszak</option><option value="month">Ez a hónap</option><option value="year">Ez az év</option></select>
           </label>
         </div>
-        <div id="cost-breakdown" class="budget" aria-label="Költségek bontása"></div>
+        <details class="cost-details"><summary>Költségek összesítése</summary>
+          <div id="cost-breakdown" class="budget" aria-label="Költségek bontása"></div>
+        </details>
         <ul class="card-list" id="log-list"></ul>
       </section>
-      <div class="grid">
-        <section class="panel" id="karbantartas" aria-labelledby="service-title">
-          <div class="panel-head"><h2 id="service-title">Karbantartási terv</h2><button class="button secondary" type="button" id="add-plan">Új karbantartás</button></div>
-          <ul class="card-list" id="plan-list"></ul>
-        </section>
-        <section class="panel" id="biztositas" aria-labelledby="insurance-title">
-          <div class="panel-head"><h2 id="insurance-title">Autóbiztosítás</h2><button class="button secondary" type="button" id="add-policy">Biztosítás hozzáadása</button></div>
+      <section id="ugyek" data-car-view aria-labelledby="admin-title" hidden>
+        <h2 id="admin-title" class="section-title">Ügyek</h2>
+        <details class="panel disclosure" id="biztositas">
+          <summary>Autóbiztosítás</summary>
+          <div class="actions disclosure-actions"><button class="button secondary" type="button" id="add-policy">Biztosítás hozzáadása</button></div>
           <ul class="card-list" id="policy-list"></ul>
-        </section>
-      </div>
-      <section class="panel" id="kolcsonadas" aria-labelledby="loans-title">
-        <div class="panel-head"><h2 id="loans-title">Kölcsönadási napló</h2><button class="button secondary" type="button" id="add-loan">Új kölcsönadás</button></div>
-        <label class="field">Kinél volt az autó ezen az időponton?
-          <input type="datetime-local" id="loan-lookup">
-        </label>
-        <p class="detail" id="loan-result" aria-live="polite"></p>
-        <ul class="card-list" id="loan-list"></ul>
-      </section>
-      <section class="panel" id="birsagok" aria-labelledby="penalties-title">
-        <div class="panel-head"><h2 id="penalties-title">Bírságok és pontok</h2><button class="button secondary" type="button" id="add-penalty">Bírság vagy pont rögzítése</button></div>
-        <p class="muted" id="points-summary"></p>
-        <div class="actions"><a class="button text" href="https://www.magyarorszag.hu/szuf_ugyleiras?_n=tajekoztatas_kozuti_kozlekedesi_eloeleti_pontokrol&amp;id=f7866c9f-bc19-469f-8810-8c7cb7427ece" target="_blank" rel="noopener noreferrer">Hivatalos pontlekérdezés</a></div>
-        <ul class="card-list" id="penalty-list"></ul>
+        </details>
+        <details class="panel disclosure" id="kolcsonadas">
+          <summary>Kölcsönadási napló</summary>
+          <div class="actions disclosure-actions"><button class="button secondary" type="button" id="add-loan">Új kölcsönadás</button></div>
+          <label class="field">Kinél volt az autó ezen az időponton?
+            <input type="datetime-local" id="loan-lookup">
+          </label>
+          <p class="detail" id="loan-result" aria-live="polite"></p>
+          <ul class="card-list" id="loan-list"></ul>
+        </details>
+        <details class="panel disclosure" id="birsagok">
+          <summary>Bírságok és pontok</summary>
+          <div class="actions disclosure-actions"><button class="button secondary" type="button" id="add-penalty">Bírság vagy pont rögzítése</button></div>
+          <p class="muted" id="points-summary"></p>
+          <div class="actions"><a class="button text" href="https://www.magyarorszag.hu/szuf_ugyleiras?_n=tajekoztatas_kozuti_kozlekedesi_eloeleti_pontokrol&amp;id=f7866c9f-bc19-469f-8810-8c7cb7427ece" target="_blank" rel="noopener noreferrer">Hivatalos pontlekérdezés</a></div>
+          <ul class="card-list" id="penalty-list"></ul>
+        </details>
       </section>
     </div>
     <p class="privacy">Az autó adatai és a bejegyzések ebben a böngészőben maradnak.</p>
@@ -207,8 +253,8 @@
   const serviceTypes = [
     'Olaj- és szűrőcsere', 'Vezérléscsere', 'Téli gumicsere', 'Nyári gumicsere',
     'Gumiállapot és guminyomás', 'Fagyálló ellenőrzése', 'Hűtőfolyadék cseréje',
-    'Fék ellenőrzése', 'Fékfolyadék cseréje', 'Váltóolajcsere', 'Akkumulátor ellenőrzése',
-    'Lég- és pollenszűrő', 'Egyéb karbantartás',
+    'Fék ellenőrzése', 'Fékbetét- és féktárcsacsere', 'Fékfolyadék cseréje', 'Váltóolajcsere',
+    'Akkumulátorcsere', 'Futóműjavítás', 'Lég- és pollenszűrő csere', 'Egyéb javítás vagy karbantartás',
   ];
   const insuranceNames = new Map([['kgfb','Kötelező autóbiztosítás (KGFB)'],['casco','CASCO']]);
   const frequencies = new Map([['monthly',['Havonta',1]],['quarterly',['Negyedévente',3]],['halfyearly',['Félévente',6]],['yearly',['Évente',12]]]);
@@ -216,6 +262,10 @@
   const expenseTypes = ['Biztosítás','Parkolás','Autópályadíj','Gépjárműadó','Bírság','Autómosás','Egyéb költség'];
   const collections = { vehicle:'vehicles', entry:'entries', plan:'plans', deadline:'deadlines', policy:'policies', loan:'loans', penalty:'penalties' };
   const byId = (id) => document.getElementById(id);
+  const viewSections = [...document.querySelectorAll('[data-car-view]')];
+  const menuLinks = [...document.querySelectorAll('.nav a')];
+  const sectionViews = new Map([['hataridok','attekintes'],['karbantartas','szerviznaplo'],
+    ['biztositas','ugyek'],['kolcsonadas','ugyek'],['birsagok','ugyek']]);
   let state = loadState();
   let editState = null;
   let toastTimer;
@@ -252,8 +302,8 @@
       ['fuel',-19,124640,'Tankolás',12950,{liters:21.3,full:false}],
       ['fuel',-9,124975,'Tankolás',17500,{liters:28.7,full:true}],
       ['fuel',-2,125435,'Tankolás',19800,{liters:31.7,full:true}],
-      ['service',-40,123700,'Olaj- és szűrőcsere',45000,{}],
-      ['service',-1,125450,'Téli gumicsere',18000,{}],
+      ['service',-40,123700,'Olaj- és szűrőcsere',45000,{serviceWork:'Motorolaj cseréje, folyadékszintek ellenőrzése.',serviceParts:'Motorolaj, olajszűrő',workshop:'Minta autószerviz'}],
+      ['service',-1,125450,'Téli gumicsere',18000,{serviceWork:'A téli kerekek felszerelése és centrírozása.'}],
       ['expense',-2,null,'Autóbiztosítás – mintabefizetés',26500,{}],
       ['expense',0,125460,'Parkolás',950,{}],
       ['odo',0,125460,'Kilométeróra-állás',null,{}],
@@ -424,7 +474,9 @@
     if(!currentVehicle())state.selected=state.vehicles[0]?.id ?? '';
     selector.value=state.selected;
     selector.disabled=!currentVehicle();
+    byId('car-nav').hidden=!currentVehicle();
     byId('edit-vehicle').disabled=!currentVehicle();
+    byId('vehicle-details').hidden=!currentVehicle();
     byId('vehicle-dashboard').hidden=!currentVehicle();
     byId('vehicle-empty').hidden=Boolean(currentVehicle());
     const anySample=Object.values(collections).some((name)=>state[name].some(({sample})=>sample));
@@ -515,12 +567,15 @@
     }
   }
 
+  function newestFirst(a,b) {
+    return b.date.localeCompare(a.date)||(b.created??'').localeCompare(a.created??'')||(b.km??0)-(a.km??0);
+  }
+
   function renderLog() {
     const all=relevantEntries();
     renderBudget(all);
     const kind=byId('log-filter').value;
-    const rows=all.filter((item)=>!kind||item.kind===kind)
-      .sort((a,b)=>b.date.localeCompare(a.date)||(b.created??'').localeCompare(a.created??'')||(b.km??0)-(a.km??0));
+    const rows=all.filter((item)=>kind==='costs'?Number.isFinite(item.cost):!kind||item.kind===kind).sort(newestFirst);
     replaceList('log-list',rows.map((entry)=>{
       const summary=joinParts([
         showDate(entry.date),entry.km!==null&&kmText(entry.km),
@@ -529,8 +584,43 @@
         entry.kind==='fuel'&&entry.cost!==null&&number.format(entry.cost/entry.liters)+' Ft/l',
         entry.cost!==null&&money(entry.cost),
       ]);
-      return card(entry.title,pill(labels.get(entry.kind)),[summary,entry.notes],[editButton('entry',entry)]);
+      const actions=[editButton('entry',entry)];
+      if(entry.kind==='service')actions.unshift(button('Megnyitás a szerviznaplóban',()=>openServiceFromLog(entry),{name:'Megnyitás a szerviznaplóban: '+entry.title}));
+      return card(entry.title,pill(labels.get(entry.kind)),[summary,entry.notes],actions);
     }),'Ebben az időszakban nincs ilyen bejegyzés.');
+  }
+
+  function searchKey(value) {
+    return value.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('hu');
+  }
+
+  function renderServiceHistory() {
+    const query=searchKey(byId('service-search').value.trim());
+    const rows=vehicleItems('entries').filter(entry=>entry.kind==='service'&&
+      (!query||searchKey([entry.title,entry.serviceWork,entry.serviceParts,entry.workshop,entry.notes].join(' ')).includes(query)))
+      .sort(newestFirst);
+    replaceList('service-list',rows.map((entry)=>{
+      const when=el('time',showDate(entry.date),'service-date');
+      when.dateTime=entry.date;
+      const summary=joinParts([Number.isFinite(entry.km)&&kmText(entry.km),Number.isFinite(entry.cost)&&money(entry.cost),entry.workshop]);
+      const row=card(entry.title,when,[summary],[editButton('entry',entry)]);
+      row.id='szerviz-'+entry.id;
+      const fields=[['Elvégzett munka',entry.serviceWork],['Cserélt alkatrészek',entry.serviceParts],['Megjegyzés',entry.notes]];
+      const details=el('dl','','service-details');
+      for(const [label,value] of fields){
+        if(!value)continue;
+        const group=el('div');
+        group.append(el('dt',label),el('dd',value));
+        details.append(group);
+      }
+      if(details.childElementCount)row.querySelector('.actions').before(details);
+      return row;
+    }),query?'Nincs ilyen szervizbejegyzés.':'Még nincs bejegyzés ebben a szerviznaplóban.');
+  }
+
+  function openServiceFromLog(entry) {
+    byId('service-search').value='';
+    location.hash='szerviz-'+entry.id;
   }
 
   function renderPlans() {
@@ -625,15 +715,39 @@
     downloadText(rows.join('\r\n')+'\r\n','kolcsonadas-'+loan.start.slice(0,10)+'.txt');
   }
 
+  function renderView(scroll=false) {
+    const hash=location.hash.slice(1);
+    const entry=hash.startsWith('szerviz-');
+    const target=entry?'szerviznaplo':sectionViews.get(hash)||hash;
+    const view=viewSections.find(section=>section.id===target)?.id||'attekintes';
+    for(const section of viewSections)section.hidden=section.id!==view;
+    for(const link of menuLinks){
+      if(link.hash==='#'+view)link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+    if(!currentVehicle())return;
+    if(view==='attekintes')renderOverview();
+    else if(view==='szerviznaplo'){
+      renderServiceHistory();
+      renderPlans();
+    }else if(view==='naplo')renderLog();
+    else{
+      renderPolicies();
+      renderLoans();
+      renderPenalties();
+    }
+    const subsection=sectionViews.has(hash)?byId(hash):null;
+    if(subsection instanceof HTMLDetailsElement)subsection.open=true;
+    if(scroll){
+      const destination=(entry&&byId(hash))||subsection;
+      if(destination)destination.scrollIntoView({block:'start'});
+      else window.scrollTo(0,0);
+    }
+  }
+
   function render() {
     renderVehicle();
-    if(!currentVehicle())return;
-    renderOverview();
-    renderLog();
-    renderPlans();
-    renderPolicies();
-    renderLoans();
-    renderPenalties();
+    renderView();
   }
   const field=(name,label,type='text',options={})=>({name,label,type,...options});
   const required={required:true};
@@ -643,6 +757,11 @@
   const dateField=field('date','Dátum','date',required);
   const odometer=integer('km','Kilométeróra-állás (km)');
   const cost=integer('cost','Költség (Ft)');
+  const serviceFields=[
+    field('serviceWork','Mit javítottak vagy végeztek el?','textarea',{maxLength:2400,placeholder:'Például fék átvizsgálása, nyereg tisztítása'}),
+    field('serviceParts','Mit cseréltek ki?','textarea',{maxLength:1600,placeholder:'Például első fékbetétek és féktárcsák'}),
+    field('workshop','Műhely vagy szerelő','text',{maxLength:180}),
+  ];
   const paidDate=field('paidDate','Befizetés dátuma','date',required);
   const paidAmount=integer('paidAmount','Befizetett összeg (Ft)',required);
   const returned=field('returned','Tényleges visszavétel','datetime-local');
@@ -657,9 +776,9 @@
       field('coolant','Fagyálló típusa vagy jóváhagyása'),notes,
     ]},
     entry:{title:'Naplóbejegyzés',defaults:()=>({ kind:'fuel',date:today(),km:currentOdometer(),full:true }),fields:[
-      field('kind','Bejegyzés típusa','select',{options:[...labels]}),dateField,odometer,
+      field('kind','Bejegyzés típusa','select',{options:[...labels]}),field('title','Megnevezés'),dateField,odometer,
       decimal('liters','Tankolt mennyiség (liter)',{min:0.01}),field('full','Telitank','checkbox'),
-      field('title','Megnevezés'),cost,notes,
+      ...serviceFields,cost,{...notes,wide:true},
     ]},
     plan:{title:'Karbantartási tétel',note:'Add meg, mikor vagy hány kilométerenként esedékes. Mindkét határértéket is rögzítheted.',
       fields:[field('title','Karbantartás','text',{...required,suggestions:serviceTypes}),
@@ -690,7 +809,7 @@
       field('activePoints','Jelenleg aktív pontok','checkbox'),field('ref','Ügyszám'),notes,
     ]},
     'done-plan':{title:'Karbantartás rögzítése',action:true,
-      defaults:()=>({date:today(),km:currentOdometer()}),fields:[dateField,odometer,cost,notes]},
+      defaults:()=>({date:today(),km:currentOdometer()}),fields:[dateField,odometer,...serviceFields,cost,{...notes,wide:true}]},
     'pay-policy':{title:'Biztosítási díj rögzítése',action:true,
       note:'A befizetés megjelenik a költségnaplóban, a következő határidő előrelép a díjfizetési időszakkal.',
       defaults:(item)=>({paidDate:today(),paidAmount:item.amount}),fields:[paidDate,paidAmount]},
@@ -715,10 +834,12 @@
       control.step=spec.step;
       if(spec.max!==undefined)control.max=spec.max;
     }
+    if(spec.maxLength!==undefined)control.maxLength=spec.maxLength;
+    if(spec.placeholder)control.placeholder=spec.placeholder;
     if(spec.type==='checkbox')control.checked=Boolean(value);
     else control.value=value??'';
     control.required=Boolean(spec.required);
-    const wrapper=el('label','','field'+(spec.type==='checkbox'?' check':''));
+    const wrapper=el('label','','field'+(spec.wide?' wide':''));
     wrapper.htmlFor=control.id;
     wrapper.append(el('span',spec.label),control);
     if(spec.suggestions)setSuggestions(control,spec.suggestions,wrapper);
@@ -745,8 +866,9 @@
     editState={kind,item,editor};
     const values={...editor.defaults?.(item),...item,...preset};
     byId('editor-title').textContent=editor.title;
-    byId('editor-note').textContent=editor.note||'';
-    byId('editor-note').hidden=!editor.note;
+    const hint=kind==='done-plan'?item.title:editor.note;
+    byId('editor-note').textContent=hint||'';
+    byId('editor-note').hidden=!hint;
     byId('editor-extra').textContent='';
     byId('editor-error').textContent='';
     byId('delete-editor').hidden=!item||Boolean(editor.action);
@@ -765,10 +887,13 @@
 
   function updateEntryFields() {
     const kind=byId('editor-field-kind').value;
+    const isService=kind==='service';
+    byId('editor-title').textContent=isService?'Szervizbejegyzés':labels.get(kind)||'Naplóbejegyzés';
     const fields={
       km:[true,kind==='odo'||kind==='fuel'],
       liters:[kind==='fuel',true],full:[kind==='fuel',false],
-      title:[kind==='service'||kind==='expense',true],cost:[kind!=='odo',kind==='fuel'||kind==='expense'],
+      title:[isService||kind==='expense',true],cost:[kind!=='odo',kind==='fuel'||kind==='expense'],
+      serviceWork:[isService,false],serviceParts:[isService,false],workshop:[isService,false],
     };
     for(const [name,[visible,needed]] of Object.entries(fields)){
       const control=byId('editor-field-'+name);
@@ -927,17 +1052,31 @@
   byId('delete-editor').addEventListener('click',deleteEditor);
   byId('edit-vehicle').addEventListener('click',()=>openEditor('vehicle',currentVehicle()));
   byId('add-odometer').addEventListener('click',()=>openEditor('entry',null,{kind:'odo'}));
-  for(const kind of Object.keys(collections))byId('add-'+kind).addEventListener('click',()=>openEditor(kind));
+  byId('quick-fuel').addEventListener('click',()=>openEditor('entry',null,{kind:'fuel'}));
+  for(const id of ['quick-service','add-service']){
+    byId(id).addEventListener('click',()=>openEditor('entry',null,{kind:'service',km:null}));
+  }
+  byId('add-entry').addEventListener('click',()=>{
+    const filter=byId('log-filter').value;
+    const kind=labels.has(filter)?filter:'fuel';
+    openEditor('entry',null,kind==='service'?{kind,km:null}:{kind});
+  });
+  for(const kind of Object.keys(collections)){
+    if(kind!=='entry')byId('add-'+kind).addEventListener('click',()=>openEditor(kind));
+  }
   byId('vehicle-select').addEventListener('change',(event)=>{
     state.selected=event.target.value;
     byId('loan-lookup').value='';
+    byId('service-search').value='';
     commit();
   });
   byId('clear-samples').addEventListener('click',clearSamples);
   byId('log-filter').addEventListener('change',renderLog);
   byId('period-filter').addEventListener('change',renderLog);
+  byId('service-search').addEventListener('input',renderServiceHistory);
   byId('loan-lookup').addEventListener('input',renderLoans);
   byId('loan-lookup').addEventListener('change',renderLoans);
+  window.addEventListener('hashchange',()=>renderView(true));
   render();
   </script>
 <script src="../center-actions.js" data-center-app="car" data-center-return="#magan" defer></script>
