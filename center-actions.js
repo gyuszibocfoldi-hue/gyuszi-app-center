@@ -21,7 +21,7 @@
     car:{forms:['editor-form'],keys:['gyuszi-app-center.autom.v1']},
     contacts:{forms:['contact-form'],keys:['gyuszi-app-center.telefonkozpont.v1']},
     family:{forms:['editform','albumForm','portraitForm','storyForm','eventForm','relationNoteForm','memoryForm'],flush:'saveFamily',feedback:'saveState'},
-    budget:{forms:['settings-form','expense-form','goal-form','move-form'],keys:['gyuszi-app-center.kassza.v1']},
+    budget:{forms:['settings-form','expense-form','goal-form','move-form','loan-form','repayment-form'],keys:['gyuszi-app-center.kassza.v1']},
     album:{forms:['album-form','photo-form']},
     medicine:{forms:['medicine-form','record-form'],keys:['gyuszi-app-center.gyogyszer.v1']},
     fitness:{forms:['plan-form','log-form'],keys:['gyuszi-app-center.edzesterv.v1']},

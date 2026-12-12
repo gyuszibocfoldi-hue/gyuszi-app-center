@@ -20,14 +20,12 @@
     button,a,input,select,textarea { -webkit-tap-highlight-color:transparent; }
     :focus-visible { outline:3px solid #ac7625; outline-offset:3px; }
     .wrap { width:min(1130px,calc(100% - 34px)); margin-inline:auto; }
-    .mast { padding:22px 0 29px; color:#fff; background:var(--dark); }
-    .home { color:var(--accent); text-decoration:none; font-size:.8rem; font-weight:750; letter-spacing:.075em; }
+    .mast { padding:17px 0; color:#fff; background:var(--dark); }
     .hero,.header,.actions,.period-nav,.line,.tabs { display:flex; gap:9px; align-items:center; flex-wrap:wrap; }
-    .hero { justify-content:space-between; align-items:flex-end; margin-top:14px; }
-    h1 { font-size:clamp(2rem,5vw,3.55rem); line-height:1.04; letter-spacing:-.043em; }
+    .hero { justify-content:space-between; }
+    h1 { font-size:clamp(1.75rem,5vw,2.7rem); line-height:1.12; letter-spacing:-.035em; }
     h2 { font-size:1.16rem; }
     h3 { font-size:1rem; }
-    .intro { color:#e7f2e8; margin-top:9px; }
     .btn { display:inline-flex; min-height:44px; align-items:center; justify-content:center;
       background:var(--green); color:#fff; padding:7px 12px; border:1px solid transparent;
       border-radius:9px; font-weight:700; cursor:pointer; text-decoration:none; }
@@ -40,6 +38,23 @@
     main { padding-block:15px 28px; }
     .panel,.demo,.metric { background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:13px; }
     .demo { margin-bottom:12px; background:#fff6e3; border-color:#ebd8ad; }
+    .tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:12px; }
+    .ranges { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:12px; }
+    .tabs .btn[aria-pressed=true],.ranges .btn[aria-pressed=true] { color:#fff; background:var(--dark); border-color:var(--dark); }
+    .expense-summary { padding:clamp(14px,4vw,25px); background:var(--pale); border-color:#c5d9c9; margin-bottom:12px; }
+    .expense-total { font-size:clamp(2rem,8vw,3.5rem); line-height:1.1; font-weight:800; letter-spacing:-.04em; overflow-wrap:anywhere; margin-block:4px; }
+    .expense-groups { list-style:none; margin:4px 0 0; padding:0; }
+    .expense-groups > li { border-top:1px solid var(--line); }
+    .expense-groups > li:first-child { border-top:0; }
+    .expense-groups summary { cursor:pointer; padding:9px 2px; min-height:44px; overflow-wrap:anywhere; }
+    .expense-groups summary .line { display:inline-flex; vertical-align:middle; width:calc(100% - 1.45rem); }
+    .expense-groups .stack { padding-left:1rem; margin-bottom:8px; }
+    .expense-groups .stack .btn { min-height:44px; }
+    .disclosure > summary { cursor:pointer; font-weight:750; min-height:44px; padding-block:8px; }
+    .loan-balances { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .loan-list + .loan-list { margin-top:12px; }
+    .loan-list .stack { margin-top:6px; }
+    .loan-note { overflow-wrap:anywhere; }
     .muted { color:var(--muted); font-size:.88rem; }
     .header { justify-content:space-between; }
     .period-nav { gap:6px; }
@@ -51,7 +66,6 @@
     .metric.remaining { background:var(--pale); border-color:#c5d9c9; }
     .warn { color:var(--warn); }
     .bad { color:var(--bad); }
-    .layout { display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); gap:12px; align-items:start; }
     .log { margin-top:12px; }
     .stack { list-style:none; margin:0; padding:0; }
     .stack li { border-top:1px solid var(--line); padding-block:8px; overflow-wrap:anywhere; }
@@ -84,57 +98,104 @@
       border-radius:8px; padding:7px 9px; background:#fff; }
     .error { color:var(--bad); margin-block:7px; font-size:.9rem; }
     .error:empty { margin:0; }
-    @media(max-width:740px) { .wrap { width:calc(100% - 22px); } .layout { grid-template-columns:minmax(0,1fr); } .summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:740px) { .wrap { width:calc(100% - 22px); } .summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media(max-width:440px) { .tabs { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media(max-width:400px) { .fields { grid-template-columns:minmax(0,1fr); } .period-nav .btn { padding-inline:8px; } }
   </style>
 </head>
 <body>
   <header class="mast">
     <div class="wrap">
-      <a class="home" href="../">← GYUSZI APP CENTER</a>
       <div class="hero">
-        <div><h1>Családi Kassza</h1><p class="intro">Kiadások, megmaradt keret és családi célok.</p></div>
-        <button class="btn light" type="button" id="workspace">Saját kassza</button>
+        <h1>Családi Kassza</h1>
+        <button class="btn light" type="button" id="add-expense">Új kiadás</button>
       </div>
     </div>
   </header>
   <main class="wrap">
     <p class="status" id="status" role="status"></p>
-    <aside class="demo" id="demo"><strong>Minta kassza.</strong> A kiadások és összegek kitaláltak. A mintát szabadon átírhatod.</aside>
-    <section class="panel period" aria-labelledby="period-title">
-      <div class="header">
-        <div><h2 id="period-title">Keret és időszak</h2><p class="period-date" id="period-date"></p><p class="muted" id="period-mode"></p></div>
-        <button class="btn soft" type="button" id="settings">Keret beállítása</button>
+    <aside class="demo header" id="demo" hidden>
+      <p><strong>Mintakassza</strong> · Próbaadatok</p>
+      <button class="btn quiet" id="leave-sample" type="button">Vissza a saját kasszához</button>
+    </aside>
+    <nav class="tabs" aria-label="Kassza nézetei">
+      <button class="btn quiet" type="button" data-view="expenses" aria-controls="view-expenses" aria-pressed="true">Kiadások</button>
+      <button class="btn quiet" type="button" data-view="period" aria-controls="view-period" aria-pressed="false">Keret</button>
+      <button class="btn quiet" type="button" data-view="loans" aria-controls="view-loans" aria-pressed="false">Kölcsönök</button>
+      <button class="btn quiet" type="button" data-view="goals" aria-controls="view-goals" aria-pressed="false">Célok</button>
+    </nav>
+    <div id="view-expenses">
+      <div class="ranges" role="group" aria-label="Kiadások időtartama">
+        <button class="btn quiet" type="button" data-range="day" aria-pressed="true">Ma</button>
+        <button class="btn quiet" type="button" data-range="week" aria-pressed="false">Hét</button>
+        <button class="btn quiet" type="button" data-range="month" aria-pressed="false">Hónap</button>
       </div>
-      <div class="period-nav small-margin">
-        <button class="btn quiet" type="button" id="prev">← Előző</button>
-        <button class="btn quiet" type="button" id="current">Mostani</button>
-        <button class="btn quiet" type="button" id="next">Következő →</button>
-      </div>
-    </section>
-    <dl class="summary" aria-label="Az időszak egyenlege">
-      <div class="metric"><dt>Időszaki keret</dt><dd id="budget"></dd></div>
-      <div class="metric"><dt>Kiadások</dt><dd id="spent"></dd></div>
-      <div class="metric"><dt>Nettó félretett pénz</dt><dd id="saved"></dd></div>
-      <div class="metric remaining"><dt>Megmaradt keret</dt><dd id="remaining"></dd></div>
-    </dl>
-    <div class="layout">
-      <section class="panel" aria-labelledby="categories-title">
-        <div class="header"><h2 id="categories-title">Kiadások kategóriánként</h2></div>
-        <p class="muted small-margin" id="category-caption"></p>
-        <ul class="stack" id="categories"></ul>
+      <section class="panel expense-summary" aria-labelledby="expense-range-title">
+        <h2 id="expense-range-title">Ma összesen elköltve</h2>
+        <p class="expense-total" id="expense-range-total" aria-live="polite"></p>
+        <p class="muted" id="expense-range-date"></p>
       </section>
-      <section class="panel" aria-labelledby="goals-title">
-        <div class="header"><h2 id="goals-title">Családi célok</h2><button class="btn soft" type="button" id="add-goal">Új cél</button></div>
-        <div id="goals"></div>
+      <section class="panel" aria-labelledby="expense-categories-title">
+        <h2 id="expense-categories-title">Kiadások kategóriánként</h2>
+        <ul class="expense-groups" id="expense-groups"></ul>
       </section>
     </div>
-    <section class="panel log" aria-labelledby="log-title">
-      <div class="header"><h2 id="log-title">Kasszanapló</h2><button class="btn" type="button" id="add-expense">Új kiadás</button></div>
-      <label class="field small-margin" for="filter">Szűrés<select id="filter"></select></label>
-      <ul class="stack small-margin" id="log"></ul>
+    <div id="view-period" hidden>
+      <section class="panel period" aria-labelledby="period-title">
+        <div class="header">
+          <div><h2 id="period-title">Keret és időszak</h2><p class="period-date" id="period-date"></p><p class="muted" id="period-mode"></p></div>
+          <button class="btn soft" type="button" id="settings">Keret beállítása</button>
+        </div>
+        <div class="period-nav small-margin">
+          <button class="btn quiet" type="button" id="prev">← Előző</button>
+          <button class="btn quiet" type="button" id="current">Mostani</button>
+          <button class="btn quiet" type="button" id="next">Következő →</button>
+        </div>
+      </section>
+      <dl class="summary" aria-label="Az időszak egyenlege">
+        <div class="metric"><dt>Időszaki keret</dt><dd id="budget"></dd></div>
+        <div class="metric"><dt>Kiadások</dt><dd id="spent"></dd></div>
+        <div class="metric"><dt>Nettó félretett pénz</dt><dd id="saved"></dd></div>
+        <div class="metric remaining"><dt>Megmaradt keret</dt><dd id="remaining"></dd></div>
+      </dl>
+      <details class="panel disclosure">
+        <summary>Időszaki kiadások kategóriánként</summary>
+        <p class="muted small-margin" id="category-caption"></p>
+        <ul class="stack" id="categories"></ul>
+      </details>
+      <details class="panel log disclosure">
+        <summary>Kasszanapló</summary>
+        <label class="field small-margin" for="filter">Szűrés<select id="filter"></select></label>
+        <ul class="stack small-margin" id="log"></ul>
+      </details>
+    </div>
+    <div id="view-loans" hidden>
+      <div class="header">
+        <h2>Kölcsönök</h2>
+        <button class="btn" type="button" id="add-loan">Új kölcsön</button>
+      </div>
+      <dl class="summary loan-balances" aria-label="Még fennálló tartozások">
+        <div class="metric remaining"><dt>Nekem tartoznak</dt><dd id="outstanding-given"></dd></div>
+        <div class="metric"><dt>Én tartozom</dt><dd id="outstanding-received"></dd></div>
+      </dl>
+      <section class="panel loan-list" aria-labelledby="given-title">
+        <h3 id="given-title">Kölcsönadtam</h3>
+        <ul class="stack" id="loans-given"></ul>
+      </section>
+      <section class="panel loan-list" aria-labelledby="received-title">
+        <h3 id="received-title">Kölcsönkaptam</h3>
+        <ul class="stack" id="loans-received"></ul>
+      </section>
+      <details class="panel log disclosure" id="settled-loans" hidden>
+        <summary>Rendezett kölcsönök</summary>
+        <ul class="stack" id="loans-settled"></ul>
+      </details>
+    </div>
+    <section class="panel" id="view-goals" aria-labelledby="goals-title" hidden>
+      <div class="header"><h2 id="goals-title">Családi célok</h2><button class="btn soft" type="button" id="add-goal">Új cél</button></div>
+      <div id="goals"></div>
     </section>
-    <p class="muted bottom">A saját kassza adatait ez a böngésző tárolja.</p>
+    <button class="btn quiet bottom" type="button" id="workspace">Mintakassza megnyitása</button>
   </main>
   <dialog id="settings-dialog" aria-labelledby="settings-title">
     <form id="settings-form">
@@ -190,12 +251,40 @@
       <div class="actions"><button class="btn" type="submit">Mentés</button><button class="btn danger" id="delete-move" type="button" hidden>Törlés</button></div>
     </form>
   </dialog>
+  <dialog id="loan-dialog" aria-labelledby="loan-title">
+    <form id="loan-form">
+      <div class="header"><h2 id="loan-title">Új kölcsön</h2><button class="btn quiet" type="button" data-close>Mégse</button></div>
+      <div class="fields">
+        <label class="field">Irány<select id="loan-type"><option value="given">Kölcsönadtam</option><option value="received">Kölcsönkaptam</option></select></label>
+        <label class="field">Kinek adtam / kitől kaptam?<input id="loan-person" maxlength="120" required></label>
+        <label class="field">Összeg (Ft)<input id="loan-amount" type="number" min="1" max="1000000000" step="1" required></label>
+        <label class="field">Kölcsön dátuma<input id="loan-date" type="date" required></label>
+        <label class="field">Visszafizetési határidő (opcionális)<input id="loan-due" type="date" max="9999-12-31"></label>
+        <label class="field wide">Megjegyzés<input id="loan-note" maxlength="250"></label>
+      </div>
+      <p class="error" id="loan-error" role="status"></p>
+      <div class="actions"><button class="btn" type="submit">Mentés</button><button class="btn danger" id="delete-loan" type="button" hidden>Törlés</button></div>
+    </form>
+  </dialog>
+  <dialog id="repayment-dialog" aria-labelledby="repayment-title">
+    <form id="repayment-form">
+      <div class="header"><h2 id="repayment-title">Törlesztés rögzítése</h2><button class="btn quiet" type="button" data-close>Mégse</button></div>
+      <p class="muted small-margin" id="repayment-loan"></p>
+      <div class="fields">
+        <label class="field">Törlesztett összeg (Ft)<input id="repayment-amount" type="number" min="1" max="1000000000" step="1" required></label>
+        <label class="field">Dátum<input id="repayment-date" type="date" required></label>
+      </div>
+      <p class="error" id="repayment-error" role="status"></p>
+      <div class="actions"><button class="btn" type="submit">Mentés</button><button class="btn danger" id="delete-repayment" type="button" hidden>Törlés</button></div>
+    </form>
+  </dialog>
   <script>
   'use strict';
   const key='gyuszi-app-center.kassza.v1';
   const categoryNames=new Map([
-    ['food','Élelmiszer'],['bills','Rezsi'],['car','Autó'],['school','Iskola'],
-    ['home','Otthon'],['health','Egészség'],['leisure','Kikapcsolódás'],['other','Egyéb'],
+    ['food','Konyha, élelmiszer'],['housing','Lakhatás, albérlet'],['bills','Rezsi'],
+    ['car','Autó'],['home','Háztartás'],['health','Egészség'],['school','Iskola, gyerekek'],
+    ['leisure','Kikapcsolódás'],['other','Egyéb'],
   ]);
   const formatter=new Intl.NumberFormat('hu-HU',{style:'currency',currency:'HUF',maximumFractionDigits:0});
   const dateFormatter=new Intl.DateTimeFormat('hu-HU',{dateStyle:'long',timeZone:'UTC'});
@@ -205,16 +294,22 @@
   const pad=(value)=>String(value).padStart(2,'0');
   const sum=(values)=>values.reduce((total,value)=>total+value,0);
   const newId=()=>globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random().toString(36).slice(2);
-  const blank=()=>({version:1,settings:{budget:null,mode:'month',payday:10,caps:{}},expenses:[],goals:[],moves:[]});
+  const blank=()=>({version:1,settings:{budget:null,mode:'month',payday:10,caps:{}},expenses:[],goals:[],moves:[],loans:[]});
   let savedText=null;
   let own=load();
   let sample=example();
-  let showingSample=!savedText;
+  let showingSample=false;
+  let view='expenses';
+  let selectedRange='day';
+  let renderedDate='';
   let offset=0;
   let expenseDraft=null;
   let goalDraft=null;
   let moveDraft=null;
   let moveGoalId='';
+  let loanDraft=null;
+  let repaymentDraft=null;
+  let repaymentLoanId='';
   const model=()=>showingSample?sample:own;
 
   function today(now=new Date()) {
@@ -245,6 +340,31 @@
     return {start,end,last:shift(end,-1)};
   }
 
+  function expenseRange(kind,date) {
+    let start=date;
+    if(kind==='week'){
+      const weekday=new Date(date+'T12:00:00Z').getUTCDay();
+      start=shift(date,-((weekday+6)%7));
+    }
+    if(kind==='month')start=cycleDate(monthIndex(date),1);
+    return {start,end:shift(date,1)};
+  }
+
+  function expenseSummary(expenses,range) {
+    const groups=new Map();
+    let total=0;
+    for(const entry of expenses){
+      if(!inPeriod(entry,range))continue;
+      const key=categoryNames.has(entry.category)?entry.category:'other';
+      if(!groups.has(key))groups.set(key,{key,name:categoryNames.get(key),total:0,items:[]});
+      const group=groups.get(key);
+      group.total+=entry.amount;
+      group.items.push(entry);
+      total+=entry.amount;
+    }
+    return {total,groups:[...groups.values()].sort((a,b)=>b.total-a.total||a.name.localeCompare(b.name,'hu'))};
+  }
+
   function example() {
     const base=blank();
     const now=today();
@@ -252,9 +372,10 @@
     const recent=(days)=>shift(now,-days)<first?first:shift(now,-days);
     base.settings={budget:520000,mode:'month',payday:10,caps:{food:115000,bills:95000,car:68000,school:38000,leisure:32000}};
     base.expenses=[
-      ['Heti nagybevásárlás','food',37750,recent(1)],['Pékáru és zöldség','food',8850,recent(2)],
+      ['Heti nagybevásárlás','food',37750,now],['Pékáru és zöldség','food',8850,now],
       ['Kamrafeltöltés','food',53400,recent(4)],['Villany és víz','bills',39000,recent(3)],
-      ['Otthoni internet','bills',8290,recent(4)],['Tankolás','car',23600,recent(4)],
+      ['Otthoni internet','bills',8290,recent(4)],['Tankolás','car',23600,now],
+      ['Albérlet','housing',135000,first],
       ['Iskolai ebéd','school',19500,recent(2)],['Patika','health',5650,recent(2)],
       ['Családi mozi','leisure',7800,recent(2)],['Tisztítószerek','home',6480,recent(4)],
       ['Autószerviz','car',36500,shift(first,-9)],['Bevásárlás','food',27100,shift(first,-11)],
@@ -268,6 +389,11 @@
       ['m-trip',82000,shift(first,-22)],['m-trip',32000,recent(3)],
       ['m-car',43000,shift(first,-30)],['m-car',15000,recent(1)],['m-car',-5000,recent(0)],
     ].map(([goalId,amount,date],index)=>({id:'m-move-'+index,goalId,amount,date,created:'m-'+pad(index)}));
+    base.loans=[
+      {id:'m-given',type:'given',person:'Barát (minta)',amount:30000,date:recent(3),due:shift(now,14),note:'',
+        repayments:[{id:'m-repayment',amount:10000,date:now}]},
+      {id:'m-received',type:'received',person:'Rokon (minta)',amount:45000,date:recent(2),due:'',note:'',repayments:[]},
+    ];
     return base;
   }
 
@@ -277,7 +403,7 @@
       const data=JSON.parse(raw??'null');
       if(data?.version===1&&data.settings&&Array.isArray(data.expenses)&&Array.isArray(data.goals)&&Array.isArray(data.moves)){
         savedText=raw;
-        return data;
+        return {...data,loans:Array.isArray(data.loans)?data.loans:[]};
       }
     }catch{}
     return blank();
@@ -368,7 +494,45 @@
     return node;
   }
 
-  function ageSort(a,b) { return b.date.localeCompare(a.date)||b.created.localeCompare(a.created); }
+  function ageSort(a,b) { return b.date.localeCompare(a.date)||(b.created??'').localeCompare(a.created??''); }
+
+  function expensesView(data,date) {
+    const range=expenseRange(selectedRange,date);
+    const {total,groups}=expenseSummary(data.expenses,range);
+    const list=byId('expense-groups');
+    const openGroups=new Set([...list.querySelectorAll('details[open]')].map((group)=>group.dataset.category));
+    const titles={day:'Ma összesen elköltve',week:'Ezen a héten összesen',month:'Ebben a hónapban összesen'};
+    byId('expense-range-title').textContent=titles[selectedRange];
+    byId('expense-range-total').textContent=money(total);
+    byId('expense-range-date').textContent=selectedRange==='day'?displayDate(date):displayDate(range.start)+' – '+displayDate(date);
+    const rows=groups.map((group)=>{
+      const item=el('li');
+      const details=el('details');
+      details.dataset.category=group.key;
+      details.open=openGroups.has(group.key);
+      const summary=el('summary');
+      const title=el('span','','line');
+      const label=el('strong',group.name);
+      label.append(el('span',' · '+group.items.length+' tétel','muted'));
+      title.append(label,el('span',money(group.total),'amount'));
+      summary.append(title);
+      const entries=el('ul','','stack');
+      for(const expense of group.items.sort(ageSort)){
+        const entry=el('li');
+        entry.append(row(expense.name,money(expense.amount)));
+        if(selectedRange!=='day')entry.append(el('p',displayDate(expense.date),'muted'));
+        const actions=el('div','','actions list-actions');
+        actions.append(button('Szerkesztés',()=>openExpense(expense),'quiet','Kiadás szerkesztése: '+expense.name));
+        entry.append(actions);
+        entries.append(entry);
+      }
+      details.append(summary,entries);
+      item.append(details);
+      return item;
+    });
+    const empty=selectedRange==='day'?'Ma még nincs rögzített kiadás.':'Ebben az időszakban még nincs rögzített kiadás.';
+    list.replaceChildren(...(rows.length?rows:[el('li',empty,'empty')]));
+  }
 
   function categoryView(tally) {
     const rows=[];
@@ -415,6 +579,58 @@
     byId('goals').replaceChildren(...(nodes.length?nodes:[el('p','Adj meg egy célt, majd rögzítsd a rá félretett pénzt.','empty')]));
   }
 
+  function repaid(loan) {
+    return sum(loan.repayments.map(({amount})=>amount));
+  }
+
+  function loanBalance(loan) {
+    return loan.amount-repaid(loan);
+  }
+
+  function loanRow(loan,date) {
+    const item=el('li');
+    const balance=loanBalance(loan);
+    const direction=loan.type==='given'?'Kölcsönadtam':'Kölcsönkaptam';
+    item.append(row(loan.person,balance>0?money(balance)+' hátra':'Rendezve'));
+    item.append(el('p',direction+' · '+money(loan.amount)+' · '+displayDate(loan.date),'muted'));
+    if(loan.due){
+      const late=loan.due<date&&balance>0;
+      item.append(el('p',(late?'Lejárt határidő: ':'Határidő: ')+displayDate(loan.due),late?'bad':'muted'));
+    }
+    if(loan.note)item.append(el('p',loan.note,'muted loan-note'));
+    const actions=el('div','','actions list-actions');
+    if(balance>0)actions.append(button(loan.type==='given'?'Visszakaptam':'Visszafizettem',()=>openRepayment(loan)));
+    actions.append(button('Adatlap',()=>openLoan(loan),'quiet','Kölcsön adatlapja: '+loan.person));
+    item.append(actions);
+    if(loan.repayments.length){
+      const history=el('details','','small-margin');
+      const summary=el('summary','Törlesztések · '+money(repaid(loan)));
+      const payments=el('ul','','stack');
+      for(const repayment of [...loan.repayments].sort(ageSort)){
+        const entry=el('li');
+        entry.append(row(displayDate(repayment.date),money(repayment.amount)),
+          button('Szerkesztés',()=>openRepayment(loan,repayment),'quiet','Törlesztés szerkesztése: '+displayDate(repayment.date)));
+        payments.append(entry);
+      }
+      history.append(summary,payments);
+      item.append(history);
+    }
+    return item;
+  }
+
+  function loansView(loans,date) {
+    const ordered=[...loans].sort((a,b)=>(a.due||'9999-12-31').localeCompare(b.due||'9999-12-31')||ageSort(a,b));
+    for(const direction of ['given','received']){
+      const active=ordered.filter((loan)=>loan.type===direction&&loanBalance(loan)>0);
+      byId('outstanding-'+direction).textContent=money(sum(active.map(loanBalance)));
+      byId('loans-'+direction).replaceChildren(...(active.length?active.map((loan)=>loanRow(loan,date))
+        :[el('li',direction==='given'?'Nincs kintlévő kölcsön.':'Nincs fennálló kölcsöntartozás.','empty')]));
+    }
+    const settled=ordered.filter((loan)=>loanBalance(loan)===0);
+    byId('settled-loans').hidden=!settled.length;
+    byId('loans-settled').replaceChildren(...settled.map((loan)=>loanRow(loan,date)));
+  }
+
   function logView(tally) {
     const filter=byId('filter').value;
     const expenses=filter==='moves'?[]:tally.expenses.filter(({category})=>!filter||category===filter)
@@ -438,13 +654,10 @@
     byId('log').replaceChildren(...(rows.length?rows:[el('li','Ebben az időszakban nincs ilyen tétel.','empty')]));
   }
 
-  function render() {
-    const data=model();
+  function periodView(data,date) {
     const settings=data.settings;
-    const period=periodOf(settings,today(),offset);
+    const period=periodOf(settings,date,offset);
     const tally=totals(data,period);
-    byId('demo').hidden=!showingSample;
-    byId('workspace').textContent=showingSample?'Saját kassza':'Minta kassza megnyitása';
     byId('period-date').textContent=displayDate(period.start)+' – '+displayDate(period.last);
     byId('period-mode').textContent=settings.mode==='pay'?'Fizetéstől fizetésig · Fordulónap: '+settings.payday+'.':'Naptári hónap';
     byId('current').disabled=offset===0;
@@ -456,8 +669,26 @@
     byId('remaining').classList.toggle('bad',tally.remaining!==null&&tally.remaining<0);
     byId('remaining').title='Időszaki keret a kiadások és a nettó félretett pénz levonása után.';
     categoryView(tally);
-    goalView();
     logView(tally);
+  }
+
+  function render() {
+    const data=model();
+    renderedDate=today();
+    byId('demo').hidden=!showingSample;
+    byId('workspace').hidden=showingSample;
+    for(const tab of document.querySelectorAll('.tabs [data-view]')){
+      const selected=tab.dataset.view===view;
+      tab.setAttribute('aria-pressed',String(selected));
+      byId(tab.getAttribute('aria-controls')).hidden=!selected;
+    }
+    for(const option of document.querySelectorAll('.ranges [data-range]')){
+      option.setAttribute('aria-pressed',String(option.dataset.range===selectedRange));
+    }
+    if(view==='expenses')expensesView(data,renderedDate);
+    if(view==='period')periodView(data,renderedDate);
+    if(view==='loans')loansView(data.loans,renderedDate);
+    if(view==='goals')goalView();
   }
   const fieldValue=(id)=>byId(id).value.trim();
   const numeric=(id)=>byId(id).valueAsNumber;
@@ -479,7 +710,7 @@
   }
 
   function defaultDate() {
-    return offset===0?today():periodOf(model().settings,today(),offset).last;
+    return view!=='period'||offset===0?today():periodOf(model().settings,today(),offset).last;
   }
 
   function runDialog(kind,action) {
@@ -549,8 +780,9 @@
     byId('expense-value').value=item?.amount??'';
     byId('expense-date').value=item?.date??defaultDate();
     byId('expense-date').max=today();
-    const filter=fieldValue('filter');
-    byId('expense-category').value=item?.category??(categoryNames.has(filter)?filter:'food');
+    const filter=view==='period'?fieldValue('filter'):'';
+    const defaultCategory=categoryNames.has(filter)?filter:'food';
+    byId('expense-category').value=item?(categoryNames.has(item.category)?item.category:'other'):defaultCategory;
     byId('delete-expense').hidden=!item;
     errorFor('expense','');
     byId('expense-dialog').showModal();
@@ -569,7 +801,7 @@
       commit((data)=>{
         if(expenseDraft)data.expenses=data.expenses.map((entry)=>entry.id===item.id?item:entry);
         else data.expenses.push(item);
-      },'Kiadás mentve.');
+      },date===today()?'Kiadás mentve.':'Kiadás mentve erre a napra: '+displayDate(date));
       byId('expense-dialog').close();
     });
   }
@@ -654,18 +886,121 @@
     });
   }
 
+  function openLoan(loan=null) {
+    loanDraft=loan;
+    byId('loan-title').textContent=loan?'Kölcsön adatlapja':'Új kölcsön';
+    byId('loan-type').value=loan?.type??'given';
+    byId('loan-type').disabled=Boolean(loan?.repayments.length);
+    byId('loan-person').value=loan?.person??'';
+    byId('loan-amount').value=loan?.amount??'';
+    byId('loan-date').value=loan?.date??today();
+    byId('loan-date').max=today();
+    byId('loan-due').value=loan?.due??'';
+    byId('loan-note').value=loan?.note??'';
+    byId('delete-loan').hidden=!loan;
+    errorFor('loan','');
+    byId('loan-dialog').showModal();
+  }
+
+  function saveLoan(event) {
+    event.preventDefault();
+    runDialog('loan',()=>{
+      const type=fieldValue('loan-type');
+      const person=fieldValue('loan-person');
+      const amount=numeric('loan-amount');
+      const date=fieldValue('loan-date');
+      const due=fieldValue('loan-due');
+      const note=fieldValue('loan-note');
+      if(!['given','received'].includes(type)||!person||!amountValid(amount)||!recordedDate(date))
+        throw new Error('Add meg a kölcsön irányát, a nevet, az összeget és a dátumot.');
+      if(due&&(!dateValid(due)||due<date))throw new Error('A határidő a kölcsön napja vagy későbbi dátum lehet.');
+      const repayments=loanDraft?.repayments??[];
+      if(repayments.some((payment)=>payment.date<date))
+        throw new Error('A kölcsön dátuma nem lehet a már rögzített törlesztés után.');
+      const loan={id:loanDraft?.id??newId(),type,person,amount,date,due,note,repayments};
+      if(loanBalance(loan)<0)throw new Error('Az összeg kisebb a már törlesztett összegnél.');
+      commit((data)=>{
+        if(loanDraft)data.loans=data.loans.map((item)=>item.id===loan.id?loan:item);
+        else data.loans.push(loan);
+      },'Kölcsön mentve.');
+      byId('loan-dialog').close();
+    });
+  }
+
+  function deleteLoan() {
+    if(!loanDraft||!window.confirm('Törlöd a kölcsönt a hozzá tartozó törlesztésekkel együtt?'))return;
+    runDialog('loan',()=>{
+      commit((data)=>{data.loans=data.loans.filter(({id})=>id!==loanDraft.id);},'Kölcsön törölve.');
+      byId('loan-dialog').close();
+    });
+  }
+
+  function openRepayment(loan,payment=null) {
+    repaymentLoanId=loan.id;
+    repaymentDraft=payment;
+    const available=loanBalance(loan)+(payment?.amount??0);
+    byId('repayment-title').textContent=payment?'Törlesztés szerkesztése':'Törlesztés rögzítése';
+    byId('repayment-loan').textContent=loan.person+' · Legfeljebb '+money(available);
+    byId('repayment-amount').value=payment?.amount??'';
+    byId('repayment-amount').max=available;
+    byId('repayment-date').value=payment?.date??today();
+    byId('repayment-date').min=loan.date;
+    byId('repayment-date').max=today();
+    byId('delete-repayment').hidden=!payment;
+    errorFor('repayment','');
+    byId('repayment-dialog').showModal();
+  }
+
+  function saveRepayment(event) {
+    event.preventDefault();
+    runDialog('repayment',()=>{
+      const amount=numeric('repayment-amount');
+      const date=fieldValue('repayment-date');
+      const payment={id:repaymentDraft?.id??newId(),amount,date};
+      commit((data)=>{
+        const loan=data.loans.find(({id})=>id===repaymentLoanId);
+        if(!loan||!amountValid(amount)||!recordedDate(date)||date<loan.date)
+          throw new Error('Adj meg pozitív összeget és a kölcsön napjára vagy későbbre eső dátumot.');
+        loan.repayments=repaymentDraft?loan.repayments.map((item)=>item.id===payment.id?payment:item):[...loan.repayments,payment];
+        if(loanBalance(loan)<0)throw new Error('A törlesztett összeg nem lehet több a kölcsön összegénél.');
+      },'Törlesztés mentve.');
+      byId('repayment-dialog').close();
+    });
+  }
+
+  function deleteRepayment() {
+    if(!repaymentDraft||!window.confirm('Törlöd ezt a törlesztést?'))return;
+    runDialog('repayment',()=>{
+      commit((data)=>{
+        const loan=data.loans.find(({id})=>id===repaymentLoanId);
+        if(loan)loan.repayments=loan.repayments.filter(({id})=>id!==repaymentDraft.id);
+      },'Törlesztés törölve.');
+      byId('repayment-dialog').close();
+    });
+  }
+
   function setOffset(distance) {
     offset=Math.min(0,distance);
     render();
   }
 
-  byId('workspace').addEventListener('click',()=>{
-    showingSample=!showingSample;
+  function switchWorkspace(sampleMode) {
+    showingSample=sampleMode;
+    view='expenses';
+    selectedRange='day';
     offset=0;
     byId('status').textContent='';
     byId('filter').value='';
     render();
-  });
+  }
+  byId('workspace').addEventListener('click',()=>switchWorkspace(true));
+  byId('leave-sample').addEventListener('click',()=>switchWorkspace(false));
+  for(const tab of document.querySelectorAll('.tabs [data-view]')){
+    tab.addEventListener('click',()=>{view=tab.dataset.view;render();});
+  }
+  for(const option of document.querySelectorAll('.ranges [data-range]')){
+    option.addEventListener('click',()=>{selectedRange=option.dataset.range;render();});
+  }
   byId('settings').addEventListener('click',openSettings);
   byId('period-input').addEventListener('change',updatePayday);
   byId('settings-form').addEventListener('submit',saveSettings);
@@ -684,10 +1019,20 @@
   byId('delete-goal').addEventListener('click',()=>removeEntry('goal',goalDraft));
   byId('move-form').addEventListener('submit',saveMove);
   byId('delete-move').addEventListener('click',()=>removeEntry('move',moveDraft));
+  byId('add-loan').addEventListener('click',()=>openLoan());
+  byId('loan-form').addEventListener('submit',saveLoan);
+  byId('delete-loan').addEventListener('click',deleteLoan);
+  byId('repayment-form').addEventListener('submit',saveRepayment);
+  byId('delete-repayment').addEventListener('click',deleteRepayment);
   for(const dialog of document.querySelectorAll('dialog')){
     dialog.querySelector('[data-close]').addEventListener('click',()=>dialog.close());
   }
   render();
+  function refreshDate() {
+    if(!document.hidden&&renderedDate!==today())render();
+  }
+  document.addEventListener('visibilitychange',refreshDate);
+  setInterval(refreshDate,60000);
   </script>
 <script src="../center-actions.js" data-center-app="budget" data-center-return="#magan" defer></script>
 </body>
