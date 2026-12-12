@@ -6,13 +6,14 @@
   const app = script.dataset.centerApp;
   const insideFrame = window.top !== window;
   const settings = {
+    center:{forms:['calform','taskform'],keys:['gyuszi-center-calendar-v1','gyuszi-center-tasks-v1']},
     news:{},
     safety:{forms:['familyplanform'],keys:['gyuszi-family-emergency-plan-v1']},
     business:{forms:['manual'],keys:['gyuszi-uzleti-figyelo-mentett-v1']},
     work:{forms:['job-form','customer-form','entry-form'],keys:['gyuszi-ugyvitel-v1']},
     quote:{forms:['quote-form'],keys:['gyuszi-ajanlat-es-munkalap-v1']},
     ideas:{forms:['edit-form'],keys:['gyuszi-uzleti-otlettar-v1']},
-    marketing:{forms:['campaign-form','post-form'],keys:['gyuszi-ugyvitel-marketing-v1']},
+    marketing:{forms:['campaign-form','post-form','creative-form'],keys:['gyuszi-ugyvitel-marketing-v1']},
     jobs:{},
     reminders:{forms:['edit-form','snooze-form','payday-form'],keys:['gyuszi-app-center.emlekezteto.v1']},
     documents:{forms:['edit-form','person-form']},
@@ -26,12 +27,16 @@
     fitness:{forms:['plan-form','log-form'],keys:['gyuszi-app-center.edzesterv.v1']},
     aid:{},
     kit:{forms:['family-form'],keys:['gyuszi-veszkeszlet-csaladi-terv-v1']},
-    info:{}
+    info:{},
+    fishing:{forms:['entry-form','gear-form'],keys:['gyuszi-horgasznaplo-v1']},
+    garden:{forms:['form'],keys:['gyuszi-app-center.kert.v1']},
+    kitchen:{forms:['inventory-form','shared-form','shopping-form','sms-settings-form','meal-form'],keys:['gyuszi-app-center.konyha.v1','gyuszi-app-center.konyha.kozos-lista','gyuszi-app-center.konyha.sms-cimzettek']},
+    grandma:{forms:['contact-form','settings-form'],keys:['gyuszi-app-center.nagymama.v1']}
   }[app];
   if (!settings || window.gyusziCenterActions) return;
 
   const viewKey = 'gyuszi-center-open-view-' + app;
-  const dirty = new Set();
+  const dirty = new Map();
   const saving = new WeakMap();
   const byId = id => document.getElementById(id);
   const roots = () => [...document.querySelectorAll('iframe')].flatMap(frame => {
@@ -65,21 +70,22 @@
     });
   }
   const successful = /elmentve|mentve|mentés sikerült|mentés kész|hozzáadva|rögzítve|frissítve/i;
-  const unsuccessful = /nem sikerült|nem menthető|mentési hiba|nem menthető|sikertelen|megtelt/i;
+  const unsuccessful = /nem sikerült|nem menthető|nem engedte|nem igazolható|mentési hiba|sikertelen|megtelt/i;
   function trackSubmit(form) {
     if (!dirty.has(form) || saving.has(form)) return;
+    const revision = dirty.get(form);
     const snapshot = localSnapshot();
     const activeDialog = form.closest('dialog[open]');
-    const statuses = [...document.querySelectorAll('[role=status], .status, .result')];
+    const statuses = [...document.querySelectorAll('[role=status], .status, .result')]
+      .filter(node => !node.closest('#center-page-actions, #center-exit-dialog'));
     const originalStatuses = new Map(statuses.map(node => [node,node.textContent]));
     const commit = waitFor(() => {
-      if (!form.isConnected || (activeDialog && !activeDialog.open)) return true;
       if (snapshot.some((value,i) => localStorage.getItem(settings.keys[i]) !== value)) return true;
       const changed = statuses.filter(node => originalStatuses.get(node) !== node.textContent).map(node => node.textContent);
       if (changed.some(text => successful.test(text) && !unsuccessful.test(text))) return true;
-      return false;
+      return !snapshot.length && Boolean(activeDialog && !activeDialog.open);
     }).then(ok => {
-      if (ok) dirty.delete(form);
+      if (ok && dirty.get(form) === revision) dirty.delete(form);
       saving.delete(form);
       return ok;
     });
@@ -90,7 +96,7 @@
   }
   function markEdited(event) {
     const form = event.target.closest?.('form');
-    if (watched(form)) dirty.add(form);
+    if (watched(form)) dirty.set(form, Symbol());
   }
   document.addEventListener('input', markEdited, true);
   document.addEventListener('change', markEdited, true);
@@ -100,10 +106,32 @@
   }, true);
   document.addEventListener('close', event => {
     if (!(event.target instanceof HTMLDialogElement)) return;
-    for (const form of event.target.querySelectorAll('form')) dirty.delete(form);
+    for (const form of event.target.querySelectorAll('form')) {
+      if (!saving.has(form)) dirty.delete(form);
+    }
+  }, true);
+  function canDiscard(dialog) {
+    if (!dialog || (app === 'family' && dialog.id === 'editor')) return true;
+    const forms = [...dialog.querySelectorAll('form')];
+    if (forms.some(form => saving.has(form))) return false;
+    return !forms.some(form => dirty.has(form)) || confirm('Eldobod az űrlap még nem mentett módosításait?');
+  }
+  document.addEventListener('cancel', event => {
+    if (!canDiscard(event.target)) event.preventDefault();
+  }, true);
+  document.addEventListener('click', event => {
+    const button = event.target.closest?.('button');
+    const dialog = button?.closest('dialog[open]');
+    if (!dialog) return;
+    const closes = button.matches('[data-close], [id$="-cancel"], [id^="cancel-"], #cancel') ||
+      (button.type === 'submit' && (button.getAttribute('formmethod') || button.form?.method) === 'dialog');
+    if (closes && !canDiscard(dialog)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
   }, true);
   function pending() {
-    for (const form of dirty) if (!form.isConnected) dirty.delete(form);
+    for (const form of dirty.keys()) if (!form.isConnected) dirty.delete(form);
     return dirty.size > 0 || roots().some(({actions}) => actions.pending());
   }
   function restoreView() {
@@ -118,17 +146,23 @@
     } catch {}
   }
   async function save() {
+    let updated = false;
     for (const {frame,actions} of roots()) {
-      if (visible(frame)) await actions.save();
+      if (visible(frame)) updated = await actions.save() || updated;
       else if (actions.pending()) throw new Error('Az alkalmazás másik fülén még van szerkesztés. Nyisd meg azt a fület és mentsd el.');
     }
-    for (const form of [...dirty]) {
+    for (const form of [...dirty.keys()]) {
       if (!form.isConnected) { dirty.delete(form); continue; }
+      if (saving.has(form)) {
+        if (await saving.get(form) && !dirty.has(form)) { updated = true; continue; }
+        throw new Error('Ellenőrizd az űrlap módosításait, majd mentsd el újra.');
+      }
       if (!visible(form) || !form.checkValidity()) {
         throw new Error('Van egy félbehagyott űrlap. Nyisd meg, töltsd ki a szükséges mezőket, és mentsd el.');
       }
-      if (!saving.has(form)) form.requestSubmit();
-      if (!await saving.get(form)) throw new Error('A szerkesztést az alkalmazás nem igazolta vissza. Ellenőrizd az űrlapot a kilépés előtt.');
+      form.requestSubmit();
+      if (!await saving.get(form) || dirty.has(form)) throw new Error('A szerkesztést az alkalmazás nem igazolta vissza. Ellenőrizd az űrlapot a kilépés előtt.');
+      updated = true;
     }
     if (settings.flush && visible(byId(settings.flush))) {
       const status = byId(settings.feedback);
@@ -136,10 +170,38 @@
       if (!await waitFor(() => successful.test(status.textContent) && !unsuccessful.test(status.textContent))) {
         throw new Error('A családfa mentése nem igazolható. Ellenőrizd a mentési állapotot.');
       }
+      updated = true;
     }
-    localStorage.setItem(viewKey, JSON.stringify({page:location.pathname, y:Math.max(0, Math.floor(scrollY))}));
+    try { localStorage.setItem(viewKey, JSON.stringify({page:location.pathname, y:Math.max(0, Math.floor(scrollY))})); } catch {}
+    return updated;
   }
   window.gyusziCenterActions = {pending,save};
+  if (!insideFrame) {
+    window.addEventListener('pageshow', () => { navigationAllowed = false; });
+    window.addEventListener('beforeunload', event => {
+      if (navigationAllowed || !pending()) return;
+      event.preventDefault();
+      event.returnValue = '';
+    });
+  }
+  if (app === 'center') {
+    const button = byId('action-save');
+    button.addEventListener('click', async event => {
+      if (!pending()) return;
+      event.stopImmediatePropagation();
+      button.disabled = true;
+      const status = byId('status');
+      try {
+        await save();
+        status.textContent = 'Mentve ebben a böngészőben.';
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    }, true);
+    return;
+  }
   restoreView();
   if (insideFrame) return;
 
@@ -150,10 +212,12 @@
     return node;
   }
   const css = element('style', [
-    '#center-page-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px max(12px,env(safe-area-inset-left));background:#263c35;color:#fff;font:600 16px/1.35 system-ui,sans-serif}',
+    '#center-page-actions{box-sizing:border-box;position:sticky;bottom:0;z-index:10;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0;padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#17140f;color:#f5d58b;border-top:1px solid #b38b40;font:700 16px/1.35 system-ui,sans-serif}',
     '#center-page-actions button,#center-exit-dialog button{font:inherit;min-height:44px;padding:7px 12px;border:1px solid #aebdb0;border-radius:8px;background:#fff;color:#203d31;cursor:pointer}',
+    '#center-page-actions button{flex:1;min-width:0;max-width:180px;min-height:48px;margin:0;padding:6px 4px;background:#282116;color:#f5d58b;border-color:#b38b40;font-size:clamp(14px,4vw,18px)}',
     '#center-page-actions button:focus-visible,#center-exit-dialog button:focus-visible{outline:3px solid #d79a48;outline-offset:2px}',
-    '#center-page-actions .center-status{margin:0;font-size:15px}',
+    '#center-page-actions .center-status{flex-basis:100%;margin:0;text-align:center;font-size:15px;color:inherit}',
+    '#center-page-actions .center-status:empty{position:absolute;width:1px;height:1px;overflow:hidden}',
     '#center-exit-dialog{box-sizing:border-box;width:min(94vw,490px);margin:auto;padding:18px;background:#fafff8;color:#203d31;border:1px solid #aebdb0;border-radius:14px;font:16px/1.45 system-ui,sans-serif}',
     '#center-exit-dialog::backdrop{background:#13231dc4}',
     '#center-exit-dialog h2{margin:0 0 8px;color:#203d31;font:700 1.25rem/1.3 system-ui,sans-serif}',
@@ -163,12 +227,13 @@
     '@media print{#center-page-actions,#center-exit-dialog{display:none!important}}'
   ].join('\n'));
   document.head.append(css);
-  const bar = element('div', '', {id:'center-page-actions',role:'navigation','aria-label':'Visszalépés és mentés'});
-  const leave = element('button', '← Vissza', {type:'button'});
+  const bar = element('div', '', {id:'center-page-actions',role:'navigation','aria-label':'Navigáció és mentés'});
+  const leave = element('button', 'Vissza', {type:'button'});
   const saveButton = element('button', 'Mentés', {type:'button'});
+  const homeButton = element('button', 'Főoldal', {type:'button'});
   const barStatus = element('p', '', {class:'center-status',role:'status'});
-  bar.append(leave, saveButton, barStatus);
-  document.body.prepend(bar);
+  bar.append(leave, saveButton, homeButton, barStatus);
+  document.body.append(bar);
   const dialog = element('dialog','',{id:'center-exit-dialog','aria-labelledby':'center-exit-title'});
   const title = element('h2','Kilépés az alkalmazásból',{id:'center-exit-title'});
   const prompt = element('p','Mented a módosításokat kilépés előtt?');
@@ -191,14 +256,21 @@
     navigationAllowed = true;
     location.assign(targetURL.href);
   }
+  function requestNavigation(url) {
+    targetURL = url;
+    if (pending()) ask(url);
+    else navigate();
+  }
   async function runSave(exit) {
     if (exit) dialog.close();
     saveButton.disabled = true;
     leave.disabled = true;
+    homeButton.disabled = true;
     barStatus.textContent = 'Mentés folyamatban…';
     try {
-      await save();
-      barStatus.textContent = 'Mentve ebben a böngészőben.';
+      const updated = await save();
+      if (pending()) throw new Error('Van még mentésre váró módosítás.');
+      barStatus.textContent = updated ? 'Mentve ebben a böngészőben.' : 'Nincs mentésre váró módosítás.';
       if (exit) navigate();
     } catch (error) {
       const message = error.name === 'QuotaExceededError' ? 'Megtelt a böngésző tárhelye.' : error.message;
@@ -207,9 +279,11 @@
     } finally {
       saveButton.disabled = false;
       leave.disabled = false;
+      homeButton.disabled = false;
     }
   }
-  leave.addEventListener('click', () => ask(back));
+  leave.addEventListener('click', () => requestNavigation(back));
+  homeButton.addEventListener('click', () => requestNavigation(home));
   saveButton.addEventListener('click', () => runSave(false));
   saveAndLeave.addEventListener('click', () => runSave(true));
   leaveWithout.addEventListener('click', navigate);
@@ -219,15 +293,8 @@
     const anchor = event.target.closest?.('a[href]');
     if (!anchor || anchor.hasAttribute('download') || (anchor.target && anchor.target !== '_self')) return;
     const url = new URL(anchor.href);
-    const label = anchor.textContent.trim();
-    if (url.origin !== home.origin || !url.pathname.startsWith(home.pathname) || url.pathname === location.pathname) return;
-    if (url.pathname !== home.pathname && !/^(?:←\s*)?(?:Vissza|Üzleti Segéd|Magán és család)/i.test(label)) return;
+    if (url.origin !== home.origin || !url.pathname.startsWith(home.pathname) || url.pathname === location.pathname || !pending()) return;
     event.preventDefault();
     ask(url);
-  });
-  window.addEventListener('beforeunload', event => {
-    if (navigationAllowed || !pending()) return;
-    event.preventDefault();
-    event.returnValue = '';
   });
 })();

@@ -95,7 +95,7 @@
     .error { color:var(--danger); font-size:.89rem; margin-block:6px; }
     .error:empty { margin:0; }
     @media(max-width:740px) { .wrap { width:calc(100% - 22px); } .filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-    @media(max-width:490px) { .hero { grid-template-columns:minmax(0,1fr); gap:13px; } .hero-art { aspect-ratio:3; }
+    @media(max-width:490px) { .hero { grid-template-columns:minmax(0,1fr); gap:13px; } .hero-art { width:100%; min-width:0; aspect-ratio:3; }
       .album-grid,.photo-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .fields { grid-template-columns:minmax(0,1fr); }
       .filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media(max-width:345px) { .photo-grid,.filters { grid-template-columns:minmax(0,1fr); } }
