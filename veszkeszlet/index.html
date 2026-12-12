@@ -23,6 +23,9 @@ main{max-width:1060px;margin:auto;padding:0 24px 44px}nav{display:flex;justify-c
 @media(max-width:640px){.hero{grid-template-columns:1fr}.hero img{display:none}.hero h1{max-width:none}.hero p{max-width:none}.section-nav{margin-top:4px;padding-top:0}.workspace{margin-top:8px}.list-tools{gap:4px 14px}}
 .tips{margin-top:8px;padding:8px 13px;border:1px solid var(--border);border-radius:10px;background:var(--paper)}.tips summary{cursor:pointer;min-height:32px;padding:4px 0;font-weight:700;color:var(--green)}.tips ul{margin:5px 0 8px;padding-left:22px}.tips li{margin:4px 0}.tips p{margin:6px 0}.tips-links{font-size:.87rem;color:var(--muted)}
 @media print{.tips{display:none!important}}
+.stock-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.stock-label{min-width:0;flex:1;overflow-wrap:anywhere}.stock-label.static{padding:9px 0}.stock-label.static strong{font-weight:600}.stock-label .stock-meta{margin-top:3px}.stock-label .expiry-soon{font-weight:650;color:#715017}.stock-label .expiry-past{font-weight:700;color:var(--warn)}.stock-actions{display:flex;gap:4px;padding-top:4px}.stock-actions button{min-height:44px;padding:4px 7px;font-size:.84rem}.stock-actions button[data-stock]{color:var(--green)}.stock-overview h3{margin-top:10px}.stock-overview .actions{margin-bottom:9px}.stock-dialog{width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);padding:18px;border:1px solid var(--border);border-radius:14px;color:var(--ink);background:var(--paper)}.stock-dialog::backdrop{background:#15281ed0}.stock-dialog .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.stock-dialog .wide{grid-column:1/-1}.stock-dialog input[type=date]{min-height:40px;padding:6px 9px;border:1px solid #aeb8a9;border-radius:7px;font:inherit;width:100%}.stock-dialog .actions{display:flex;flex-wrap:wrap;gap:8px}.stock-dialog #stock-cancel{background:var(--paper);color:var(--green)}
+@media print{.stock-actions,.stock-dialog{display:none!important}}
+#shopping-text{display:block;width:100%;margin:7px 0;padding:8px;border:1px solid var(--border);border-radius:8px;font:inherit}
 </style>
 </head>
 <body>
@@ -62,6 +65,19 @@ main{max-width:1060px;margin:auto;padding:0 24px 44px}nav{display:flex;justify-c
 <p class="note quantity-error" id="quantity-error" role="status" hidden></p>
 <p class="save-status" id="save-status" role="status" hidden>A böngésző nem tudja elmenteni a listát. Nyomtasd ki, ha később is szükséged lesz rá.</p>
 </section>
+<details class="tips stock-overview" id="stock-overview">
+<summary id="stock-overview-title">Bevásárlólista és lejáratok</summary>
+<h3>Bevásárlólista</h3>
+<p id="shop-targets" class="note" hidden></p>
+<ul id="shopping-list"></ul>
+<p id="shopping-empty" class="note" hidden>Ehhez a készlethez minden megvan.</p>
+<div class="actions"><button id="copy-shopping" type="button">Bevásárlólista másolása</button></div>
+<p id="shopping-status" class="note" role="status"></p>
+<textarea id="shopping-text" rows="6" aria-label="Bevásárlólista másolható szövege" readonly hidden></textarea>
+<h3>Lejáratok</h3>
+<ul id="expiry-list"></ul>
+<p id="expiry-empty" class="note" hidden>Nincs lejárt vagy 30 napon belül lejáró tétel ebben a készletben.</p>
+</details>
 <details class="tips" id="food-ideas">
 <summary>Tészták, konzervek és aszalt gyümölcsök</summary>
 <ul>
@@ -99,6 +115,21 @@ main{max-width:1060px;margin:auto;padding:0 24px 44px}nav{display:flex;justify-c
 <button type="submit">Hozzáadás</button>
 </form>
 </section>
+<dialog class="stock-dialog" id="stock-dialog" aria-labelledby="stock-title">
+<form id="stock-form">
+<h2 id="stock-title">Tétel adatai</h2>
+<div class="fields">
+<label>Készleten<input id="stock-quantity" type="text" inputmode="decimal" maxlength="9" placeholder="Pl. 2"></label>
+<label>Célmennyiség<input id="stock-target" type="text" inputmode="decimal" maxlength="9" placeholder="Pl. 5"></label>
+<label>Egység<input id="stock-unit" type="text" maxlength="24" placeholder="db, liter, doboz"></label>
+<label>Lejárat<input id="stock-expiry" type="date" min="1900-01-01" max="9999-12-31"></label>
+<label class="wide">Tárolóhely<input id="stock-spot" type="text" maxlength="100" placeholder="Pl. kamra, felső polc"></label>
+</div>
+<p class="note">A lejárat a megadott mennyiségre vonatkozik. Ha egy tételből különböző lejáratú adagjaid vannak, vedd fel őket külön saját tételként.</p>
+<p id="stock-error" class="quantity-error" role="status"></p>
+<div class="actions"><button type="submit">Mentés</button><button type="button" id="stock-cancel">Mégse</button></div>
+</form>
+</dialog>
 <section class="plan" id="csaladi-terv" aria-labelledby="plan-title">
 <h2 id="plan-title">Családi terv</h2>
 <p class="note">Beszéljétek meg, hol találkoztok és kit hívtok, ha nem éritek el egymást. A terv ebben a böngészőben menthető.</p>
@@ -259,6 +290,21 @@ function bounded(value, min, max, digits) {
   return Math.round(Math.min(max, Math.max(min, parsed)) * multiplier) / multiplier;
 }
 
+function expiryDate(value) {
+  if (typeof value !== 'string'||!/^\d{4}-\d{2}-\d{2}$/.test(value)||value<'1900-01-01') return '';
+  const date=new Date(value+'T12:00:00Z');
+  return Number.isFinite(+date)&&date.toISOString().slice(0,10)===value ? value : '';
+}
+
+function stockDetails(entry) {
+  const amount=entry?.amount;
+  const target=entry?.target;
+  const measured=Number.isFinite(amount)&&amount>=0&&amount<=99999&&Number.isFinite(target)&&target>=0.01&&target<=99999;
+  const unit=typeof entry?.unit==='string'?entry.unit.trim().slice(0,24):'';
+  return {amount:measured?bounded(amount,0,99999,2):null,target:measured?bounded(target,.01,99999,2):null,
+    unit:measured?unit||'db':'',expiry:expiryDate(entry?.expiry),spot:typeof entry?.spot==='string'?entry.spot.trim().slice(0,100):''};
+}
+
 function readKit(saved = {}) {
   if (!saved || typeof saved !== 'object') saved = {};
   return {
@@ -266,6 +312,7 @@ function readKit(saved = {}) {
     water:bounded(saved.water,0,9999,2),
     food:bounded(saved.food,0,999,0),
     checked: new Set(Array.isArray(saved.checked) ? saved.checked : []),
+    stock: new Map(Object.entries(saved.stock&&typeof saved.stock==='object'?saved.stock:{}).map(([id,entry])=>[id,stockDetails(entry)])),
     custom: Array.isArray(saved.custom) ? saved.custom.filter(item =>
       item && typeof item.id === 'string' && typeof item.name === 'string'
     ) : []
@@ -291,10 +338,12 @@ let active = 'home';
 let winter = saved.winter ?? [11,0,1].includes(new Date().getMonth());
 let onlyMissing = false;
 let quantityDraft = null;
+let stockDraft = null;
+let shoppingText = '';
 
 function save() {
   try {
-    const savedKits = Object.fromEntries(Object.entries(kits).map(([place,kit]) => [place,{...kit,checked:[...kit.checked]}]));
+    const savedKits = Object.fromEntries(Object.entries(kits).map(([place,kit]) => [place,{...kit,checked:[...kit.checked],stock:Object.fromEntries(kit.stock)}]));
     localStorage.setItem(storageKey,JSON.stringify({...savedKits,winter}));
     get('save-status').hidden = true;
   } catch {
@@ -322,6 +371,84 @@ function parseQuantity(text,min,max,decimal) {
   if (!pattern.test(text)) return null;
   const value = Number(text.replace(',','.'));
   return value >= min && value <= max ? value : null;
+}
+
+function localDay(date) {
+  return [date.getFullYear(),date.getMonth()+1,date.getDate()].map((value,index)=>String(value).padStart(index?2:4,'0')).join('-');
+}
+
+function stockStatus(kit,id,today,soon) {
+  const entry=kit.stock.get(id)||{};
+  const expired=Boolean(entry.expiry&&entry.expiry<today);
+  const expiring=Boolean(entry.expiry&&entry.expiry<=soon);
+  const measured=Number.isFinite(entry.target);
+  const missing=measured?bounded(entry.target-(expired?0:entry.amount),0,entry.target,2):null;
+  const done=measured?missing===0:!expired&&kit.checked.has(id);
+  return {entry,expired,expiring,measured,missing,done};
+}
+
+function renderStockOverview(supplies,amounts,shortages,expiries) {
+  const targets=supplies.filter(([field])=>amounts[field]>0)
+    .map(([field,label,unit])=>`${label.toLowerCase()} ${number.format(amounts[field])} ${unit}`);
+  const shopping=get('shopping-list');
+  const targetHint=get('shop-targets');
+  targetHint.hidden=targets.length===0;
+  targetHint.textContent=targets.length?'A háromnapos célhoz még kell '+targets.join(' · ')+'.':'';
+  const rows=shortages.map(({label,missing,entry})=>label+(missing===null?'':' · '+number.format(missing)+' '+entry.unit));
+  shopping.replaceChildren(...rows.map(text=>node('li',text)));
+  shopping.hidden=!rows.length;
+  get('shopping-empty').hidden=Boolean(rows.length||targets.length);
+  get('stock-overview-title').textContent='Bevásárlólista és lejáratok'+ (expiries.length?' · '+expiries.length+' lejárati jelzés':'');
+  const upcoming=get('expiry-list');
+  expiries.sort((a,b)=>a.entry.expiry.localeCompare(b.entry.expiry));
+  upcoming.replaceChildren(...expiries.map(({label,entry,expired})=>node('li',label+' · '+entry.expiry+(expired?' · Lejárt':''))));
+  upcoming.hidden=!expiries.length;
+  get('expiry-empty').hidden=Boolean(expiries.length);
+  shoppingText=[titles[active],targetHint.textContent,...rows.map(row=>'• '+row)].filter(Boolean).join('\n');
+  get('copy-shopping').disabled=!(rows.length||targets.length);
+  get('shopping-text').hidden=true;
+  get('shopping-status').textContent='';
+}
+
+function editStock(id,label) {
+  const entry=kits[active].stock.get(id)||{};
+  stockDraft={place:active,id};
+  get('stock-title').textContent=label;
+  get('stock-quantity').value=entry.amount==null?'':displayQuantity('water',entry.amount);
+  get('stock-target').value=entry.target==null?'':displayQuantity('water',entry.target);
+  get('stock-unit').value=entry.unit||'';
+  get('stock-expiry').value=entry.expiry||'';
+  get('stock-spot').value=entry.spot||'';
+  get('stock-error').textContent='';
+  get('stock-dialog').showModal();
+}
+
+function saveStock(event) {
+  event.preventDefault();
+  if (!stockDraft) return;
+  const {place,id}=stockDraft;
+  const quantity=get('stock-quantity').value.trim();
+  const goal=get('stock-target').value.trim();
+  const amount=parseQuantity(quantity,0,99999,true);
+  const target=parseQuantity(goal,.01,99999,true);
+  if ((quantity||goal)&&(amount===null||target===null)) {
+    get('stock-error').textContent='Adj meg készletet és nullánál nagyobb célt, legfeljebb két tizedesjeggyel.';
+    return;
+  }
+  const expiry=expiryDate(get('stock-expiry').value);
+  if (get('stock-expiry').value&&!expiry) {
+    get('stock-error').textContent='Adj meg érvényes lejárati dátumot.';
+    return;
+  }
+  const spot=get('stock-spot').value.trim();
+  const kit=kits[place];
+  if (target!==null||expiry||spot) kit.stock.set(id,stockDetails({amount,target,expiry,spot,unit:get('stock-unit').value}));
+  else kit.stock.delete(id);
+  save();
+  get('stock-dialog').close();
+  render();
+  const control=Array.from(get('groups').querySelectorAll('[data-stock]')).find(button=>button.dataset.stock===id);
+  (control||get('only-missing')).focus();
 }
 
 function render() {
@@ -360,6 +487,12 @@ function render() {
   const ownRows = kit.custom.map(item => [item.id,item.name]);
   const container = get('groups');
   container.replaceChildren();
+  const date=new Date();
+  const today=localDay(date);
+  date.setDate(date.getDate()+30);
+  const soon=localDay(date);
+  const shortages=[];
+  const expiries=[];
   let total = supplies.length;
   let checked = supplies.filter(([field])=>amounts[field]===0).length;
   let restoreFocus;
@@ -368,28 +501,49 @@ function render() {
     section.append(node('h3',title));
     const list = node('ul');
     for (const [id,label,detail] of items) {
-      const done = kit.checked.has(id);
+      const {entry,expired,expiring,measured,missing,done}=stockStatus(kit,id,today,soon);
       total++;
       if (done) checked++;
+      else shortages.push({label,missing,entry});
+      if (expiring) expiries.push({label,entry,expired});
       if (onlyMissing && done) continue;
 
-      const row = node('li',null,own ? 'custom-item' : '');
-      const text = node('span',label);
+      const row = node('li',null,'stock-row');
+      const staticRow=measured||expired;
+      const text = node(staticRow?'div':'span');
+      text.append(node(staticRow?'strong':'span',label));
       if (detail) text.append(node('small',detail));
-      const wrapper = node('label');
-      const checkbox = node('input');
-      checkbox.type = 'checkbox';
-      checkbox.checked = done;
-      checkbox.dataset.item = id;
-      if (id === selection) restoreFocus = checkbox;
-      checkbox.addEventListener('change',() => {
-        if (checkbox.checked) kit.checked.add(id);
-        else kit.checked.delete(id);
-        save();
-        render();
-      });
-      wrapper.append(checkbox,text);
-      row.append(wrapper);
+      if (measured) text.append(node('small',number.format(entry.amount)+' / '+number.format(entry.target)+' '+entry.unit+' · '+
+        (done?'Megvan':'Pótlandó '+number.format(missing)+' '+entry.unit),'stock-meta'));
+      if (entry.expiry) text.append(node('small',(expired?'Lejárt ':expiring?'Hamarosan lejár ':'Lejárat ')+entry.expiry,
+        expired?'expiry-past':expiring?'expiry-soon':''));
+      if (entry.spot) text.append(node('small','Tárolóhely · '+entry.spot));
+      if (staticRow) {
+        text.className='stock-label static';
+        row.append(text);
+      }else{
+        const wrapper = node('label',null,'stock-label');
+        const checkbox = node('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = done;
+        checkbox.dataset.item = id;
+        if (id === selection) restoreFocus = checkbox;
+        checkbox.addEventListener('change',() => {
+          if (checkbox.checked) kit.checked.add(id);
+          else kit.checked.delete(id);
+          save();
+          render();
+        });
+        wrapper.append(checkbox,text);
+        row.append(wrapper);
+      }
+      const controls=node('div',null,'stock-actions');
+      const edit=node('button','Adatok');
+      edit.type='button';
+      edit.dataset.stock=id;
+      edit.setAttribute('aria-label','Tétel adatai: '+label);
+      edit.addEventListener('click',()=>editStock(id,label));
+      controls.append(edit);
       if (own) {
         const remove = node('button','Törlés');
         remove.type = 'button';
@@ -397,12 +551,14 @@ function render() {
         remove.addEventListener('click',() => {
           kit.custom = kit.custom.filter(item => item.id !== id);
           kit.checked.delete(id);
+          kit.stock.delete(id);
           save();
           render();
           get('custom-name').focus();
         });
-        row.append(remove);
+        controls.append(remove);
       }
+      row.append(controls);
       list.append(row);
     }
     if (list.childElementCount) {
@@ -413,6 +569,7 @@ function render() {
   get('empty').hidden = !onlyMissing || checked !== total;
   get('progress').textContent = checked === total ? 'Mind a ' + total + ' tétel megvan' :
     (total-checked) + ' hiányzik · ' + checked + ' / ' + total + ' megvan';
+  renderStockOverview(supplies,amounts,shortages,expiries);
   if (restoreFocus) restoreFocus.focus();
   else if (selection && onlyMissing) get('only-missing').focus();
 }
@@ -473,6 +630,23 @@ for (const [field,min,max] of [['people',1,99],['water',0,9999],['food',0,999]])
 get('only-missing').addEventListener('change',event => { onlyMissing = event.target.checked; render(); });
 get('winter').addEventListener('change',event => { winter = event.target.checked; save(); render(); });
 get('print').addEventListener('click',() => window.print());
+get('stock-form').addEventListener('submit',saveStock);
+get('stock-dialog').addEventListener('close',()=>{stockDraft=null});
+get('stock-cancel').addEventListener('click',()=>get('stock-dialog').close());
+get('copy-shopping').addEventListener('click',async()=>{
+  const text=shoppingText;
+  try {
+    await navigator.clipboard.writeText(text);
+    get('shopping-status').textContent='A bevásárlólista a vágólapra került.';
+  }catch{
+    const field=get('shopping-text');
+    field.value=text;
+    field.hidden=false;
+    field.focus();
+    field.select();
+    get('shopping-status').textContent='A kijelölt listát innen másolhatod.';
+  }
+});
 render();
 
 const familyKey = 'gyuszi-veszkeszlet-csaladi-terv-v1';
